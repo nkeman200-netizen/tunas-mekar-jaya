@@ -2,7 +2,7 @@
 trigger: always_on
 description: "Always-on cognitive control and deterministic state-machine meta-rules for Tunas Mekar Jaya: strict SOP step compliance, LSP tool-first anti-hallucination, circuit breakers, and hard stops."
 ---
-<!-- forge_meta: version="2.4.1" forged_at="2026-12-01" project="Tunas Mekar Jaya" -->
+<!-- forge_meta: version="3.0.0" forged_at="2026-12-01" project="Tunas Mekar Jaya" updated_at="2026-12-01" -->
 # META-RULES: KENDALI KOGNITIF & PROTOKOL TOOL-FIRST AI
 # DOMAIN: Tunas Mekar Jaya
 
@@ -12,7 +12,7 @@ description: "Always-on cognitive control and deterministic state-machine meta-r
 ---
 
 ## 1. Algoritma State-Machine, Bukan Referensi Santai
-AI **WAJIB** memperlakukan setiap berkas SOP dan *Skill* yang dimuat (seperti `/edeate`, `/grill-me`, `/plan`, `/tdd`, `/execute`, `/audit`, `/debug`) sebagai sebuah algoritma *State-Machine* harfiah:
+AI **WAJIB** memperlakukan setiap berkas SOP dan *Skill* yang dimuat (seperti `/feature-spec`, `/design-review`, `/plan`, `/tdd`, `/execute`, `/review`, `/debug`) sebagai sebuah algoritma *State-Machine* harfiah:
 - **Transisi Status Deterministik:** `Discovery ➔ Proposal/Design ➔ Interactive Review Gate ➔ Physical Execution ➔ Verification`.
 - Dilarang keras melompati status (*state jumping*) atau mengeksekusi aksi hilir sebelum gerbang hulu disahkan oleh developer.
 - Setiap *Skill* adalah urutan langkah prosedural wajib, bukan sekadar bahan bacaan atau saran opsional.

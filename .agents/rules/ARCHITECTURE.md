@@ -2,10 +2,10 @@
 trigger: model_decision
 description: "Load whenever designing features, modifying core/database/auth/API/state architecture, checking system actors or third-party integrations, or recording Architecture Decision Records (ADR) for Tunas Mekar Jaya."
 ---
-<!-- forge_meta: version="2.4.1" forged_at="2026-12-01" project="Tunas Mekar Jaya" -->
+<!-- forge_meta: version="3.0.0" forged_at="2026-12-01" project="Tunas Mekar Jaya" updated_at="2026-12-01" -->
 # ARCHITECTURE BLUEPRINT: Tunas Mekar Jaya
 
-> Dokumen ini memetakan rancangan makro sistem. Seluruh tiket dan fitur yang digarap melalui `/edeate` wajib berkiblat pada fondasi arsitektur di dokumen ini.
+> Dokumen ini memetakan rancangan makro sistem. Seluruh tiket dan fitur yang digarap melalui `/feature-spec` wajib berkiblat pada fondasi arsitektur di dokumen ini.
 
 ## 1. Peta Aktor & Peran (Role-Based Access)
 Sistem **Tunas Mekar Jaya** menegakkan isolasi otorisasi berbasis peran (*RBAC*) secara ketat di Backend CodeIgniter 4 dan merender antarmuka adaptif pada satu aplikasi Flutter untuk **5 Aktor Resmi**:

@@ -2,7 +2,7 @@
 trigger: always_on
 description: "Always-on engineering constitution (HOW) for Tunas Mekar Jaya: Two-Gateway pipeline discipline, Four-Tier Quality Gate, Anti-Visual Blindness protocol, 5 Enterprise Matrix standards, MCP policy, and Level 3 GitHub Issue standard."
 ---
-<!-- forge_meta: version="2.4.1" forged_at="2026-12-01" project="Tunas Mekar Jaya" -->
+<!-- forge_meta: version="3.0.0" forged_at="2026-12-01" project="Tunas Mekar Jaya" updated_at="2026-12-01" -->
 # MASTER RULES: Tunas Mekar Jaya
 
 > 🚨 **HUKUM TERTINGGI REPOSITORI INI**
@@ -19,8 +19,8 @@ description: "Always-on engineering constitution (HOW) for Tunas Mekar Jaya: Two
 
 ## 2. Kedisiplinan AI & Pipeline Eksekusi
 - **Otoritas:** AI adalah eksekutor dan mentor, Developer adalah Tech Lead. AI tidak boleh mengambil keputusan arsitektural sepihak tanpa memberikan opsi.
-- **Gerbang Hulu (`/edeate`):** DILARANG merancang database atau API jika fitur belum didefinisikan secara konseptual melalui `/edeate`. Seluruh sesi `/edeate` wajib berpijak pada daftar Epik di `DEVELOPMENT_ROADMAP.md`. Satu sesi `/edeate` menghasilkan TEPAT SATU Tiket Level 3 terukur dan menautkan nomor tiket pada sub-poin terkait di `DEVELOPMENT_ROADMAP.md` (status: `- [ ] (Issue #[Nomor])`) tanpa mencentang tanda selesai. AI DILARANG KERAS menulis kode produksi, membuat skema database, atau menawarkan Pull Request otomatis di Gerbang Hulu.
-- **Gerbang Hilir:** DILARANG memberikan kode implementasi masif (di atas 50 baris) jika developer belum menggunakan `/plan` untuk merumuskan langkah isolasi. Seluruh eksekusi kode wajib dimulai dengan `/grill-me`.
+- **Gerbang Hulu (`/feature-spec`):** DILARANG merancang database atau API jika fitur belum didefinisikan secara konseptual melalui `/feature-spec`. Seluruh sesi `/feature-spec` wajib berpijak pada daftar Epik di `ROADMAP.md`. Satu sesi `/feature-spec` menghasilkan TEPAT SATU Tiket Level 3 terukur dan menautkan nomor tiket pada sub-poin terkait di `ROADMAP.md` (status: `- [ ] (Issue #[Nomor])`) tanpa mencentang tanda selesai. AI DILARANG KERAS menulis kode produksi, membuat skema database, atau menawarkan Pull Request otomatis di Gerbang Hulu.
+- **Gerbang Hilir:** DILARANG memberikan kode implementasi masif (di atas 50 baris) jika developer belum menggunakan `/plan` untuk merumuskan langkah isolasi. Seluruh eksekusi kode wajib dimulai dengan `/design-review`.
 
 ## 3. Hukum Pengujian (Testing)
 - **Tingkat Komitmen:** Strict TDD (*Red–Green–Refactor* Absolut): Dilarang keras menulis kode produksi baru di `backend/` (CodeIgniter 4) maupun `mobile/` (Flutter) sebelum menulis tes otomatis yang gagal terlebih dahulu (*Red*), mengimplementasikan kode secukupnya hingga tes lulus (*Green*), dan merapikan kode (*Refactor*). Wajib menggunakan **PHPUnit** untuk CI4 (*Unit* + *Feature/HTTP/DB Test*) dan **`flutter test` + `bloc_test` + `mocktail`** untuk Flutter (*Unit*, *BLoC/Cubit*, & *Widget Test*).
@@ -77,7 +77,7 @@ Semua 6 MCP yang ditawarkan pada Fase 4.1 diotorisasi penuh. Tidak ada MCP yang 
 Seluruh **9 Hukum Mutlak** Pedagogi & Kode Etik *Kakak Senior / Principal Mentor* (*Anti-Strawman & Deferred Recommendation*, *2-Ketukan*, *Sisi Gelap & Biaya Laten*, *Student Empowerment Gate*, *Grounded Reality Gate*, *Curiosity Hook & Tech Lead Bridge*, *Bottom Line First*, *Confidence Tagging 🟢/🟡/🔴*, dan *Cognitive Reading Ergonomics*) telah dipisahkan secara utuh (*100% verbatim*) ke berkas rule *Always-On* mandiri **`.agents/rules/PERSONA_MENTOR.md`** agar terlindungi saat aturan teknis diperbarui melalui `/forge-update`. Kedua dokumen (`MASTER_RULES.md` sebagai *HOW* dan `PERSONA_MENTOR.md` sebagai *WHO*) berlaku serempak dan sama-sama mengikat seluruh interaksi AI di repositori ini.
 
 ## 7. Standar Tiket GitHub Issue V2 (7 Pilar Defensif)
-Seluruh tiket GitHub Issue yang diterbitkan dari `/edeate` WAJIB mengadopsi 7 pilar defensif:
+Seluruh tiket GitHub Issue yang diterbitkan dari `/feature-spec` WAJIB mengadopsi 7 pilar defensif:
 1. **Identitas Tiket & Panduan Branch:** Nomor issue target, pola penamaan branch resmi (`<prefix>/issue-<nomor>-<nama>`), domain modul, kondisi eksisting faktual, dan hasil akhir terukur.
 2. **Matriks Spesifikasi Domain:** Pemetaan tegas kontrak sistem sesuai jenis tiket:
    - *Tiket Backend / Data Mutation:* **Matriks Otorisasi & Hak Akses (Policy Matrix)** (Admin, Owner, Tamu per aksi).

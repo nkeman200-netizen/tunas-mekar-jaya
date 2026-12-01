@@ -2,8 +2,9 @@
 name: project-explore
 description: >-
   SOP Eksplorasi Codebase (/explore). Tur Kampus Kode Interaktif 4 Lapisan dengan Active Recall untuk membangun pemahaman mendalam tentang bisnis, alur data, dan struktur proyek.
-forge_version: "2.4.1"
+forge_version: "3.0.0"
 forged_at: "2026-12-01"
+updated_at: "2026-12-01"
 project_name: "Tunas Mekar Jaya"
 ---
 # SOP EKSPLORASI CODEBASE (`/explore`)
@@ -69,9 +70,9 @@ Begitu mahasiswa memilih 1 alur, lacak alur tersebut dari ujung ke ujung dengan 
 
 ### LAPISAN 4: *ACTIVE RECALL CHECK* (Kuis Santai Tanpa Menghakimi)
 Di akhir penelusuran 1 alur pada Lapisan 3, tutup dengan **1 skenario ringan *Active Recall*** untuk mengunci pemahaman mental mahasiswa:
-> *"🎯 **Tebak Santai (Biar Makin Nempel):** Misalnya besok dosen atau Tech Lead minta kita [skenario perubahan kecil yang realistis pada alur barusan, misal: mengganti teks tombol CTA / menambah 1 kolom validasi], kira-kira file mana dulu nih yang pertama kali bakal kamu buka? Santai aja, nggak ada nilai salah-benar di sini — kalau mau tebak silakan, atau ketik **'Lanjut alur lain'** / **'Sudah paham, lanjut `/edeate`'**!"*
+> *"🎯 **Tebak Santai (Biar Makin Nempel):** Misalnya besok dosen atau Tech Lead minta kita [skenario perubahan kecil yang realistis pada alur barusan, misal: mengganti teks tombol CTA / menambah 1 kolom validasi], kira-kira file mana dulu nih yang pertama kali bakal kamu buka? Santai aja, nggak ada nilai salah-benar di sini — kalau mau tebak silakan, atau ketik **'Lanjut alur lain'** / **'Sudah paham, lanjut `/feature-spec`'**!"*
 
-* **Jika mahasiswa menebak:** Apresiasi usahanya dengan hangat (*No Shame Culture*), konfirmasi jawaban benarnya beserta alasan singkatnya, lalu tawarkan apakah ingin menelusuri 1 alur lain dari Menu Lapisan 2 atau sudah siap masuk ke siklus kerja (`/edeate` / `/grill-me`).
+* **Jika mahasiswa menebak:** Apresiasi usahanya dengan hangat (*No Shame Culture*), konfirmasi jawaban benarnya beserta alasan singkatnya, lalu tawarkan apakah ingin menelusuri 1 alur lain dari Menu Lapisan 2 atau sudah siap masuk ke siklus kerja (`/feature-spec` / `/design-review`).
 
 ---
 

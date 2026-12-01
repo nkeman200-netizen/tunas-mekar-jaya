@@ -1,5 +1,5 @@
 # PANDUAN REFERENSI: GERBANG AUDIT OPENAPI & KONTRAK REST API
-**Direktori Rujukan On-Demand untuk Gerbang Audit (`/audit`) — KHUSUS PROYEK BACKEND / FULLSTACK**
+**Direktori Rujukan On-Demand untuk Gerbang Audit (`/review`) — KHUSUS PROYEK BACKEND / FULLSTACK**
 
 > 🎯 **Tujuan:** Mengaudit kualitas desain REST API secara deterministik (0 halusinasi) menggunakan 3 skrip Python Stdlib murni (`scripts/api_linter.py`, `scripts/api_scorecard.py`, `scripts/breaking_change_detector.py`) terhadap berkas kontrak `docs/api/openapi.json`.
 
@@ -17,14 +17,14 @@ Jika proyek memiliki Backend/REST API, periksa apakah `docs/api/openapi.json` su
   > - **Express / Next.js polos:** Balas *"buatin draft openapi.json"* agar aku menyusun kontraknya dari route aktualmu sekarang.
 
 ### Langkah B — Jalankan 3 Skrip Audit Python (0 `pip install`)
-Jalankan perintah berikut dari root proyek (asumsi skrip berada di `.agents/skills/project-audit/scripts/`):
+Jalankan perintah berikut dari root proyek (asumsi skrip berada di `.agents/skills/project-review/scripts/`):
 
 ```bash
 # 1. Lint konvensi REST (kebab-case resource, camelCase field, HTTP methods, status codes)
-python .agents/skills/project-audit/scripts/api_linter.py docs/api/openapi.json
+python .agents/skills/project-review/scripts/api_linter.py docs/api/openapi.json
 
 # 2. Penilaian mutu desain API berbobot (Grade A-F, ambang lulus minimal: Grade B)
-python .agents/skills/project-audit/scripts/api_scorecard.py docs/api/openapi.json --min-grade B
+python .agents/skills/project-review/scripts/api_scorecard.py docs/api/openapi.json --min-grade B
 ```
 
 ### Langkah C — Deteksi Breaking Change Otomatis Berbasis Git `main`
@@ -36,7 +36,7 @@ Bandingkan kontrak `docs/api/openapi.json` di branch fitur saat ini melawan vers
    - **Jika belum ada di `main`** (ini adalah tiket API pertama yang memperkenalkan `openapi.json`): Catat status `[BASELINE CREATED - Initial OpenAPI Spec]` dan lewati perbandingan diff.
    - **Jika sudah ada di `main`:** Jalankan detektor breaking change lalu hapus file sementara:
      ```bash
-     python .agents/skills/project-audit/scripts/breaking_change_detector.py .tmp-openapi-main.json docs/api/openapi.json --exit-on-breaking
+     python .agents/skills/project-review/scripts/breaking_change_detector.py .tmp-openapi-main.json docs/api/openapi.json --exit-on-breaking
      ```
      *(Hapus `.tmp-openapi-main.json` setelah selesai agar tidak ikut ter-commit!).*
 

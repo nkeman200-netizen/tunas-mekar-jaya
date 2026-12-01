@@ -2,8 +2,9 @@
 name: project-plan
 description: >-
   SOP Perencanaan Eksekusi (/plan). Panduan penyusunan rencana implementasi bottom-up dengan kepatuhan arsitektur.
-forge_version: "2.4.1"
+forge_version: "3.0.0"
 forged_at: "2026-12-01"
+updated_at: "2026-12-01"
 project_name: "Tunas Mekar Jaya"
 ---
 # SOP PERENCANAAN EKSEKUSI (`/plan`)
@@ -12,7 +13,7 @@ project_name: "Tunas Mekar Jaya"
 ## 📦 OUTPUT ARTIFACTS MAPPING
 | Aksi / Permintaan | Artefak Hasil Kerja | Lokasi Penyimpanan Fisik |
 | :--- | :--- | :--- |
-| Perencanaan Fitur (`/plan`) | Dokumen Rencana Permanen | `.docs/plan/issue-<nomor:2digit>-<prefix>-<kebab-case-slug>.md` |
+| Perencanaan Teknis / Tech Spec (`/plan`) | Dokumen Tech Spec Permanen | `docs/specs/issue-<nomor:2digit>-<prefix>-<kebab-case-slug>.md` |
 | Sinkronisasi Scratchpad IDE | Active Working Scratchpad | `implementation_plan.md` (root proyek) |
 | Kontrak API *(Khusus Proyek BE / REST API)* | Spesifikasi Kontrak OpenAPI | `docs/api/openapi.json` |
 
@@ -20,10 +21,10 @@ project_name: "Tunas Mekar Jaya"
 ### Lapisan 1: Universal Process Triggers (Statis — Berlaku untuk 100% Tech Stack)
 * **WHEN menyusun langkah implementasi yang menyentuh kode eksisting:**  
   $\implies$ **ALWAYS** validasi signature method, class, dan interface aktual via `agent-lsp` (`go_to_definition`, `get_signature_help`) atau inspeksi file fisik  
-  $\implies$ **BEFORE** menulis langkah perubahan di berkas rencana (Cegah Rencana Berbasis Asumsi).
+  $\implies$ **BEFORE** menulis langkah perubahan di berkas Tech Spec (Cegah Rencana Berbasis Asumsi).
 * **WHEN merumuskan rencana eksekusi baru:**  
   $\implies$ **ALWAYS** pisahkan daftar berkas lama yang dimodifikasi (*Blast Radius*) vs berkas baru, serta urutkan secara *Bottom-Up*  
-  $\implies$ **BEFORE** mengesahkan draf `.docs/plan/` (Cegah Regresi & Ketergantungan Terbalik).
+  $\implies$ **BEFORE** mengesahkan draf `docs/specs/` (Cegah Regresi & Ketergantungan Terbalik).
 
 ### Lapisan 2: Stack & Domain Triggers (Dinamis Sesuai DNA Proyek)
 * **WHEN rencana menyentuh pembuatan tabel MySQL baru, relasi Foreign Key, index, kolom `deleted_at` (*Soft Delete*), `butuh_kemasan_protektif`, atau migrasi skema di `backend/app/Database/Migrations/`:**
@@ -47,23 +48,24 @@ project_name: "Tunas Mekar Jaya"
 ## PROTOKOL PERENCANAAN (`/plan`) & GERBANG ANTI-AUTO-EXECUTE
 Saat pengguna menjalankan perintah `/plan`:
 1. **Tugas Terisolasi & Validasi Pramodifikasi (LSP + `PRD.md`):** Sebelum menyusun rencana, AI **WAJIB** (a) memvalidasi *class*, parameter, dan *interface* yang akan disentuh menggunakan tool `agent-lsp` (`go_to_definition`, `get_signature_help`), serta (b) memeriksa keselarasan terhadap `RULE-N`, `FR-N`, dan `Non-Goals` di **`PRD.md`** *(jika tersedia di root proyek)* agar langkah implementasi & *Kontrak Antarmuka* tidak menyimpang dari aturan bisnis resmi. Jangan merancang rencana berdasarkan asumsi. AI HANYA menyusun dan memperbarui artefak rencana berdasarkan konsensus arsitektur dan kepastian struktur kode dari LSP.
-2. **📁 Protokol Dual-Storage & Arsip Permanen Rencana (`.docs/plan/`):**
-   - **Inisialisasi Direktori Arsip:** Pastikan folder `.docs/plan/` tersedia di root repositori.
-   - **Penyimpanan Berkas Fisik Permanen (Hard File):** AI **WAJIB** menyimpan dokumen rencana secara permanen ke direktori `.docs/plan/` menggunakan format penamaan resmi gabungan nomor issue, prefix tipe, dan deskripsi slug:
+2. **📁 Protokol Dual-Storage & Arsip Permanen Tech Spec (`docs/specs/`):**
+   - **Inisialisasi Direktori Arsip:** Pastikan folder `docs/specs/` tersedia di root repositori (sejajar dengan `docs/api/` dan `docs/epics/`).
+   - **Penyimpanan Berkas Fisik Permanen (Hard File):** AI **WAJIB** menyimpan dokumen Tech Spec secara permanen ke direktori `docs/specs/` menggunakan format penamaan resmi gabungan nomor issue, prefix tipe, dan deskripsi slug:
      ```text
-     .docs/plan/issue-<nomor:2digit>-<prefix>-<kebab-case-slug>.md
+     docs/specs/issue-<nomor:2digit>-<prefix>-<kebab-case-slug>.md
      ```
-     *(Contoh: `.docs/plan/issue-05-feat-rfc-data-contract-backend.md`, `.docs/plan/issue-04-arch-migrasi-astro-tailwind.md`, `.docs/plan/issue-12-fix-auth-guard-leak.md`)*.
-   - **Sinkronisasi Active Working Scratchpad (`implementation_plan.md`):** Setelah berkas arsip tersimpan, AI **WAJIB** menyalin isi rencana yang sama persis ke berkas `implementation_plan.md` di root proyek dengan menyetel `RequestFeedback: false`. Berkas root ini berfungsi murni sebagai *active working scratchpad* yang dikonsumsi oleh panel IDE Antigravity saat ini.
-   - **Hukum Preservasi Riwayat Rencana (Immutable Plans):** AI **DILARANG KERAS** menghapus, menimpa, atau membersihkan berkas rencana lama di dalam folder `.docs/plan/`. Setiap issue baru wajib memiliki berkas arsip mandiri agar Project Leader dan AI di masa depan dapat melacak riwayat keputusan teknis tanpa kehilangan konteks.
-3. **Pencatatan Identitas Issue:** AI wajib menyertakan identitas issue dan tautan arsip fisik di baris teratas berkas rencana (baik di berkas arsip maupun di `implementation_plan.md`):
+     *(Contoh: `docs/specs/issue-05-feat-rfc-data-contract-backend.md`, `docs/specs/issue-04-arch-migrasi-astro-tailwind.md`, `docs/specs/issue-12-fix-auth-guard-leak.md`)*.
+   - **Sinkronisasi Active Working Scratchpad (`implementation_plan.md`):** Setelah berkas arsip tersimpan, AI **WAJIB** menyalin isi Tech Spec yang sama persis ke berkas `implementation_plan.md` di root proyek dengan menyetel `RequestFeedback: false`. Berkas root ini berfungsi murni sebagai *active working scratchpad* yang dikonsumsi oleh panel IDE Antigravity saat ini.
+   - **Hukum Preservasi Riwayat Tech Spec (Immutable Specs):** AI **DILARANG KERAS** menghapus, menimpa, atau membersihkan berkas Tech Spec lama di dalam folder `docs/specs/`. Setiap issue baru wajib memiliki berkas arsip mandiri agar Project Leader dan AI di masa depan dapat melacak riwayat keputusan teknis tanpa kehilangan konteks.
+3. **Pencatatan Identitas Issue:** AI wajib menyertakan identitas issue dan tautan arsip fisik di baris teratas berkas Tech Spec (baik di berkas arsip maupun di `implementation_plan.md`):
    ```markdown
-   # [PREFIX] Issue #X: [Judul Fitur]
+   # [TECH SPEC] [PREFIX] Issue #X: [Judul Fitur]
    - **Target GitHub Issue:** #X
    - **Branch Terkait:** <prefix>/issue-X-<nama-fitur>
-   - **Arsip Permanen:** `.docs/plan/issue-<nomor:2digit>-<prefix>-<kebab-case-slug>.md`
+   - **Traceability (`PRD.md`):** [Covers: FR-XX, RULE-XX]
+   - **Arsip Permanen:** `docs/specs/issue-<nomor:2digit>-<prefix>-<kebab-case-slug>.md`
    ```
-   - **Seksi Baku Kondisional Khusus Tiket Ber-Antarmuka UI (`## 🎨 Kontrak Antarmuka`):** Jika tiket menyentuh tampilan/komponen UI, berkas rencana **WAJIB** memuat seksi `## 🎨 Kontrak Antarmuka (Input Wajib untuk /prototype & Visual Contract Gate)` yang mengunci 4 poin: (1) Daftar Field Data yang sah tampil, (2) Daftar Tombol Aksi beserta handler/endpoint tujuannya, (3) Spesifikasi 5 State Wajib (*Default, Loading, Empty, Error, Focus*), dan (4) *Visual Scope Lock* (hal yang dilarang ditambah sepihak di kanvas Penpot tanpa revisi `/plan`).
+   - **Seksi Baku Kondisional Khusus Tiket Ber-Antarmuka UI (`## 🎨 Kontrak Antarmuka`):** Jika tiket menyentuh tampilan/komponen UI, berkas Tech Spec **WAJIB** memuat seksi `## 🎨 Kontrak Antarmuka (Input Wajib untuk /prototype & Visual Contract Gate)` yang mengunci 4 poin: (1) Daftar Field Data yang sah tampil, (2) Daftar Tombol Aksi beserta handler/endpoint tujuannya, (3) Spesifikasi 5 State Wajib (*Default, Loading, Empty, Error, Focus*), dan (4) *Visual Scope Lock* (hal yang dilarang ditambah sepihak di kanvas Penpot tanpa revisi `/plan`).
 4. **Hierarki Eksekusi Absolut:** Rencana HANYA BOLEH dieksekusi dengan urutan arsitektur murni (Bottom-Up):
    1. **Lapisan 0 — Kontrak Bisnis & API (*Contract-First*):** Kunci keselarasan `PRD.md` (`RULE-N` / `FR-N`) dan skema endpoint/DTO di `docs/api/openapi.json`.
    2. **Lapisan 1 — Fondasi Data & Skema MySQL (`backend/app/Database/`):** `Migration` (indeks, FK eksplisit, `deleted_at`) ➔ `Seeder/Fixture Testing` ➔ `Model & Repository` (Query Builder anti-N+1, `$allowedFields`, `$useSoftDeletes`).
@@ -73,7 +75,7 @@ Saat pengguna menjalankan perintah `/plan`:
    6. **Lapisan 5 — Lapisan Data & State Mobile (`mobile/lib/core/` & `features/<feature>/data|domain|presentation/bloc/`):** `Entity/Model DTO` (sinkron `openapi.json`) ➔ `Dio DataSource & Repository` ➔ `BLoC / Cubit` + *Events/States* (bebas `BuildContext`) — didahului tes gagal (*Red*) **`flutter test` + `bloc_test` + `mocktail`** (`/tdd`).
    7. **Lapisan 6 — Komponen UI Modular & Integrasi Rute (`mobile/lib/features/<feature>/presentation/pages|widgets/` & `GoRouter`):** Komponen modular (`< 250` baris, token `AppColors`/`AppTypography`, 5 state wajib) + *Widget Test* (`/tdd` ➔ `/execute`).
 5. **🛡️ GERBANG ADVERSARIAL PLAN REVIEW (SELEKTIF — MEMECAH *SELF-CONFIRMATION BIAS*):**
-   - Setelah berkas `.docs/plan/issue-...md` tersusun dan sebelum menyerahkan kemudi kepada developer, periksa apakah tiket ini termasuk **Risiko Medium/High** (*Auth/Otorisasi, Migrasi/Mutasi DB, Integrasi API/Payment, State Kompleks, Blast Radius $\ge 4$ berkas*) atau dipicu dengan `--adversarial`.
+   - Setelah berkas `docs/specs/issue-...md` tersusun dan sebelum menyerahkan kemudi kepada developer, periksa apakah tiket ini termasuk **Risiko Medium/High** (*Auth/Otorisasi, Migrasi/Mutasi DB, Integrasi API/Payment, State Kompleks, Blast Radius $\ge 4$ berkas*) atau dipicu dengan `--adversarial`.
    - Jika **YA:** Baca `references/adversarial_review_lens.md` dan jalankan tinjauan 3 lensa (*Saboteur*, *New Hire*, *Security Auditor*) via **Sub-Agent Read-Only** (`invoke_subagent(TypeName="research")`, dengan *Graceful Fallback* sekuensial jika IDE tanpa sub-agent). Terjemahkan hasil sub-agent melalui **Filter Translasi Mentor** (nada suportif + tag `🟢/🟡/🔴`) agar mahasiswa dapat meninjau blind spot sebelum masuk koding.
    - Jika tiket bersifat **kosmetik/ringan**, lewati langkah ini (*bypass*) agar hemat kuota & cepat.
 6. **KEKEBALAN DARI NOTIFIKASI SISTEM (ANTI-AUTO-PROCEED MUTLAK):**

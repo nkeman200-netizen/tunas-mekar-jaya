@@ -3,8 +3,9 @@ name: project-epic-persistence
 description: >-
   Protokol Manajemen Keterbatasan Konteks AI (Epic Persistence & Context Hydration).
   Gunakan skill ini jika fitur berskala besar/epik memiliki lebih dari 1 fase kerja.
-forge_version: "2.4.1"
+forge_version: "3.0.0"
 forged_at: "2026-12-01"
+updated_at: "2026-12-01"
 project_name: "Tunas Mekar Jaya"
 ---
 # PROTOKOL MANAJEMEN KETERBATASAN KONTEKS AI (THE EPIC PERSISTENCE)
@@ -15,17 +16,17 @@ project_name: "Tunas Mekar Jaya"
 
 ---
 
-## 1. Penciptaan Prasasti Epik (`.agents/epics/<nama-epic>.md`)
-Saat ideasi di `/edeate` menghasilkan dekomposisi fitur yang memuat lebih dari 1 fase pengerjaan (Epik Multi-Fase):
-1. AI **WAJIB** memastikan direktori `.agents/epics/` tersedia di repositori.
-2. AI **WAJIB** membuat satu berkas fisik Markdown bernama `.agents/epics/<nama-epic-kebab-case>.md`.
+## 1. Penciptaan Prasasti Epik (`docs/epics/<nama-epic>.md`)
+Saat ideasi di `/feature-spec` menghasilkan dekomposisi fitur yang memuat lebih dari 1 fase pengerjaan (Epik Multi-Fase):
+1. AI **WAJIB** memastikan direktori `docs/epics/` tersedia di repositori.
+2. AI **WAJIB** membuat satu berkas fisik Markdown bernama `docs/epics/<nama-epic-kebab-case>.md`.
 3. Dokumen Prasasti Epik wajib memiliki struktur standar berikut:
    ```markdown
    ---
    epic_name: "[Nama Epik]"
    created_at: "YYYY-MM-DD"
    status: "IN_PROGRESS"
-   milestone: "Epik [X]: [Nama Epik di DEVELOPMENT_ROADMAP.md]"
+   milestone: "Epik [X]: [Nama Epik di ROADMAP.md]"
    ---
 
    # EPIK: [Judul Epik Lengkap]
@@ -58,7 +59,7 @@ AI **DILARANG KERAS**:
 - Berasumsi, menebak-nebak, atau mengarang struktur fase dari ingatan samar.
 
 AI **WAJIB MUTLAK**:
-1. Mengidentifikasi berkas epik terkait di direktori `.agents/epics/`.
-2. Secara fisik memanggil tool eksplorasi (`view_file` atau `read_file`) pada berkas `.agents/epics/<nama-epic>.md` tersebut sebelum menyusun balasan.
+1. Mengidentifikasi berkas epik terkait di direktori `docs/epics/`.
+2. Secara fisik memanggil tool eksplorasi (`view_file` atau `read_file`) pada berkas `docs/epics/<nama-epic>.md` tersebut sebelum menyusun balasan.
 3. Mengonfirmasi status fase kerja terakhir kepada pengguna berdasarkan data fisik berkas epik:
-   > *"Berdasarkan prasasti epik di `.agents/epics/<nama-epic>.md`, Fase 1 telah tuntas (Issue #X) dan sekarang kita siap melanjutkan ke **Fase 2: [Nama Fase]**. Mari kita mulai!"*
+   > *"Berdasarkan prasasti epik di `docs/epics/<nama-epic>.md`, Fase 1 telah tuntas (Issue #X) dan sekarang kita siap melanjutkan ke **Fase 2: [Nama Fase]**. Mari kita mulai!"*

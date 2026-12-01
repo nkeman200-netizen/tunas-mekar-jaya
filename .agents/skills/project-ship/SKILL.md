@@ -2,8 +2,9 @@
 name: project-ship
 description: >-
   SOP Kesiapan Rilis & Demo (/ship). Membungkus aplikasi mahasiswa menjadi rilis profesional dengan pemeriksaan keamanan .env, SemVer, CHANGELOG.md otomatis, dan Cheat Sheet Demo UAS.
-forge_version: "2.4.1"
+forge_version: "3.0.0"
 forged_at: "2026-12-01"
+updated_at: "2026-12-01"
 project_name: "Tunas Mekar Jaya"
 ---
 # SOP KESIAPAN RILIS & DEMO (`/ship`)
@@ -23,8 +24,8 @@ project_name: "Tunas Mekar Jaya"
 * **WHEN hendak melakukan `git commit` atau menyarankan `git push` rilis:**  
   $\implies$ **ALWAYS** berhenti total (*Hard Stop*) dan minta konfirmasi eksplisit dari developer  
   $\implies$ **BEFORE** mengeksekusi mutasi Git permanen apa pun (Hukum Konsensus Modifikasi Fisik).
-* **WHEN menemukan item milestone aktif yang belum lulus `/audit`:**  
-  $\implies$ **ALWAYS** peringatkan developer dengan jujur (🟢 Verified dari `git status` & `DEVELOPMENT_ROADMAP.md`) dan tawarkan menjalankan `/audit` terlebih dahulu  
+* **WHEN menemukan item milestone aktif yang belum lulus `/review`:**  
+  $\implies$ **ALWAYS** peringatkan developer dengan jujur (🟢 Verified dari `git status` & `ROADMAP.md`) dan tawarkan menjalankan `/review` terlebih dahulu  
   $\implies$ **BEFORE** menerbitkan stempel versi rilis resmi.
 
 ---
@@ -48,7 +49,7 @@ AI **WAJIB** memverifikasi 4 gerbang keselamatan secara fisik di terminal/tool (
    - Jalankan `git status` untuk memastikan tidak ada perubahan menggantung (*uncommitted changes*) atau berkas sampah sementara (misal `.tmp-openapi-main.json`).
 3. **Production Build Sanity:**
    - Jalankan perintah build produksi proyek dan pastikan tuntas dengan **Exit Code 0** (`Recorded` dari terminal nyata — patuhi Tier 0 Anti-Stale!).
-4. **Cek Keselarasan `DEVELOPMENT_ROADMAP.md`:**
+4. **Cek Keselarasan `ROADMAP.md`:**
    - Periksa item yang sudah selesai (`- [x]`) vs yang sengaja ditunda ke versi berikutnya agar jujur dicatat dalam ruang lingkup rilis.
 
 ---

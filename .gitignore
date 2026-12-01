@@ -8,6 +8,7 @@ backend/writable/secrets/
 *.pem
 *.key
 *service-account*.json
+.agents/mcp_config.json
 
 # === Backend (CodeIgniter 4 / PHP) ===
 backend/vendor/

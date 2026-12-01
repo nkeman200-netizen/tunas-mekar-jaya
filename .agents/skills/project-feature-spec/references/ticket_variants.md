@@ -1,27 +1,32 @@
-# PANDUAN REFERENSI: FORMAT TIKET LEVEL 3 & TIGA VARIAN MATRIKS
-**Direktori Rujukan On-Demand untuk Fase 6 (`/edeate`)**
+# PANDUAN REFERENSI: FORMAT FEATURE SPEC (TIKET LEVEL 3) & TIGA VARIAN MATRIKS
+**Direktori Rujukan On-Demand untuk Fase 6 (`/feature-spec`)**
 
 ---
 
-## 📋 Anatomi Standar Tiket Level 3 Sempurna
+## 📋 Anatomi Standar Feature Spec (Tiket Level 3 Sempurna)
 
-Setelah otorisasi ACC diberikan di Fase 5, AI mencetak **TEPAT SATU (1) TIKET LEVEL 3 SEMPURNA** menggunakan format standar Enterprise berikut:
+Setelah otorisasi ACC diberikan di Fase 5, AI mencetak **TEPAT SATU (1) FEATURE SPEC / TIKET LEVEL 3 SEMPURNA** menggunakan format standar industri berikut:
 
 ````markdown
 ```yaml
 ---
 name: "[TIPE_TIKET]: [Nama Tiket yang Jelas]"
-about: "Spesifikasi tugas teknis arsitektur Enterprise"
+about: "Feature Spec — spesifikasi fungsional & teknis arsitektur Enterprise"
 title: "[TIPE_TIKET]: [Nama Tiket yang Jelas]"
 milestone: "Epik [X]: [Nama Epik]"
 labels: ["[kompleksitas: s/m/l/xl]", "[domain/layer]"]
 assignees: ""
 ---
 
-### 1. Identitas Tiket & Panduan Branch
+### 1. Identitas Feature Spec, Traceability, & Panduan Branch
 * **Target GitHub Issue:** `#<nomor-issue>` *(Wajib diisi setelah issue dibuat)*
 * **Pola Branch Resmi:** `<prefix>/issue-<nomor>-<nama-fitur>` *(Contoh: feature/issue-12-auth-guard)*
 * **Milestone / Induk Epik:** Epik [X] ([Nama Epik]) ➔ Sub-poin: `[Nama Sub-poin]`
+* **Traceability (`PRD.md`):** `[Covers: FR-XX, RULE-XX]` *(Wajib merujuk ID aktual di `PRD.md`)*
+* **User Story:** *"Sebagai **[Aktor dari PRD.md]**, saya ingin **[aksi spesifik]**, sehingga **[nilai bisnis terukur]**."*
+* **Acceptance Criteria (Given / When / Then):**
+  - **Skenario Utama (Happy Path):** **Given** [kondisi awal], **When** [aksi user/sistem], **Then** [hasil terukur].
+  - **Skenario Gagal / Edge Case:** **Given** [kondisi tidak valid / akses ditolak], **When** [aksi dilakukan], **Then** [respons penolakan & pesan aman].
 * **Domain / Modul:** [Nama modul, Controller/Service/Model utama yang menjadi pusat masalah]
 * **Kondisi Eksisting (Hasil Pre-Flight Audit):** 
   - [Temuan fisik 1 dari repositori nyata: misal Fat Controller / Query N+1 / Celah kebocoran raw error]
@@ -129,25 +134,25 @@ assignees: ""
 
 ## 🛑 PROTOKOL PENYERAHAN TIKET, OTOMASI ISSUE, & CENTANG ROADMAP
 
-Setelah mencetak Tiket Level 3 di atas, AI **DIHARAMKAN KERAS** menawarkan untuk membuat skema database, menulis kode implementasi, atau membuat Pull Request otomatis di dalam sesi `/edeate`!
+Setelah mencetak Feature Spec (Tiket Level 3) di atas, AI **DIHARAMKAN KERAS** menawarkan untuk membuat skema database, menulis kode implementasi, atau membuat Pull Request otomatis di dalam sesi `/feature-spec`!
 
 AI **WAJIB** mengeksekusi 3 langkah penutupan gerbang ini secara berurutan:
 
 1. **Penawaran Otomasi GitHub Issue via MCP:**
    AI menawarkan bantuan pembuatan tiket resmi:
-   > *"Draf Tiket Level 3 resmi disahkan. Apakah Anda ingin saya membuatkan Issue resminya ke GitHub menggunakan tool MCP GitHub (`create_issue`) dengan Milestone **'Epik [X]'** sekarang agar Anda tidak perlu copy-paste manual?"*
+   > *"Draf Feature Spec (Tiket Level 3) resmi disahkan. Apakah Anda ingin saya membuatkan Issue resminya ke GitHub menggunakan tool MCP GitHub (`create_issue`) dengan Milestone **'Epik [X]'** sekarang agar Anda tidak perlu copy-paste manual?"*
 
-2. **Refleks Penautan Nomor Issue di `DEVELOPMENT_ROADMAP.md` (Physical Roadmap Linking - Tanpa Centang Selesai):**
-   Begitu nomor Issue GitHub resmi didapatkan (baik dibuatkan langsung via MCP GitHub maupun disalin manual oleh developer dengan nomor misal `#12`), AI **WAJIB MEMPERBARUI `DEVELOPMENT_ROADMAP.md` di root proyek**:
+2. **Refleks Penautan Nomor Issue di `ROADMAP.md` (Physical Roadmap Linking - Tanpa Centang Selesai):**
+   Begitu nomor Issue GitHub resmi didapatkan (baik dibuatkan langsung via MCP GitHub maupun disalin manual oleh developer dengan nomor misal `#12`), AI **WAJIB MEMPERBARUI `ROADMAP.md` di root proyek**:
    - Cari sub-poin yang bersesuaian di dalam Epik [X].
    - Pertahankan kotak centang TETAP KOSONG (`- [ ]`) karena kode implementasi belum ditulis, dan sematkan tautan nomor tiket:
      Ubah dari:
      `- [ ] [Nama Sub-Poin Fitur]`
      menjadi:
      `- [ ] [Nama Sub-Poin Fitur] (Issue #[Nomor])`
-   - ⚠️ **HUKUM INTEGRITAS GERBANG (Anti-Premature Completion):** AI **DILARANG KERAS** mengubah kotak centang menjadi `[x]`. Kotak centang `[x]` adalah **HAK PREROGATIF MUTLAK sesi `/audit` di Hilir** setelah kode selesai diimplementasikan, diuji melalui Four-Tier Gate, dan diverifikasi sebelum PR. Memberi centang `[x]` di Hulu adalah cacat semantik fatal (*False Sense of Completion*).
-   - ⚠️ **HUKUM ISOLASI GIT (Git-Free Zone):** AI **DILARANG** melakukan `git add`, `git commit`, atau manipulasi git apa pun di sesi `/edeate` agar tidak mencemari branch fitur aktif (*Branch Contamination*).
+   - ⚠️ **HUKUM INTEGRITAS GERBANG (Anti-Premature Completion):** AI **DILARANG KERAS** mengubah kotak centang menjadi `[x]`. Kotak centang `[x]` adalah **HAK PREROGATIF MUTLAK sesi `/review` di Hilir** setelah kode selesai diimplementasikan, diuji melalui Four-Tier Gate, dan diverifikasi sebelum PR. Memberi centang `[x]` di Hulu adalah cacat semantik fatal (*False Sense of Completion*).
+   - ⚠️ **HUKUM ISOLASI GIT (Git-Free Zone):** AI **DILARANG** melakukan `git add`, `git commit`, atau manipulasi git apa pun di sesi `/feature-spec` agar tidak mencemari branch fitur aktif (*Branch Contamination*).
 
 3. **Mandat Pemindahan Gerbang (Handover to Gateway 2):**
    AI menutup sesi dengan arahan tegas untuk berpindah ke gerbang hilir:
-   > *"Tiket GitHub Issue #[Nomor] resmi terbit dan ditautkan ke `DEVELOPMENT_ROADMAP.md` (status: `- [ ] (Issue #[Nomor])`). Pengerjaan kode implementasi DILARANG dilakukan di sesi `/edeate` ini. Silakan buka branch baru dan panggil Gateway 2: `/grill-me #[Nomor]` untuk memulai perancangan arsitektur eksekusi!"*
+   > *"Tiket GitHub Issue #[Nomor] resmi terbit dan ditautkan ke `ROADMAP.md` (status: `- [ ] (Issue #[Nomor])`). Pengerjaan kode implementasi DILARANG dilakukan di sesi `/feature-spec` ini. Silakan buka branch baru dan panggil Gateway 2: `/design-review #[Nomor]` untuk memulai bedah desain & arsitektur eksekusi!"*

@@ -1,5 +1,5 @@
 # PANDUAN REFERENSI: VISUAL SMOKE GATE, TRI-TRACK ROUTING, & FALLBACK PLAYWRIGHT
-**Direktori Rujukan On-Demand untuk Gerbang Audit (`/audit`) — 100% Lossless Extraction**
+**Direktori Rujukan On-Demand untuk Gerbang Audit (`/review`) — 100% Lossless Extraction**
 
 ---
 

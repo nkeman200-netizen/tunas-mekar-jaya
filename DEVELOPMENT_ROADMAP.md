@@ -24,7 +24,7 @@
 
 > 🛡️ Mulai Epik 1–3, setiap item WAJIB masuk lewat `/edeate` (tautkan `(Issue #X)` di samping item) dan **hanya boleh dicentang `- [x]` setelah lulus `/audit` (*Hard-Block*)**.
 
-- [ ] **E1-S1** *(Blocking Prerequisite)* **[Covers: RULE-1, RULE-15]** — Inisialisasi kerangka monorepo Backend REST API + Mobile Client, standardisasi respons JSON & tema token awal, migrasi skema database inti, serta seeder akun default (`Owner`, `Staff`) dan sampel katalog tanaman.
+- [ ] **E1-S1** *(Blocking Prerequisite)* **[Covers: RULE-1, RULE-15]** — Inisialisasi kerangka monorepo Backend REST API + Mobile Client, standardisasi respons JSON & tema token awal, migrasi skema database inti, serta seeder akun default (`Owner`, `Staff`) dan sampel katalog tanaman. (Issue #1)
 - [ ] **E1-S2** *(Depends: E1-S1)* **[Covers: FR-1, FR-2, FR-3, FR-4, RULE-10, RULE-11]** — Autentikasi JWT + rotasi *refresh token*, Splash Screen cek sesi otomatis, akses `Guest`, Login/Register/Lupa & Ubah Kata Sandi, serta pemisahan otomatis navigasi **Etalase 4 Tab** vs **Mode Admin Adaptif (`Staff`/`Owner`)**.
 - [ ] **E1-S3** `[P]` *(Depends: E1-S2)* **[Covers: FR-5, FR-6, FR-7, RULE-9]** — Manajemen Profil Pengguna, Buku Alamat Multi-Lokasi (hierarki Provinsi → Kota → Kecamatan berbasis *cache* wilayah RajaOngkir Komerce V2 + *handling notes*), serta Halaman Bantuan (FAQ + tautan WhatsApp Toko).
 - **🏁 Checkpoint Demo Epik 1:** Aplikasi Flutter sudah terhubung nyata ke REST API CodeIgniter 4 + MySQL; pengguna bisa membuka aplikasi sebagai `Guest`, mendaftar/login, mengelola profil & buku alamat berwilayah resmi, membuka Bantuan WhatsApp, serta akun `Staff`/`Owner` otomatis masuk ke kerangka Mode Admin terisolasi.

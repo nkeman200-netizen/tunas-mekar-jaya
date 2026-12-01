@@ -1,19 +1,20 @@
 ---
-name: project-edeate
+name: project-feature-spec
 description: >-
-  Alat awal (Gerbang Hulu) untuk memecah ide/Epik di Roadmap menjadi spesifikasi tiket arsitektur Level 3 (GitHub Issue) yang siap dikerjakan di Gerbang Hilir.
-forge_version: "2.4.1"
+  SOP Feature Spec (/feature-spec, Gerbang Hulu) untuk memecah Epik di ROADMAP.md menjadi Feature Spec (Mini-PRD / Tiket Level 3 GitHub Issue) yang siap dikerjakan di Gerbang Hilir.
+forge_version: "3.0.0"
 forged_at: "2026-12-01"
+updated_at: "2026-12-01"
 project_name: "Tunas Mekar Jaya"
 ---
-# SOP IDEASI & PENEMUAN TIKET (`/edeate`)
+# SOP FEATURE SPEC & PENEMUAN TIKET (`/feature-spec`)
 # DOMAIN: Tunas Mekar Jaya
 
 ## 📦 OUTPUT ARTIFACTS MAPPING
 | Aksi / Permintaan | Artefak Hasil Kerja | Lokasi Penyimpanan Fisik |
 | :--- | :--- | :--- |
-| Sesi Ideasi (`/edeate`) | Spesifikasi Tiket Level 3 | In-Chat Markdown Response / GitHub Issue via MCP |
-| Penautan Roadmap Induk | Sub-poin terhubung (`- [ ] (Issue #[Nomor])`) | `DEVELOPMENT_ROADMAP.md` (root proyek) |
+| Sesi Ideasi (`/feature-spec`) | Spesifikasi Tiket Level 3 | In-Chat Markdown Response / GitHub Issue via MCP |
+| Penautan Roadmap Induk | Sub-poin terhubung (`- [ ] (Issue #[Nomor])`) | `ROADMAP.md` (root proyek) |
 | Log Revisi Bisnis *(Kondisional jika ada perubahan aturan makro)* | Entri `[BDR-YYYY-MM-DD]` di `PRD_REVISION_LOG` | `PRD.md` (root proyek, hanya atas ACC developer) |
 
 ---
@@ -26,7 +27,7 @@ project_name: "Tunas Mekar Jaya"
 ## 🗺️ GAMBARAN BESAR: TWO-GATEWAY PIPELINE
 
 ```
-IDE MENTAH ➔ GATEWAY 1 (Hulu: /edeate) ➔ TIKET LEVEL 3 (GitHub Issue) ➔ GATEWAY 2 (Hilir: /grill-me → /plan → /tdd → /execute → /audit) ➔ KODE PRODUKSI
+IDE MENTAH ➔ GATEWAY 1 (Hulu: /feature-spec) ➔ TIKET LEVEL 3 (GitHub Issue) ➔ GATEWAY 2 (Hilir: /design-review → /plan → /tdd → /execute → /review) ➔ KODE PRODUKSI
 ```
 
 > **Aturan Fundamental:** Sebuah ide **DILARANG** masuk ke Gateway 2 sebelum lulus Gateway 1 (tiket matang Level 3).
@@ -54,7 +55,7 @@ IDE MENTAH ➔ GATEWAY 1 (Hulu: /edeate) ➔ TIKET LEVEL 3 (GitHub Issue) ➔ GA
 
 ---
 
-## 🔬 ALUR STATE-MACHINE GERBANG HULU (`/edeate`)
+## 🔬 ALUR STATE-MACHINE GERBANG HULU (`/feature-spec`)
 
 ### FASE 0 — Penerimaan, Klasifikasi, & Pre-Flight Audit
 1. **Klasifikasi Otomatis & Dual-Track Routing:**
@@ -63,8 +64,8 @@ IDE MENTAH ➔ GATEWAY 1 (Hulu: /edeate) ➔ TIKET LEVEL 3 (GitHub Issue) ➔ GA
 2. **Pre-Flight Codebase, Architecture, & Roadmap Audit (Silent Inspection + Confidence Tagging):**
    AI WAJIB memeriksa fisik repositori (`view_file` / tool LSP) secara senyap sebelum bertanya:
    - **Silent Inspection `PRD.md` *(jika tersedia di root proyek)*:** Serap `Vision`, `Glossary`, `Users and Journeys (UJ-N)`, `Rules (RULE-N)`, `Non-Goals`, dan `Decisions` secara diam-diam. **DILARANG** menanyakan ulang aturan bisnis atau melanggar `Non-Goals` yang sudah terkunci di `PRD.md` (*Gap-Only Questioning*). Jika diskusi tiket melahirkan **perubahan atau aturan bisnis makro baru** dan developer menyetujuinya, AI **diizinkan langsung mencatat 1 entri `[BDR-YYYY-MM-DD]`** ke zona `<!-- PRD_REVISION_LOG_START -->` di `PRD.md` (sejajar izin `[ADR]` di `ARCHITECTURE.md`).
-   - **Silent Inspection `.agents/rules/ARCHITECTURE.md`:** Serap tech stack, peta aktor, pola FE/BE, keamanan, dan riwayat ADR secara diam-diam. **DILARANG** menanyakan ulang hal mendasar yang sudah terjawab di `ARCHITECTURE.md` (*Gap-Only Questioning*). Jika ditemukan ketidaksinkronan antara `ARCHITECTURE.md` dan kode fisik (atau muncul keputusan arsitektur makro baru), laporkan 1 baris untuk konfirmasi — **dan jika developer menyetujuinya, AI diizinkan langsung mencatat 1 entri `[ADR-YYYY-MM-DD]` ke `.agents/rules/ARCHITECTURE.md`** (pengecualian resmi di luar `DEVELOPMENT_ROADMAP.md` agar celah arsitektur tertutup permanen).
-   - **Audit `DEVELOPMENT_ROADMAP.md`:** Validasi Epik [X] dan sub-poin `- [ ]` mana yang dibahas.
+   - **Silent Inspection `.agents/rules/ARCHITECTURE.md`:** Serap tech stack, peta aktor, pola FE/BE, keamanan, dan riwayat ADR secara diam-diam. **DILARANG** menanyakan ulang hal mendasar yang sudah terjawab di `ARCHITECTURE.md` (*Gap-Only Questioning*). Jika ditemukan ketidaksinkronan antara `ARCHITECTURE.md` dan kode fisik (atau muncul keputusan arsitektur makro baru), laporkan 1 baris untuk konfirmasi — **dan jika developer menyetujuinya, AI diizinkan langsung mencatat 1 entri `[ADR-YYYY-MM-DD]` ke `.agents/rules/ARCHITECTURE.md`** (pengecualian resmi di luar `ROADMAP.md` agar celah arsitektur tertutup permanen).
+   - **Audit `ROADMAP.md`:** Validasi Epik [X] dan sub-poin `- [ ]` mana yang dibahas.
    - **Audit Kode Eksisting:** Baca modul terkait untuk pijakan fakta riil.
    - **Wajib Confidence Tagging (🟢/🟡/🔴):** Setiap butir temuan Pre-Flight Audit dan estimasi teknis WAJIB diberi label keyakinan: 🟢 **Verified** (terbukti dari file/baris nyata), 🟡 **Medium** (standar industri yang belum diuji beban riil), atau 🔴 **Assumed** (asumsi AI yang wajib dimintakan konfirmasi developer).
 3. **Orientasi Sesi & Mini-Roadmap:**
@@ -98,7 +99,7 @@ IDE MENTAH ➔ GATEWAY 1 (Hulu: /edeate) ➔ TIKET LEVEL 3 (GitHub Issue) ➔ GA
 ### FASE 4 — Rangkuman Konsensus Arsitektur & Scope Plan
 AI menyajikan ringkasan sebelum tiket difinalisasi:
 1. Konsensus Keputusan Arsitektur (Masalah riil, fakta audit, strategi terpilih).
-2. Dekomposisi Epik (Daftar tiket; jika >1 tiket buat `.agents/epics/<nama-epik>.md`). Pilih TEPAT 1 TIKET untuk sesi ini.
+2. Dekomposisi Epik (Daftar tiket; jika >1 tiket buat `docs/epics/<nama-epik>.md`). Pilih TEPAT 1 TIKET untuk sesi ini.
 3. Batasan Cakupan: **Scope IN** (berkas disentuh) vs **Scope OUT** (hal yang ditunda).
 4. Rencana Invariant & Rejection Criteria.
 
@@ -119,10 +120,10 @@ AI WAJIB BERHENTI TOTAL dan bertanya:
    - Varian C: Tiket Track B Toolchain / Runtime (NFR Target Matrix & Auto-Verify).
 2. **Penutupan Gerbang Wajib (3 Langkah Berurutan):**
    - **Tawarkan Otomasi GitHub Issue:** Tawarkan pembuatan Issue via MCP GitHub (`create_issue`).
-   - **Tautkan Nomor Issue di `DEVELOPMENT_ROADMAP.md`:** 
+   - **Tautkan Nomor Issue di `ROADMAP.md`:** 
      Ubah `- [ ] [Nama Fitur]` menjadi `- [ ] [Nama Fitur] (Issue #[Nomor])`.
-     ⚠️ **DILARANG MENCENTANG `[x]`!** Hak mencentang selesai adalah milik `/audit` di hilir.
-     ⚠️ **DILARANG MANIPULASI GIT!** Sesi `/edeate` adalah Git-Free Zone.
+     ⚠️ **DILARANG MENCENTANG `[x]`!** Hak mencentang selesai adalah milik `/review` di hilir.
+     ⚠️ **DILARANG MANIPULASI GIT!** Sesi `/feature-spec` adalah Git-Free Zone.
    - **Mandat Handover ke Gateway 2:**
      Arahkan developer untuk membuka branch baru dan memanggil Gateway 2:  
-     👉 `/grill-me #[Nomor]`
+     👉 `/design-review #[Nomor]`

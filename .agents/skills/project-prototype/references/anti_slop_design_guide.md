@@ -37,5 +37,5 @@
    ```
 3. **Pemeriksa Matriks 5 State Wajib (`state_matrix_checker.py` — Default, Loading, Empty, Error, Focus):**
    ```bash
-   python .agents/skills/project-prototype/scripts/state_matrix_checker.py --matrix .docs/plan/ui-states.csv
+   python .agents/skills/project-prototype/scripts/state_matrix_checker.py --matrix docs/specs/ui-states.csv
    ```

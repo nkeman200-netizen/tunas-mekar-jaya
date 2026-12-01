@@ -1,4 +1,4 @@
-# PANDUAN REFERENSI: ADVERSARIAL REVIEW 3-LENSA & TRANSLASI MENTOR (`/plan` & `/audit`)
+# PANDUAN REFERENSI: ADVERSARIAL REVIEW 3-LENSA & TRANSLASI MENTOR (`/plan` & `/review`)
 **Direktori Rujukan On-Demand untuk Memecah *Self-Confirmation Bias* — Ramah Mahasiswa & IDE-Agnostic**
 
 > 🎯 **Tujuan:** Ketika agen AI yang sama merancang rencana (`/plan`) atau menulis kode (`/execute`) lalu langsung mengevaluasinya sendiri, LLM berbagi *mental model* dan *blind spot* yang sama (*Self-Review Trap*). Panduan ini memecah bias tersebut melalui **3 Lensa Peninjau Independen** di konteks terisolasi, lalu menerjemahkan hasilnya melalui **Filter Mentor Kakak Tingkat** agar mahasiswa tetap merasa didukung, bukan dihakimi.
@@ -14,8 +14,8 @@ Agar tidak memboroskan kuota token dan waktu mahasiswa pada tiket ringan, gerban
   2. Migrasi skema database, transaksi atomik, atau mutasi data inti.
   3. Integrasi API eksternal, webhook, pembayaran, atau perubahan kontrak `docs/api/openapi.json`.
   4. Manajemen state kompleks / sinkronisasi *concurrency*.
-  5. *Blast Radius* $\ge 4$ berkas eksisting (terdeteksi dari rencana `/plan` atau `classify_blast_radius.py` di `/audit`).
-- **✅ AKTIF MANUAL** kapan saja developer menyertakan flag `--adversarial` (misal: `/plan --adversarial` atau `/audit --adversarial`).
+  5. *Blast Radius* $\ge 4$ berkas eksisting (terdeteksi dari rencana `/plan` atau `classify_blast_radius.py` di `/review`).
+- **✅ AKTIF MANUAL** kapan saja developer menyertakan flag `--adversarial` (misal: `/plan --adversarial` atau `/review --adversarial`).
 - **⏭️ OTOMATIS BYPASS** untuk tiket kosmetik ringan (ubah teks/copy, penyesuaian padding/warna minor, dokumentasi) tanpa menyentuh logika/data.
 
 ---
@@ -28,8 +28,8 @@ Jika IDE menyediakan tool sub-agent read-only (misal `invoke_subagent` dengan `T
 2. Berikan pada `Prompt` sub-agent **HANYA**:
    - Path berkas panduan ini (`references/adversarial_review_lens.md`).
    - Target audit fisik:
-     - *Saat `/plan`:* Path `.docs/plan/issue-<nomor>-...md` + `.agents/rules/ARCHITECTURE.md`.
-     - *Saat `/audit`:* Daftar berkas berubah + ringkasan `git diff` (minta sub-agent membaca **berkas utuh**, bukan hanya baris diff).
+     - *Saat `/plan`:* Path `docs/specs/issue-<nomor>-...md` + `.agents/rules/ARCHITECTURE.md`.
+     - *Saat `/review`:* Daftar berkas berubah + ringkasan `git diff` (minta sub-agent membaca **berkas utuh**, bukan hanya baris diff).
    - Instruksi menjalankan **3 Lensa + Aturan *Severity Promotion*** dan mengembalikan laporan objektif (`BLOCK` / `CONCERNS` / `CLEAN`) ke agen utama.
 3. Karena sandbox `research` bersifat **read-only**, sub-agent mustahil mengubah atau merusak kode proyek.
 
@@ -41,20 +41,20 @@ Jika tool sub-agent tidak tersedia di IDE mahasiswa, agen utama **TIDAK BOLEH er
 
 ---
 
-## 🔎 3. Tiga Lensa Peninjau Independen (Dual-Target: `/plan` & `/audit`)
+## 🔎 3. Tiga Lensa Peninjau Independen (Dual-Target: `/plan` & `/review`)
 
 Setiap lensa **WAJIB** menghasilkan minimal 1 temuan nyata **ATAU** mencatat 1 asumsi paling rapuh yang menjadi titik tumpu sistem (*Anti-Rubber-Stamp*: dilarang vonis malas *"LGTM, aman semua"* tanpa analisis).
 
 ### Lensa 1 — *The Saboteur* (Skenario Kegagalan Ekstrem)
 * **Saat `/plan`:** Apakah urutan langkah *Bottom-Up* berisiko meninggalkan state setengah jadi jika gagal di tengah? Apakah skenario *race condition*, double-submit, *empty/error state*, atau kegagalan panggilan eksternal sudah terakomodasi di rencana?
-* **Saat `/audit`:** Input tanpa validasi, potensi `null`/`undefined` dereference, *swallowed exception* (`catch` kosong), *off-by-one*, atau kebocoran *listener*/koneksi/memori.
+* **Saat `/review`:** Input tanpa validasi, potensi `null`/`undefined` dereference, *swallowed exception* (`catch` kosong), *off-by-one*, atau kebocoran *listener*/koneksi/memori.
 
 ### Lensa 2 — *The New Hire* (Keterbacaan & Pemeliharaan Anggota Tim Baru)
 * **Saat `/plan`:** Apakah ada *implicit knowledge* (langkah yang hanya dimengerti penyusun rencana, bukan anggota tim lain)? Apakah lingkup berkas terdampak (*Blast Radius*) terlalu melebar untuk 1 tiket atomik?
-* **Saat `/audit`:** Nama variabel/fungsi ambigu (`data`, `process()`), fungsi mengerjakan terlalu banyak tugas, *magic string/number*, inkonsistensi pola modul saudara, atau test yang menguji detail internal alih-alih perilaku.
+* **Saat `/review`:** Nama variabel/fungsi ambigu (`data`, `process()`), fungsi mengerjakan terlalu banyak tugas, *magic string/number*, inkonsistensi pola modul saudara, atau test yang menguji detail internal alih-alih perilaku.
 
 ### Lensa 3 — *The Security Auditor* (Batas Kepercayaan & OWASP)
-* **Saat `/plan` & `/audit`:** Periksa setiap *trust boundary* (input form/API, DB query, file upload, env vars):
+* **Saat `/plan` & `/review`:** Periksa setiap *trust boundary* (input form/API, DB query, file upload, env vars):
   - *Injection* (query non-parameterized, unsanitized HTML/DOM).
   - *Broken Auth & IDOR* (apakah User A bisa membaca/mengubah data milik User B? Apakah pengecekan role/Policy ada di server, bukan hanya disembunyikan di UI?).
   - *Data Exposure & Secrets* (stack trace, password, token, atau field sensitif bocor ke respons API/log/kode).

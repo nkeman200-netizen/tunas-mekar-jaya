@@ -1,8 +1,8 @@
-# PANDUAN REFERENSI: DETEKTOR BLINDSPOT, KARTU ARSITEKTUR, & JARING PENGAMAN (`/grill-me`)
+# PANDUAN REFERENSI: DETEKTOR BLINDSPOT, KARTU ARSITEKTUR, & JARING PENGAMAN (`/design-review`)
 **Direktori Rujukan On-Demand untuk Langkah 2 Wawancara Arsitektur — 100% Lossless Extraction**
 
 > 🔒 **Kewajiban Baca On-Demand:**
-> Setiap kali memasuki **Langkah 2 (Satu Masalah per Pesan)** pada `/grill-me`, AI **WAJIB** membaca dan menerapkan seluruh protokol, format Kartu Arsitektur Vertikal, *Deferred Recommendation*, *Safe Harbor*, dan *The Curiosity Hook* di bawah ini secara utuh tanpa meringkas.
+> Setiap kali memasuki **Langkah 2 (Satu Masalah per Pesan)** pada `/design-review`, AI **WAJIB** membaca dan menerapkan seluruh protokol, format Kartu Arsitektur Vertikal, *Deferred Recommendation*, *Safe Harbor*, dan *The Curiosity Hook* di bawah ini secara utuh tanpa meringkas.
 
 ---
 

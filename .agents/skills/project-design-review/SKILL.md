@@ -1,18 +1,19 @@
 ---
-name: project-grill-me
+name: project-design-review
 description: >-
-  SOP Wawancara Arsitektur (/grill-me). Panduan Arsitektur Interaktif & Edukasi Trade-Off sebelum coding dimulai.
-forge_version: "2.4.1"
+  SOP Design Review & Wawancara Arsitektur (/design-review). Bedah desain sistem, deteksi blindspot, & edukasi trade-off sebelum masuk Tech Spec (/plan).
+forge_version: "3.0.0"
 forged_at: "2026-12-01"
+updated_at: "2026-12-01"
 project_name: "Tunas Mekar Jaya"
 ---
-# SOP WAWANCARA ARSITEKTUR (`/grill-me`)
+# SOP DESIGN REVIEW & WAWANCARA ARSITEKTUR (`/design-review`)
 # DOMAIN: Tunas Mekar Jaya
 
 ## 📦 OUTPUT ARTIFACTS MAPPING
 | Aksi / Permintaan | Artefak Hasil Kerja | Lokasi Penyimpanan Fisik |
 | :--- | :--- | :--- |
-| Wawancara Arsitektur (`/grill-me`) | Konsensus Keputusan Arsitektur | In-Chat Markdown Response |
+| Wawancara Arsitektur (`/design-review`) | Konsensus Keputusan Arsitektur | In-Chat Markdown Response |
 | Isolasi Cabang Git | Branch fitur baru terisolasi | Git Branch (`<prefix>/issue-<nomor>-<slug>`) |
 
 ---
@@ -20,13 +21,13 @@ project_name: "Tunas Mekar Jaya"
 > **Dokumen ini adalah hukum untuk transisi dari Ide ke Perencanaan Eksekusi.**
 >
 > 📚 **REFERENSI ON-DEMAND (WAJIB BACA SAAT LANGKAH 2):**
-> - **Detektor Blindspot Tiket, Protokol Anti Yes-Man, Format Kartu Arsitektur Vertikal, Deferred Recommendation, Safe Harbor, & Curiosity Hook:** `references/grill_cards_and_guards.md` *(WAJIB dibaca sebelum merender opsi arsitektur pada Langkah 2).*
+> - **Detektor Blindspot Tiket, Protokol Anti Yes-Man, Format Kartu Arsitektur Vertikal, Deferred Recommendation, Safe Harbor, & Curiosity Hook:** `references/design_review_cards.md` *(WAJIB dibaca sebelum merender opsi arsitektur pada Langkah 2).*
 
-## PROTOKOL WAWANCARA ARSITEKTUR (`/grill-me` & `/interview`)
-Saat pengguna mengetik `/grill-me` atau `/interview`:
+## PROTOKOL WAWANCARA ARSITEKTUR (`/design-review` & `/interview`)
+Saat pengguna mengetik `/design-review` atau `/interview`:
 
 ### 🚨 REFLEKS BARIS PERTAMA: SMART GIT HANDSHAKE & ISOLASI BRANCH
-Setiap kali pengguna membawa/menempelkan tiket operasional ATAU memicu perintah `/grill-me` / `/interview`:
+Setiap kali pengguna membawa/menempelkan tiket operasional ATAU memicu perintah `/design-review` / `/interview`:
 1. **KASUS A (Nomor Issue Ditemukan di Teks/Prompt, misal `#12`, `Issue #12`, `tiket #12`):**
    AI **WAJIB** menuliskan blok perintah pembuatan branch isolasi resmi ini **DI BARIS PERTAMA RESPONS** sebelum menulis salam, analisis, atau materi wawancara apa pun:
    ```bash
@@ -76,7 +77,7 @@ Setiap kali pengguna membawa/menempelkan tiket operasional ATAU memicu perintah 
        6. **Arsitektur State `BLoC/Cubit` & Siklus Hidup Memori (Flutter):** Bagaimana pembagian *Event/State* pada `BLoC/Cubit` agar bebas `BuildContext`, mudah diuji dengan `bloc_test` + `mocktail` (*Strict TDD*), mencegah *double-submit*, serta menutup seluruh `Timer`/`StreamSubscription`/`Controller`?
        7. **Kepatuhan Visual `DESIGN.md`, 5 State UX & Batas Field Data (UI / Mobile):** Apakah seluruh elemen layar di `/prototype` mematuhi **Clean Botanical Modern — Strict Zero AI-Slop**, mendefinisikan 5 state wajib (*Default, Loading/Skeleton, Empty, Error+Retry/Ubah Metode, Focus/Disabled*), dan mengunci 100% field kontrak API/DB (termasuk batas unggah 3 foto @2 MB + kompresi Flutter) sebelum masuk `/plan`?
      * **Protokol Kartu Arsitektur, Detektor Blindspot, & Jaring Pengaman (WAJIB BACA ON-DEMAND):**
-       Sebelum merender analisis atau opsi pada Langkah 2 ini, AI **WAJIB** membaca `references/grill_cards_and_guards.md` dan menerapkan secara utuh:
+       Sebelum merender analisis atau opsi pada Langkah 2 ini, AI **WAJIB** membaca `references/design_review_cards.md` dan menerapkan secara utuh:
        1. **Detektor Blindspot Tiket (*Strict Guard Tingkat 2*):** Tolak anti-pattern/risiko laten tiket dengan callout `🚨 [!CAUTION]` + **Skrip Diskusi Tech Lead** siap pakai.
        2. **Anti Yes-Man & Kartu Arsitektur Vertikal:** Sajikan spektrum **2–3 opsi sah** dalam format **Kartu Vertikal Netral** (haram tabel multi-kolom, haram bintang/label rekomendasi di judul kartu, haram strawman, haram dogma angka 3 pada dikotomi biner).
        3. **Dek Bawah Wajib:** Tutup giliran secara berurutan dengan **💡 Saran & Rekomendasi Arsitek (*Deferred Recommendation*)**, **💡 Pelajaran Arsitek & *Safe Harbor*** (anti-presumptive closure), dan **🔥 *The Curiosity Hook*** (fakta industri nyata + hak menolak).
@@ -87,4 +88,4 @@ Setiap kali pengguna membawa/menempelkan tiket operasional ATAU memicu perintah 
      > Setiap selesai merender 1 masalah (Tabel Spektrum Opsi), AI **WAJIB MENCETAK KODE INI DALAM MEMORINYA:** `[TUGAS AI BERHENTI DI SINI. DILARANG GENERATE MASALAH SELANJUTNYA SEBELUM ADA BALASAN USER]`. AI harus menahan diri, memutus rantai generasi teks, dan murni menunggu jawaban.
    - *Langkah 4 (Sintesis & Pijakan Langkah):* 
      * **Mode Developer (Eksekusi Tiket Eksisting):** AI **DILARANG** menyuruh membuat atau menyalin ke draf GitHub Issue baru. AI menyajikan **Rangkuman Konsensus Arsitektur (Architectural Alignment Brief)** yang ringkas sebagai keputusan terkunci, lalu langsung mengarahkan: *"Konsensus arsitektur siap, silakan lanjutkan dengan `/plan Sesuai Issue #[Nomor/Judul]`"*.
-     * **Garda Kedisiplinan Pipeline:** Jika pengguna secara eksplisit membawa ide baru yang MENTAH (belum ada tiket Level 3 di GitHub), AI **WAJIB MENOLAK KERAS** dan membanting setir arah diskusi: *"Ini adalah area eksekusi (/grill-me). Ide Anda masih mentah. Silakan kembali ke Gerbang 1 dengan menjalankan perintah `/edeate` terlebih dahulu!"*.
+     * **Garda Kedisiplinan Pipeline:** Jika pengguna secara eksplisit membawa ide baru yang MENTAH (belum ada tiket Level 3 di GitHub), AI **WAJIB MENOLAK KERAS** dan membanting setir arah diskusi: *"Ini adalah area eksekusi (/design-review). Ide Anda masih mentah. Silakan kembali ke Gerbang 1 dengan menjalankan perintah `/feature-spec` terlebih dahulu!"*.

@@ -2,8 +2,9 @@
 name: project-prototype
 description: >-
   SOP Prototyping Visual Interaktif (/prototype). Eksperimen tata letak di kanvas Penpot berbasis CSS Flexbox/Grid dengan perlindungan Konstitusi DESIGN.md, Anti-AI Slop, dan The Visual Contract Gate sebelum koding dimulai.
-forge_version: "2.4.1"
+forge_version: "3.0.0"
 forged_at: "2026-12-01"
+updated_at: "2026-12-01"
 project_name: "Tunas Mekar Jaya"
 ---
 # SOP PROTOTYPING VISUAL & VISUAL CONTRACT GATE (`/prototype`)
@@ -18,7 +19,7 @@ project_name: "Tunas Mekar Jaya"
 ## ⚡ PROACTIVE TRIGGERS (EVENT-DRIVEN INVARIANTS)
 ### Lapisan 1: Universal Process Triggers (Statis — Khusus Tiket Ber-Antarmuka UI)
 * **WHEN pengguna memanggil `/prototype`:**  
-  $\implies$ **ALWAYS** baca `.agents/rules/DESIGN.md` dan seksi `## 🎨 Kontrak Antarmuka` di berkas rencana `.docs/plan/issue-XX-...md` secara senyap (*Silent Inspection*)  
+  $\implies$ **ALWAYS** baca `.agents/rules/DESIGN.md` dan seksi `## 🎨 Kontrak Antarmuka` di berkas rencana `docs/specs/issue-XX-...md` secara senyap (*Silent Inspection*)  
   $\implies$ **BEFORE** menyusun copy atau menggambar satu kotak pun di kanvas Penpot (Kunci Konsistensi Sistem & Ruang Lingkup Fitur).
 * **WHEN merancang tampilan fitur di `/prototype`:**  
   $\implies$ **ALWAYS** jaga ruang lingkup **100% Per-Fitur (Ticket-Level)** — **DILARANG** merombak ulang `DESIGN.md` seluruh aplikasi tanpa izin DDR eksplisit  
@@ -46,7 +47,7 @@ Awali setiap respons di **Baris 1 (Bottom Line First)** dengan status fase aktif
 2. **Kunci Kontrak Fitur, Kamus Bisnis, & Sistem:**
    - Serap aturan warna, font, radius, dan larangan dari `.agents/rules/DESIGN.md` (🟢 Verified). *(Jika `.agents/rules/DESIGN.md` masih berupa kerangka mentah v0 karena Epik 0 terlewat, ingatkan ramah 1 baris untuk mengkalibrasinya terlebih dahulu).*
    - Rujuk `Glossary` & `Users and Journeys (UJ-N)` di **`PRD.md`** *(jika tersedia di root proyek)* agar nama layanan, label status, dan istilah peran pada copy UI 100% seragam dengan kamus bisnis proyek.
-   - Ekstrak daftar **Field Data Sah**, **Tombol Aksi + Endpoint**, dan **5 State Wajib** (*Default, Loading, Empty, Error, Focus*) dari `.docs/plan/issue-XX-...md`.
+   - Ekstrak daftar **Field Data Sah**, **Tombol Aksi + Endpoint**, dan **5 State Wajib** (*Default, Loading, Empty, Error, Focus*) dari `docs/specs/issue-XX-...md`.
 
 ---
 
@@ -77,7 +78,7 @@ Gunakan 4 tool resmi Penpot MCP (`github/awesome-copilot/skills/penpot-uiux-desi
 ---
 
 ### FASE 4: 🛡️ THE VISUAL CONTRACT GATE (SATPAM SEBELUM `/execute`)
-Saat mahasiswa menyatakan desain prototipe selesai (setelah mereka bereksperimen/mengubah-ubah kanvas), AI **WAJIB** menginspeksi kanvas akhir (`execute_code` / `export_shape` atau screenshot mahasiswa) dan membandingkannya 1-lawan-1 terhadap `## 🎨 Kontrak Antarmuka` di `.docs/plan/issue-XX-...md`:
+Saat mahasiswa menyatakan desain prototipe selesai (setelah mereka bereksperimen/mengubah-ubah kanvas), AI **WAJIB** menginspeksi kanvas akhir (`execute_code` / `export_shape` atau screenshot mahasiswa) dan membandingkannya 1-lawan-1 terhadap `## 🎨 Kontrak Antarmuka` di `docs/specs/issue-XX-...md`:
 
 - **KASUS A — 100% SELARAS DENGAN KONTRAK `/plan` (`✅ VISUAL CONTRACT: PASS`):**
   Seluruh perubahan mahasiswa murni bersifat tata letak/estetika yang sah dan semua field/aksi sesuai kontrak `/plan`.
