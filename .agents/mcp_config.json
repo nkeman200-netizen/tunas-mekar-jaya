@@ -1,0 +1,64 @@
+{
+  "_comment": "Konfigurasi referensi 6 Panca Indera MCP proyek Tunas Mekar Jaya (FORGE v2.4.1). JANGAN PERNAH menyimpan password/token asli di berkas ini — salin ke konfigurasi MCP IDE lokal Anda dan isi kredensial dari environment lokal (lihat ONBOARDING.md).",
+  "forge_version": "2.4.1",
+  "project_name": "Tunas Mekar Jaya",
+  "mcpServers": {
+    "agent-lsp": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "agent-lsp"
+      ],
+      "env": {},
+      "description": "Navigasi semantik kode Dart/Flutter & PHP/CodeIgniter 4 (find_symbol, find_references, get_diagnostics)"
+    },
+    "mysql": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@benborla29/mcp-server-mysql"
+      ],
+      "env": {
+        "MYSQL_HOST": "127.0.0.1",
+        "MYSQL_PORT": "3306",
+        "MYSQL_USER": "YOUR_LOCAL_MYSQL_USER",
+        "MYSQL_PASS": "YOUR_LOCAL_MYSQL_PASSWORD",
+        "MYSQL_DB": "tunas_mekar_jaya"
+      },
+      "description": "Inspeksi skema tabel, indeks, & query baca langsung pada MySQL/MariaDB Tunas Mekar Jaya"
+    },
+    "github": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-github"
+      ],
+      "env": {
+        "GITHUB_PERSONAL_ACCESS_TOKEN": "YOUR_GITHUB_PAT_DO_NOT_COMMIT"
+      },
+      "description": "Otomatisasi penerbitan Issue (/edeate) dan Pull Request (/audit) Kelompok 5 dengan izin eksplisit"
+    },
+    "penpot": {
+      "serverUrl": "http://localhost:4401/mcp",
+      "description": "Penpot MCP (penpot/penpot-mcp) untuk Visual Contract Gate /prototype. Jalankan server lokal 'npm run start:all' (port 4400-4402) & pastikan plugin Penpot berstatus Connected."
+    },
+    "playwright": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@playwright/mcp@latest"
+      ],
+      "env": {},
+      "description": "Visual smoke test & inspeksi interaksi browser untuk preview Flutter Web (flutter run -d chrome) dan Swagger UI (Graceful Fallback aktif)"
+    },
+    "chrome-devtools": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "chrome-devtools-mcp@latest"
+      ],
+      "env": {},
+      "description": "Inspeksi DOM, network requests, & konsol browser untuk debugging Midtrans Snap WebView atau preview Flutter Web"
+    }
+  }
+}

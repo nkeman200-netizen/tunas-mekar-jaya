@@ -1,0 +1,276 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Tunas Mekar Jaya REST API",
+    "version": "1.0.0",
+    "description": "Baseline kontrak REST API v1 untuk aplikasi mobile commerce vertikal florikultura Tunas Mekar Jaya (CodeIgniter 4 + MySQL <-> Flutter BLoC/Cubit). Menggunakan autentikasi Bearer JWT (firebase/php-jwt), rate limiting, caching headers, serta format error terstruktur. Rujukan aturan bisnis: PRD.md.",
+    "termsOfService": "https://tunasmekarjaya.local/terms",
+    "contact": {
+      "name": "Kelompok 5 - D3 Teknik Informatika PNC",
+      "email": "dev@tunasmekarjaya.local"
+    },
+    "license": {
+      "name": "MIT"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://api.tunasmekarjaya.local/api/v1",
+      "description": "HTTPS Production / Staging Base URL"
+    },
+    {
+      "url": "http://localhost:8080/api/v1",
+      "description": "Local CodeIgniter 4 Development Server"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "System",
+      "description": "Endpoint kesehatan layanan, metadata versi, dan verifikasi baseline konektivitas API"
+    }
+  ],
+  "paths": {
+    "/api/v1/health": {
+      "get": {
+        "tags": [
+          "System"
+        ],
+        "summary": "Periksa status kesehatan layanan API",
+        "description": "Mengembalikan status operasional server CodeIgniter 4, konektivitas MySQL, versi kontrak API, dan tautan sumber daya dasar untuk verifikasi baseline.",
+        "operationId": "getSystemHealth",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Layanan API berjalan normal",
+            "headers": {
+              "Cache-Control": {
+                "description": "Kebijakan cache singkat untuk pemeriksaan kesehatan",
+                "schema": {
+                  "type": "string",
+                  "example": "public, max-age=30"
+                }
+              },
+              "ETag": {
+                "description": "Tag entitas untuk validasi cache kondisional",
+                "schema": {
+                  "type": "string",
+                  "example": "\"health-v1-ok\""
+                }
+              },
+              "X-RateLimit-Limit": {
+                "description": "Batas permintaan maksimum per menit",
+                "schema": {
+                  "type": "integer",
+                  "example": 60
+                }
+              },
+              "X-RateLimit-Remaining": {
+                "description": "Sisa kuota permintaan pada jendela waktu aktif",
+                "schema": {
+                  "type": "integer",
+                  "example": 59
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                },
+                "example": {
+                  "status": "success",
+                  "message": "Tunas Mekar Jaya API is healthy",
+                  "data": {
+                    "service": "tunas-mekar-jaya-api",
+                    "version": "1.0.0",
+                    "timestamp": "2026-12-01T09:00:00+07:00"
+                  },
+                  "links": {
+                    "self": "/api/v1/health"
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Terlalu banyak permintaan — batas rate limit terlampaui",
+            "headers": {
+              "Retry-After": {
+                "description": "Detik tunggu sebelum mencoba ulang",
+                "schema": {
+                  "type": "integer",
+                  "example": 60
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": "error",
+                  "code": "RATE_LIMIT_EXCEEDED",
+                  "message": "Terlalu banyak permintaan. Silakan coba lagi dalam 60 detik.",
+                  "errors": null
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Kesalahan internal server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": "error",
+                  "code": "INTERNAL_SERVER_ERROR",
+                  "message": "Terjadi kesalahan internal pada server. Hubungi tim pengembang dengan kode referensi.",
+                  "errors": null
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Access Token JWT (firebase/php-jwt) dengan klaim role: customer | staff | owner"
+      }
+    },
+    "schemas": {
+      "HealthResponse": {
+        "type": "object",
+        "description": "Struktur respons standar untuk pemeriksaan kesehatan layanan",
+        "required": [
+          "status",
+          "message",
+          "data",
+          "links"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "description": "Status hasil permintaan",
+            "example": "success"
+          },
+          "message": {
+            "type": "string",
+            "description": "Pesan ringkas hasil permintaan",
+            "example": "Tunas Mekar Jaya API is healthy"
+          },
+          "data": {
+            "type": "object",
+            "description": "Metadata operasional layanan",
+            "required": [
+              "service",
+              "version",
+              "timestamp"
+            ],
+            "properties": {
+              "service": {
+                "type": "string",
+                "example": "tunas-mekar-jaya-api"
+              },
+              "version": {
+                "type": "string",
+                "example": "1.0.0"
+              },
+              "timestamp": {
+                "type": "string",
+                "format": "date-time",
+                "example": "2026-12-01T09:00:00+07:00"
+              }
+            }
+          },
+          "links": {
+            "type": "object",
+            "description": "Tautan HATEOAS penemuan sumber daya",
+            "properties": {
+              "self": {
+                "type": "string",
+                "example": "/api/v1/health"
+              }
+            }
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "description": "Struktur respons error standar dengan panduan tindakan yang jelas",
+        "required": [
+          "status",
+          "code",
+          "message"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "example": "error"
+          },
+          "code": {
+            "type": "string",
+            "example": "VALIDATION_ERROR"
+          },
+          "message": {
+            "type": "string",
+            "example": "Permintaan tidak valid. Periksa kembali field input Anda."
+          },
+          "errors": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "nullable": true
+          }
+        }
+      },
+      "PaginationMeta": {
+        "type": "object",
+        "description": "Metadata paginasi standar untuk seluruh endpoint daftar (katalog, pesanan, ulasan) mulai Epik 1–3",
+        "required": [
+          "page",
+          "perPage",
+          "total",
+          "totalPages"
+        ],
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "example": 1
+          },
+          "perPage": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "example": 20
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 45
+          },
+          "totalPages": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 3
+          }
+        }
+      }
+    }
+  }
+}

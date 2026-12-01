@@ -1,0 +1,89 @@
+/*
+ * Tunas Mekar Jaya — Design System Tokens (Clean Botanical Modern — Strict Zero AI-Slop)
+ * Single Source of Truth Referensi CSS/Penpot (Epik 0 Bootstrap)
+ * Selaras 100% dengan .agents/rules/DESIGN.md & LaporanUTS_Kelompok5_Revisi.docx Bab 3.7
+ *
+ * Catatan: Light Mode terkunci untuk rilis v1 (Dark Mode ditunda ke v2 per PRD.md).
+ */
+
+:root {
+  /* === 1. Color Tokens (Semantik) === */
+  --color-canvas-bg: #FFFFFF;
+  --color-surface-card: #FFFFFF;
+  --color-surface-botanical-tint: #F5F8F5;
+  --color-surface-warm-paper: #FAFAF8;
+  --color-border-subtle: #E5E5E5;
+
+  --color-ink-primary: #20242A;
+  --color-ink-secondary: #666666;
+
+  --color-brand-primary: #000000;
+  --color-brand-secondary: #19499F;
+
+  --color-state-success: #067647;
+  --color-state-warning: #B54708;
+  --color-state-danger: #B42318;
+
+  /* === 2. Typography Tokens (Inter + Roboto) === */
+  --font-heading: "Inter", "Roboto", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: "Roboto", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+
+  --text-page-heading: 20px;
+  --leading-page-heading: 24px;
+  --tracking-page-heading: -0.2px;
+
+  --text-section-header: 18px;
+  --leading-section-header: 24px;
+  --tracking-section-header: -0.1px;
+
+  --text-card-title: 16px;
+  --leading-card-title: 22px;
+
+  --text-cta: 16px;
+  --leading-cta: 22px;
+  --tracking-cta: 0.1px;
+
+  --text-body: 14px;
+  --leading-body: 20px;
+
+  --text-caption: 12px;
+  --leading-caption: 16.8px;
+  --tracking-caption: 0.1px;
+
+  /* === 3. Spacing & Grid (8-Point Grid System, Frame 402x874) === */
+  --frame-mobile-width: 402px;
+  --frame-mobile-height: 874px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --screen-margin-x: 16px;
+  --catalog-grid-gutter: 12px;
+  --form-group-gap: 16px;
+
+  /* === 4. Component Dimensions & Touch Safety (WCAG / Thumb Zone) === */
+  --touch-target-min: 44px;
+  --button-height: 46px;
+  --input-height: 44px;
+  --bottom-nav-height: 72px;
+  --focus-ring-width: 2px;
+
+  /* === 5. Border Radius (Disiplin Per-Komponen) === */
+  --radius-chip-status: 6px;
+  --radius-chip-pill: 999px;
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-sheet: 16px;
+
+  /* === 6. Elevation (Flat-First Discipline) === */
+  --shadow-none: none;
+  --shadow-sticky-bar: 0 -2px 8px rgba(0, 0, 0, 0.05);
+  --shadow-modal: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+/* Tabular Commerce Data Rule: Harga, Ongkir, Kemasan, Voucher, Timer */
+.tabular-commerce {
+  font-variant-numeric: tabular-nums;
+}
