@@ -27,15 +27,19 @@
 
 ## 🛠️ 3. Tiga Skrip Deterministik UI (Pure Python Stdlib — 0 `pip install`)
 
-1. **Generator Token Desain Matematis (Saat Kalibrasi `DESIGN.md` di Epik 0):**
+1. **Generator Token Desain Matematis (Saat Kalibrasi `DESIGN.md` di Epik 0 — Web & Mobile):**
    ```bash
+   # Web (CSS variables / Tailwind):
    python .agents/skills/project-prototype/scripts/design_token_generator.py "#2E6F40" --style modern --format css
+   # Mobile / Cross-Platform (JSON untuk diterjemahkan ke AppColors Dart / Theme.kt / Theme.swift):
+   python .agents/skills/project-prototype/scripts/design_token_generator.py "#2E6F40" --style modern --format json
    ```
-2. **Satpam Anti-Zombie UI (`finish_lint.py` — Memblokir `onClick={() => {}}`, `href="#"`, `Lorem Ipsum`, `outline-none`, & *Token Drift*):**
+2. **Satpam Anti-Zombie UI (`finish_lint.py` — KHUSUS Stack Web `.html/.jsx/.tsx/.vue/.svelte/.astro/.css`):**
+   *(Memblokir `onClick={() => {}}`, `href="#"`, `Lorem Ipsum`, `outline-none`, & Token Drift — **lewati pada proyek Mobile Native / Flutter** karena skrip upstream ini khusus berkas Web; gunakan `flutter analyze` + Widget/Golden Test sebagai gantinya).*
    ```bash
    python .agents/skills/project-prototype/scripts/finish_lint.py src/
    ```
-3. **Pemeriksa Matriks 5 State Wajib (`state_matrix_checker.py` — Default, Loading, Empty, Error, Focus):**
+3. **Pemeriksa Matriks 5 State Wajib (`state_matrix_checker.py` — Default, Loading, Empty, Error, Focus — Universal Web & Mobile bila `ui-states.csv` dipakai):**
    ```bash
    python .agents/skills/project-prototype/scripts/state_matrix_checker.py --matrix docs/specs/ui-states.csv
    ```

@@ -2,7 +2,7 @@
 trigger: model_decision
 description: "Load whenever creating or naming Git branches, committing changes, opening Pull Requests, enforcing main branch protection, or checking PR approval and merge policies for Tunas Mekar Jaya."
 ---
-<!-- forge_meta: version="3.0.0" forged_at="2026-12-01" project="Tunas Mekar Jaya" updated_at="2026-12-01" -->
+<!-- forge_meta: version="3.2.0" forged_at="2026-12-01" project="Tunas Mekar Jaya" updated_at="2026-12-03" -->
 # GIT WORKFLOW PROTOCOL: Tunas Mekar Jaya
 
 > Dokumen ini mendikte bagaimana kode dikelola, diamankan, dan digabungkan oleh tim di repositori ini.
@@ -34,7 +34,7 @@ description: "Load whenever creating or naming Git branches, committing changes,
   1. **Zero Failing Tests:** Seluruh pengujian otomatis wajib 100% lulus (Green).
   2. **Audit Approval:** Wajib diperiksa menggunakan perintah `/review` dari AI sebelum di-*merge*. AI akan memblokir proses jika ada cacat arsitektur atau celah keamanan.
   3. **Zero Merge Conflict:** Branch kerja wajib disinkronkan dengan `main` terbaru sebelum evaluasi PR final.
-  4. **Hygiene Check:** Tidak ada file rahasia (`.env`), file sampah lokal (`.DS_Store`, build cache), atau `console.log` yang lolos.
+  4. **Hygiene Check:** Tidak ada file rahasia (`.env`, `.agents/mcp_config.json`), file sampah lokal (`.DS_Store`, build cache), atau debug log liar (`console.log`, `print()`, `debugPrint()`, `dd()`) yang lolos.
 - **Strategi Penggabungan (Merge Strategy):**
   - Gunakan **Squash and Merge** saat menggabungkan PR ke `main` agar histori produksi tetap linier dan atomik per-fitur.
 - **Kebijakan Pelestarian Branch (Learning & Presentation Archive):**

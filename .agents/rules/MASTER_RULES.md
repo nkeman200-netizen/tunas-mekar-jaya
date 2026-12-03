@@ -2,7 +2,7 @@
 trigger: always_on
 description: "Always-on engineering constitution (HOW) for Tunas Mekar Jaya: Two-Gateway pipeline discipline, Four-Tier Quality Gate, Anti-Visual Blindness protocol, 5 Enterprise Matrix standards, MCP policy, and Level 3 GitHub Issue standard."
 ---
-<!-- forge_meta: version="3.0.0" forged_at="2026-12-01" project="Tunas Mekar Jaya" updated_at="2026-12-01" -->
+<!-- forge_meta: version="3.2.0" forged_at="2026-12-01" project="Tunas Mekar Jaya" updated_at="2026-12-03" -->
 # MASTER RULES: Tunas Mekar Jaya
 
 > 🚨 **HUKUM TERTINGGI REPOSITORI INI**
@@ -25,22 +25,20 @@ description: "Always-on engineering constitution (HOW) for Tunas Mekar Jaya: Two
 ## 3. Hukum Pengujian (Testing)
 - **Tingkat Komitmen:** Strict TDD (*Red–Green–Refactor* Absolut): Dilarang keras menulis kode produksi baru di `backend/` (CodeIgniter 4) maupun `mobile/` (Flutter) sebelum menulis tes otomatis yang gagal terlebih dahulu (*Red*), mengimplementasikan kode secukupnya hingga tes lulus (*Green*), dan merapikan kode (*Refactor*). Wajib menggunakan **PHPUnit** untuk CI4 (*Unit* + *Feature/HTTP/DB Test*) dan **`flutter test` + `bloc_test` + `mocktail`** untuk Flutter (*Unit*, *BLoC/Cubit*, & *Widget Test*).
 - **Aturan Praktis:** (Contoh: AI dilarang menulis kode produksi sebelum tes ditulis).
-- **Four-Tier Quality Gate & Tri-Track Routing (Khusus Audit):**
-  1. *Tier 1 (Linting):* Oxlint / ESLint 0 error dan 0 warning.
-  2. *Tier 2 (Logic Tests):* Unit/Integration logic test passing 100%.
-  3. *Tier 3 (Production Bundler):* Build produksi sukses dengan Exit Code 0.
-  4. *Tier 4 (Visual Smoke & Actionability Gate via Playwright MCP):*
-     - **Jalur 1: Pure Backend (Zero UI Footprint):** Otomatis BYPASS Tier 4 (tanpa Playwright, tanpa tangkapan layar).
-     - **Jalur 2: Frontend Refactor / Logic-Only (Zero Visual Delta):** Static verification + Mandat Checklist Verifikasi Manual Manusia (Human-in-the-Loop Smoke Checklist).
-     - **Jalur 3: Active Visual & Interactive UI (Active Visual Delta):** Wajib eksekusi Playwright + Mandat Penjabaran Bukti Visual Fisik (In-Chat Visual Evidence) mencakup multi-viewport (Desktop & Mobile) serta Light/Dark mode dengan observasi tata letak riil.
-- **Hukum Anti-Kebutaan Visual & Metrik Geometri (Anti-Visual Blindness Protocol):**
-  * **Viewport-First Screenshot (`1280 × 680` Real Inner-Viewport):** Haram menggunakan `element.screenshot()` terisolasi sebagai bukti utama tata letak. Wajib menggunakan `page.screenshot({ fullPage: false })` pada ukuran ruang baca bersih laptop nyata (`1280 × 680` atau `1366 × 680`) dan mobile (`375 × 667`) agar batas *above-the-fold*, tinggi *Sticky Navbar*, dan seksi tetangga terlihat utuh.
-  * **Zero Test-Tampering Law:** Haram memanipulasi gaya produksi di dalam skrip tes (seperti mengubah `header.style.position = 'static'` atau menyembunyikan elemen via `page.evaluate()`) demi mengakali tangkapan layar.
-  * **Real Anchor-Click & Sticky Collision Gate:** Wajib menguji klik nyata pada tautan navigasi (`header a[href^="#"]`) dan memastikan bagian atas seksi tidak tertelan *Sticky Navbar*.
-  * **Metrik Geometri Sebelum Opini:** AI dilarang menyimpulkan keselarasan tampilan hanya dari pencocokan semantik. Rasio wadah wajib selaras dengan rasio asli gambar (`naturalWidth/naturalHeight`) untuk mencegah sayap putih (*pillarbox*).
-  * **Uji Dua Tema Ekstrem (Dual-Theme Bleed):** Verifikasi tangkapan layar elemen pada Light Mode dan Dark Mode untuk mendeteksi balok semen kontras tak diinginkan.
-  * **Penjabaran Bukti Nyata di Obrolan:** Pada tiket dengan perubahan visual, AI wajib menyertakan tangkapan layar lokal dan observasi visual konkret di respons audit, bukan sekadar menyatakan exit code 0.
-  * **Penyelamat Laptop Fresh Clone (Graceful Fallback):** Jika lingkungan lokal belum memiliki Playwright / Chromium, AI dilarang membatalkan audit atau memblokir PR; AI wajib beralih ke inspeksi kode statis (*conditional unmount & adaptive bounds*) dengan catatan edukatif ramah.
+- **Four-Tier Quality Gate & Tri-Track Routing (Dinamis Sesuai Stack — Khusus Audit):**
+  1. *Tier 1 (Linting & Static AST):* Linter/analyzer resmi stack proyek di `ARCHITECTURE.md` (mis. Oxlint/ESLint/Biome untuk Web, `flutter analyze` untuk Flutter, `php -l`/PHPStan untuk PHP, `ruff` untuk Python, `golangci-lint` untuk Go) 0 error dan 0 warning.
+  2. *Tier 2 (Logic, Unit, & Component/Widget Tests):* Seluruh piramida pengujian otomatis standar stack (mis. Vitest/Jest, PHPUnit/Pest, `pytest`, `flutter test`, `go test -race`) lolos 100%.
+  3. *Tier 3 (Production Build / Compile Sanity):* Build produksi / kompilasi target stack sukses dengan Exit Code 0.
+  4. *Tier 4 (Visual Regression & Actionability Gate — Stack-Aware):*
+     - **Jalur 1: Pure Backend (Zero UI Footprint):** Otomatis BYPASS Tier 4 (tanpa uji visual/tangkapan layar).
+     - **Jalur 2: Frontend/Mobile Refactor / Logic-Only (Zero Visual Delta):** Static verification + Checklist Verifikasi Manual sesuai platform (Web/Mobile).
+     - **Jalur 3: Active Visual & Interactive UI (Active Visual Delta):** Wajib menjalankan standar uji visual sesuai stack di `.agents/skills/project-review/references/review_visual_gate.md` (Web → Playwright multi-viewport; Flutter → Widget + **Flutter Golden Tests**; RN → Maestro/Detox; Android/iOS → Paparazzi/Roborazzi/`swift-snapshot-testing`) disertai **Bukti Visual Fisik & Observasi Nyata** di laporan audit.
+- **Hukum Anti-Kebutaan Visual & Integritas Uji Visual (Stack-Agnostic):**
+  * **Full-Screen / Viewport-First Evidence:** Bukti visual utama wajib memotret layar/viewport utuh sesuai acuan `DESIGN.md` (bukan potongan elemen terisolasi) agar batas layar, overflow, dan tabrakan navigasi terlihat nyata.
+  * **Zero Test-Tampering Law:** Haram memanipulasi gaya/layout produksi di dalam skrip tes demi mengakali tangkapan layar atau *golden snapshot*.
+  * **Metrik Geometri & Tema Sesuai `DESIGN.md`:** Pastikan rasio media adaptif bebas terpotong/overflow; uji Light & Dark Mode **hanya jika `DESIGN.md` mendukung dual-theme** (jika proyek mengunci tema tunggal seperti `ThemeMode.light`, cukup verifikasi tema yang dikunci).
+  * **Penjabaran Bukti Nyata di Obrolan:** Pada tiket dengan perubahan visual, AI wajib menginspeksi dan menjabarkan bukti visual konkret (screenshot/golden PNG) di respons audit, bukan sekadar menyatakan Exit Code 0.
+  * **Graceful Fallback (Khusus Stack Web Tanpa Playwright):** Jika proyek Web belum memasang Playwright/Chromium, AI beralih ke *Static Code Inspection* dengan panduan instalasi ramah; untuk proyek Mobile Native/Flutter gunakan jalur native (Widget/Golden Test) tanpa memaksakan Playwright npm.
 
 ## 4. Standar Kode & Kualitas
 - **Ketegasan Audit:** *Hard-Block* Absolut (Standar Enterprise Ketat): Gerbang `/audit` **WAJIB** memblokir pembuatan Pull Request dan melarang pencentangan `[x]` pada `DEVELOPMENT_ROADMAP.md` apabila ditemukan satu pun pelanggaran kritikal maupun mayor (tes *Strict TDD* merah/terlewat, celah RBAC/signature Webhook, N+1 query MySQL, hilangnya *Database Transaction* pada mutasi stok/order, *God Controller/Widget*, kontrak `docs/api/openapi.json` tidak sinkron, atau pelanggaran visual *Zero AI-Slop*).

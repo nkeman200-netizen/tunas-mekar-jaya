@@ -29,11 +29,11 @@ python .agents/skills/project-review/scripts/api_scorecard.py docs/api/openapi.j
 
 ### Langkah C — Deteksi Breaking Change Otomatis Berbasis Git `main`
 Bandingkan kontrak `docs/api/openapi.json` di branch fitur saat ini melawan versi produksi di branch `main` (tanpa perlu menyimpan manual file `v1.json` dan `v2.json`!):
-1. Periksa apakah `docs/api/openapi.json` sudah ada di `main`:
+1. Periksa dan ekstrak baseline `docs/api/openapi.json` dari `main` menggunakan 1 baris Python lintas-OS (**WAJIB gunakan Python `write_bytes` alih-alih operator redirect `>` / `Set-Content -Encoding UTF8` di Windows PowerShell**, karena PowerShell 5.1 menyisipkan UTF-8 BOM yang membuat parser JSON upstream gagal):
    ```bash
-   git show main:docs/api/openapi.json > .tmp-openapi-main.json
+   python -c "import subprocess, pathlib; pathlib.Path('.tmp-openapi-main.json').write_bytes(subprocess.check_output(['git', 'show', 'main:docs/api/openapi.json']))"
    ```
-   - **Jika belum ada di `main`** (ini adalah tiket API pertama yang memperkenalkan `openapi.json`): Catat status `[BASELINE CREATED - Initial OpenAPI Spec]` dan lewati perbandingan diff.
+   - **Jika perintah gagal karena berkas belum ada di `main`** (tiket API pertama yang memperkenalkan `openapi.json`): Catat status `[BASELINE CREATED - Initial OpenAPI Spec]` dan lewati perbandingan diff.
    - **Jika sudah ada di `main`:** Jalankan detektor breaking change lalu hapus file sementara:
      ```bash
      python .agents/skills/project-review/scripts/breaking_change_detector.py .tmp-openapi-main.json docs/api/openapi.json --exit-on-breaking
@@ -61,5 +61,6 @@ Agar mahasiswa memahami arti nilai A–F dari scorecard:
 
 **Aturan Kelulusan:**
 - **Grade A / B + 0 Breaking Changes:** ✅ `PASS`
-- **Grade C / D / F:** ⚠️ Berikan penjelasan hangat + saran perbaikan konkret pada dimensi dengan skor terendah.
-- **Breaking Change Terdeteksi (Exit Code 1):** 🚨 `BLOCK` — Wajib edukasi dampak ke tim Frontend/Consumer; hanya boleh diloloskan jika endpoint di-versioning ulang (`/api/v2/...`) atau disetujui eksplisit oleh Tech Lead (dan wajib sertakan *Notifikasi Lintas Tim* di Bagian 3 laporan audit).
+- **Pengecualian Tiket Fondasi (*Bootstrap / Health-Only Baseline Exempt*):** Jika `Total Endpoints <= 2` (misal baru berisi endpoint publik fondasi seperti `GET /api/v1/health` sehingga belum ada endpoint koleksi/paginasi maupun endpoint privat ber-auth) **DAN** `api_linter.py` mencatat `0` error serta skor `api_scorecard.py` **tidak turun** dibandingkan baseline `main`, status Scorecard dicatat sebagai **`[BASELINE EXEMPT — Bootstrap Endpoint]`** (BUKAN `FAIL`/`BLOCK`). Ambang ketat `--min-grade B` otomatis aktif kembali mulai tiket yang memperkenalkan endpoint bisnis/koleksi pertama (`Total Endpoints >= 3` atau memiliki endpoint koleksi/auth).
+- **Grade C / D / F (pada API fitur normal):** ⚠️ Berikan penjelasan hangat + saran perbaikan konkret pada dimensi dengan skor terendah.
+- **Breaking Change Terdeteksi (Exit Code 1):** 🚨 `BLOCK` — Klasifikasikan sebagai temuan **`[DECISION]`** (*Mini-Decision Gate*), edukasi dampak ke tim Frontend/Consumer; hanya boleh diloloskan jika endpoint di-versioning ulang (`/api/v2/...`) atau disetujui eksplisit oleh Tech Lead sebagai *accepted breaking fix* (dan wajib sertakan *Notifikasi Lintas Tim* di Bagian 3 laporan audit).

@@ -2,9 +2,9 @@
 name: project-execute
 description: >-
   SOP Eksekusi Kode (/execute). Standar eksekusi kode Enterprise kelas dunia dengan bimbingan arsitektur mendidik.
-forge_version: "3.0.0"
+forge_version: "3.2.0"
 forged_at: "2026-12-01"
-updated_at: "2026-12-01"
+updated_at: "2026-12-03"
 project_name: "Tunas Mekar Jaya"
 ---
 # SOP EKSEKUSI KODE (`/execute`)

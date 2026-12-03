@@ -80,8 +80,11 @@ Agen utama (**Kakak Tingkat Senior** sesuai `.agents/rules/PERSONA_MENTOR.md`) *
 
 1. **Baris 1 (*Bottom Line First*):**
    `🛡️ Adversarial Review [Mode: Sub-Agent Terisolasi / Fallback Sekuensial]: [🟢 CLEAN / 🟡 CONCERNS / 🔴 BLOCK]`
-2. **Daftar Temuan Terkurasi dengan Tag Bukti (`🟢 Verified` / `🟡 Medium` / `🔴 Assumed`):**
+2. **Daftar Temuan Terkurasi dengan Tag Bukti (`🟢 Verified` / `🟡 Medium` / `🔴 Assumed`) & Smart Triage (`[DETERMINISTIC]` vs `[DECISION]`):**
    - Kelompokkan tegas: **Wajib Dibereskan Dulu** (`CRITICAL`), **Perlu Dipertimbangkan** (`WARNING`), dan **Catatan Ringan** (`NOTE`).
-   - Cantumkan lokasi berkas/langkah nyata dan 1 saran perbaikan konkret per temuan.
+   - Cantumkan lokasi berkas/langkah nyata, 1 saran perbaikan konkret per temuan, serta **klasifikasi Smart Triage** untuk mencegah *decision fatigue*:
+     - **`[DETERMINISTIC]` (Bug Objektif / Pelanggaran Kontrak — ~70–80% Temuan):** Solusinya tunggal dan absolut (misal: typo liar, Strict Mode DB nonaktif, respons JSON `[]` melanggar skema `{}` OpenAPI, guard exception yang hilang). **DILARANG di-interview** (membuat opsi alternatif palsu melanggar *Hukum Anti-Strawman*); langsung bungkus seluruh item `[DETERMINISTIC]` ke dalam **1 paket *batch fix*** siap eksekusi (`"Rapikan semua"`).
+     - **`[DECISION]` (*Trade-Off* Arsitektur / Risiko Kebijakan — ~20–30% Temuan):** Memiliki $\ge 2$ opsi industri yang sama-sama sah atau melibatkan *accepted risk* (misal: *fail-open* vs *fail-closed* saat cache rusak, *accepted breaking fix* OpenAPI, atau cakupan middleware global vs per-rute). **WAJIB** tampilkan **Mini-Decision Gate** singkat 1-ketukan per item `[DECISION]` dengan mematuhi *Netralitas Header* & *Deferred Recommendation* (definisi opsi netral dulu di atas, baru Saran Mentor di bawah).
 3. **Nada Suportif & *Hard Stop* Pemberdayaan:**
-   > *"Kabar baiknya celah ini ketangkap lebih awal sebelum kita koding/merge, jadi tim nggak bakal buang waktu bongkar ulang belakangan! Menurutmu poin mana yang mau kita rapikan sekarang, atau ada catatan `WARNING` yang mau kita sepakati sebagai risiko yang diterima (*accepted risk*) dulu?"*
+   - Jika 100% temuan bertipe `[DETERMINISTIC]`: tawarkan 1 tombol aksi cepat (*"Balas **`Rapikan semua`** untuk menambal seluruh temuan di atas, atau kabari bagian mana yang ingin kamu pegang sendiri."*).
+   - Jika ada campuran `[DETERMINISTIC]` + `[DECISION]`: tawarkan 1 paket *batch fix* untuk seluruh `[DETERMINISTIC]` + pilihan singkat bernomor khusus untuk item `[DECISION]` (termasuk jalur aman `"Ikut saranmu"`).
