@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use App\Exceptions\ApiDomainException;
 use App\Exceptions\ApiExceptionHandler;
 use App\Exceptions\DatabaseHealthException;
 use CodeIgniter\Exceptions\PageNotFoundException;
@@ -158,5 +159,43 @@ final class ErrorHandlingTest extends CIUnitTestCase
             $this->assertSame($expectedCode, $json['code']);
             $this->assertNull($json['errors']);
         }
+    }
+
+    public function testApiDomainExceptionRendersNonSharedResponseAndMapsInApiExceptionHandler(): void
+    {
+        $exception = new ApiDomainException(
+            'RATE_LIMIT_EXCEEDED',
+            'Terlalu banyak percobaan login.',
+            429,
+            ['email' => 'Akun sementara dikunci.'],
+            ['Retry-After' => '120'],
+        );
+
+        // 1. Jalur ResponsableInterface memakai non-shared response (tidak mencemari Services::response())
+        $directResponse = $exception->getResponse();
+        $this->assertSame(429, $directResponse->getStatusCode());
+        $this->assertSame('120', $directResponse->getHeaderLine('Retry-After'));
+        $this->assertSame('', Services::response()->getHeaderLine('Retry-After'));
+
+        $directJson = json_decode((string) $directResponse->getBody(), true, 512, JSON_THROW_ON_ERROR);
+        $this->assertSame('error', $directJson['status']);
+        $this->assertSame('RATE_LIMIT_EXCEEDED', $directJson['code']);
+        $this->assertSame(['email' => 'Akun sementara dikunci.'], $directJson['errors']);
+
+        // 2. Jalur lapis kedua ApiExceptionHandler::handle() meneruskan status, errors, & headers
+        $handler  = new ApiExceptionHandler();
+        $app      = new App();
+        $request  = new IncomingRequest($app, new SiteURI($app, 'api/v1/auth/login'), null, new UserAgent());
+        $response = Services::response(null, false);
+
+        $handler->handle($exception, $request, $response, 500, 1);
+
+        $this->assertSame(429, $response->getStatusCode());
+        $this->assertSame('120', $response->getHeaderLine('Retry-After'));
+
+        $handlerJson = json_decode((string) $response->getBody(), true, 512, JSON_THROW_ON_ERROR);
+        $this->assertSame('error', $handlerJson['status']);
+        $this->assertSame('RATE_LIMIT_EXCEEDED', $handlerJson['code']);
+        $this->assertSame(['email' => 'Akun sementara dikunci.'], $handlerJson['errors']);
     }
 }

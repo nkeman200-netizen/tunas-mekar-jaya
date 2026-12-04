@@ -59,8 +59,8 @@ final class RateLimitFilter implements FilterInterface
                     'reset_at' => $now + $window,
                 ];
                 $cache->save($cacheKey, $record, $window);
-                $remaining          = max(0, $limit - 1);
-                $quotaMap[$request] = ['limit' => $limit, 'remaining' => $remaining];
+                $remaining = max(0, $limit - 1);
+                $this->recordTightestQuota($quotaMap, $request, $limit, $remaining);
 
                 return null;
             }
@@ -70,9 +70,10 @@ final class RateLimitFilter implements FilterInterface
             $ttlRemaining = max(1, $resetAt - $now);
 
             if ($currentCount >= $limit) {
-                unset($quotaMap[$request]);
+                $this->recordTightestQuota($quotaMap, $request, $limit, 0);
 
-                return Services::response()
+                // Non-shared response mencegah kebocoran header 429 ke request berikutnya di FeatureTestTrait
+                return Services::response(null, false)
                     ->setStatusCode(429)
                     ->setHeader('Retry-After', (string) $ttlRemaining)
                     ->setHeader('X-RateLimit-Limit', (string) $limit)
@@ -94,7 +95,7 @@ final class RateLimitFilter implements FilterInterface
             ]);
         }
 
-        $quotaMap[$request] = ['limit' => $limit, 'remaining' => $remaining];
+        $this->recordTightestQuota($quotaMap, $request, $limit, $remaining);
 
         return null;
     }
@@ -108,16 +109,42 @@ final class RateLimitFilter implements FilterInterface
             return $response;
         }
 
+        // Lindungi header 429 (dari before() maupun per-email login throttle) agar tidak tertimpa menjadi 60/60
+        if ($response->getStatusCode() === 429) {
+            return $response;
+        }
+
         $quotaMap = self::quotaMap();
         $quota    = $quotaMap[$request] ?? [
             'limit'     => self::DEFAULT_LIMIT,
             'remaining' => self::DEFAULT_LIMIT,
         ];
-        unset($quotaMap[$request]);
 
         return $response
             ->setHeader('X-RateLimit-Limit', (string) $quota['limit'])
             ->setHeader('X-RateLimit-Remaining', (string) $quota['remaining']);
+    }
+
+    /**
+     * Menyimpan bucket terketat (remaining terkecil, lalu limit terkecil) pada WeakMap multi-bucket (Keputusan 2B).
+     *
+     * @param WeakMap<RequestInterface, array{limit: int, remaining: int}> $quotaMap
+     */
+    private function recordTightestQuota(WeakMap $quotaMap, RequestInterface $request, int $limit, int $remaining): void
+    {
+        if (! isset($quotaMap[$request])) {
+            $quotaMap[$request] = ['limit' => $limit, 'remaining' => $remaining];
+
+            return;
+        }
+
+        $existing = $quotaMap[$request];
+        if (
+            $remaining < $existing['remaining']
+            || ($remaining === $existing['remaining'] && $limit < $existing['limit'])
+        ) {
+            $quotaMap[$request] = ['limit' => $limit, 'remaining' => $remaining];
+        }
     }
 
     private function isApiRequest(RequestInterface $request): bool

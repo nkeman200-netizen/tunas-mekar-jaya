@@ -148,4 +148,34 @@ final class HealthEndpointTest extends CIUnitTestCase
             $this->assertSame('', $response->response()->getHeaderLine('Access-Control-Allow-Origin'));
         }
     }
+
+    public function testAuthRoute429PreservesTighterRateLimitHeadersEndToEnd(): void
+    {
+        // Rute POST /api/v1/auth/login memiliki bucket 15/60 detik (auth_login) yang lebih ketat dari 60/60 global.
+        // Payload tidak valid (422) tetap menghitung kuota IP dan tidak menyentuh DB.
+        for ($i = 1; $i <= 15; $i++) {
+            $res = $this->withHeaders([
+                'Accept'       => 'application/json',
+                'Content-Type' => 'application/json',
+            ])->withBody('{}')->call('POST', '/api/v1/auth/login');
+
+            $res->assertStatus(422);
+            $res->assertHeader('X-RateLimit-Limit', '15');
+            $res->assertHeader('X-RateLimit-Remaining', (string) (15 - $i));
+        }
+
+        $blocked = $this->withHeaders([
+            'Accept'       => 'application/json',
+            'Content-Type' => 'application/json',
+        ])->withBody('{}')->call('POST', '/api/v1/auth/login');
+
+        $blocked->assertStatus(429);
+        $blocked->assertHeader('X-RateLimit-Limit', '15');
+        $blocked->assertHeader('X-RateLimit-Remaining', '0');
+        $this->assertGreaterThanOrEqual(1, (int) $blocked->response()->getHeaderLine('Retry-After'));
+
+        $payload = json_decode((string) $blocked->response()->getBody(), true, 512, JSON_THROW_ON_ERROR);
+        $this->assertSame('error', $payload['status']);
+        $this->assertSame('RATE_LIMIT_EXCEEDED', $payload['code']);
+    }
 }

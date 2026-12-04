@@ -78,22 +78,21 @@ npx playwright install chromium
 ```
 > 🛡️ **Garansi *Graceful Fallback*:** Jika laptop salah satu anggota tim belum memasang Playwright / Chromium, gerbang `/audit` **tidak akan rusak atau memblokir PR secara tidak adil**—AI otomatis beralih ke inspeksi kode statis + `flutter test` widget verification.
 
-### 3.3 Penpot MCP (`penpot/penpot-mcp`) & Ekspor Manual Desain Figma UTS
+### 3.3 Penpot Remote MCP & Ekspor Manual Desain Figma UTS
 1. **Ekspor 1× Desain Figma ke Penpot (oleh Lead/UI Lead):**  
    Buka file Figma `WireframeKelompok5` ➔ `Shift + I` (*Resources*) ➔ tab **Plugins** ➔ jalankan **"Penpot Exporter"** ➔ unduh file ekspor ➔ masuk ke `design.penpot.app` ➔ menu `...` pada *Projects/Drafts* ➔ **"Import Penpot files"**.
-2. **Menyalakan Server Lokal Penpot MCP (Saat Sesi `/prototype`):**
-   ```bash
-   # Di direktori repositori penpot-mcp lokal Anda:
-   npm run start:all
-   ```
-   Buka kanvas Penpot di browser, jalankan plugin **Penpot MCP**, dan pastikan status indikatornya bertuliskan **"Connected"** (`http://localhost:4401/mcp`).
-3. **Tabel Troubleshooting Cepat Penpot MCP:**
+2. **Menghubungkan Penpot Remote MCP (Tanpa Server Lokal):**
+   - Masuk ke [design.penpot.app](https://design.penpot.app) ➔ **Your account** ➔ **Integrations** ➔ **MCP Server**.
+   - Aktifkan **MCP Server**, buat **MCP key** (disimpan aman karena hanya tampil sekali), lalu salin **Remote MCP URL** (`https://design.penpot.app/mcp/stream?userToken=...`).
+   - Pasang URL tersebut pada entri `"penpot": { "url": "..." }` di konfigurasi MCP global IDE Anda (`~/.gemini/config/mcp_config.json`) — **JANGAN** simpan token asli di `.agents/mcp_config.json` repo Git.
+   - Restart IDE / mulai sesi baru, buka kanvas Penpot (mis. `toko bunga`), lalu klik tombol **MCP ➔ Connect** di toolbar atas hingga status bertuliskan **`MCP connected`**. *(Jika membuka beberapa tab Penpot sekaligus, klik **Copy session ID** agar AI tahu tab mana yang ditargetkan).*
+3. **Tabel Troubleshooting Cepat Penpot Remote MCP:**
 
 | Gejala Masalah | Penyebab Umum | Solusi Cepat |
 | :--- | :--- | :--- |
-| Plugin Penpot terus *"Disconnected"* | Port WebSocket diblokir firewall lokal | Izinkan akses lokal pada port **`4400`, `4401`, dan `4402`** di Windows Defender Firewall. |
-| Koneksi `localhost` ditolak browser | Proteksi privasi browser (mis. Brave Shield) | Matikan **Brave Shield** khusus untuk `design.penpot.app` dan izinkan *localhost access* di pengaturan situs. |
-| AI gagal memanggil `execute_code` | Server belum aktif atau tab kanvas tertutup | Pastikan terminal `npm run start:all` masih berjalan dan file kanvas Penpot terbuka aktif di browser. |
+| Tool `penpot` tidak muncul di sesi AI | URL belum terpasang di `~/.gemini/config/mcp_config.json` atau IDE belum di-restart | Pastikan blok `"penpot": { "url": "..." }` valid di config global (tanpa salah format JSON), lalu restart IDE / mulai thread baru. |
+| `currentFile` bernilai `null` saat AI membaca kanvas | Tab Penpot yang terhubung masih di Dashboard / Settings | Buka file kanvas desain (mis. `toko bunga`) lalu pastikan status toolbar bertuliskan **`MCP connected`**. |
+| Error multi-session / salah kanvas | Lebih dari 1 tab Penpot berstatus `MCP connected` bersamaan | Klik ikon **MCP ➔ Copy session ID** pada tab target dan sebutkan Session ID tersebut di chat, atau **Disconnect** tab lain. |
 
 ### 3.4 Alat Bantu Opsional 1× Kalibrasi `DESIGN.md` *(Khusus UI Lead di Epik 0)*
 Ketua / UI Lead dapat secara opsional menggunakan `nextlevelbuilder/ui-ux-pro-max-skill` **1 kali saja pada Epik 0** untuk membantu menyempurnakan kalibrasi final [.agents/rules/DESIGN.md](./.agents/rules/DESIGN.md) dan `docs/design/design-tokens.css` (tetap setia pada **Clean Botanical Modern — Strict Zero AI-Slop**). Anggota tim lain **tidak perlu** menginstal alat bantu ini setelah `DESIGN.md` di-commit ke Git.
