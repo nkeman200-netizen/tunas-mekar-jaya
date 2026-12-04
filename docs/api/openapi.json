@@ -15,11 +15,11 @@
   },
   "servers": [
     {
-      "url": "https://api.tunasmekarjaya.local/api/v1",
+      "url": "https://api.tunasmekarjaya.local",
       "description": "HTTPS Production / Staging Base URL"
     },
     {
-      "url": "http://localhost:8080/api/v1",
+      "url": "http://localhost:8080",
       "description": "Local CodeIgniter 4 Development Server"
     }
   ],
@@ -49,17 +49,17 @@
             "description": "Layanan API berjalan normal",
             "headers": {
               "Cache-Control": {
-                "description": "Kebijakan cache singkat untuk pemeriksaan kesehatan",
+                "description": "Menonaktifkan cache agar status kesehatan MySQL selalu real-time",
                 "schema": {
                   "type": "string",
-                  "example": "public, max-age=30"
+                  "example": "no-store"
                 }
               },
               "ETag": {
-                "description": "Tag entitas untuk validasi cache kondisional",
+                "description": "Weak ETag versi kontrak layanan API",
                 "schema": {
                   "type": "string",
-                  "example": "\"health-v1-ok\""
+                  "example": "W/\"health-v1-1.0.0\""
                 }
               },
               "X-RateLimit-Limit": {
@@ -133,6 +133,22 @@
                   "status": "error",
                   "code": "INTERNAL_SERVER_ERROR",
                   "message": "Terjadi kesalahan internal pada server. Hubungi tim pengembang dengan kode referensi.",
+                  "errors": null
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Layanan sementara tidak tersedia (kegagalan koneksi database)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": "error",
+                  "code": "SERVICE_UNAVAILABLE",
+                  "message": "Layanan database sementara tidak tersedia. Silakan coba lagi beberapa saat.",
                   "errors": null
                 }
               }
