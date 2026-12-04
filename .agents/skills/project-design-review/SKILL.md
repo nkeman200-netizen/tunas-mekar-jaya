@@ -2,9 +2,9 @@
 name: project-design-review
 description: >-
   SOP Design Review & Wawancara Arsitektur (/design-review). Bedah desain sistem, deteksi blindspot, & edukasi trade-off sebelum masuk Tech Spec (/plan).
-forge_version: "3.0.0"
+forge_version: "3.2.0"
 forged_at: "2026-12-01"
-updated_at: "2026-12-01"
+updated_at: "2026-12-03"
 project_name: "Tunas Mekar Jaya"
 ---
 # SOP DESIGN REVIEW & WAWANCARA ARSITEKTUR (`/design-review`)
@@ -80,7 +80,7 @@ Setiap kali pengguna membawa/menempelkan tiket operasional ATAU memicu perintah 
        Sebelum merender analisis atau opsi pada Langkah 2 ini, AI **WAJIB** membaca `references/design_review_cards.md` dan menerapkan secara utuh:
        1. **Detektor Blindspot Tiket (*Strict Guard Tingkat 2*):** Tolak anti-pattern/risiko laten tiket dengan callout `🚨 [!CAUTION]` + **Skrip Diskusi Tech Lead** siap pakai.
        2. **Anti Yes-Man & Kartu Arsitektur Vertikal:** Sajikan spektrum **2–3 opsi sah** dalam format **Kartu Vertikal Netral** (haram tabel multi-kolom, haram bintang/label rekomendasi di judul kartu, haram strawman, haram dogma angka 3 pada dikotomi biner).
-       3. **Dek Bawah Wajib:** Tutup giliran secara berurutan dengan **💡 Saran & Rekomendasi Arsitek (*Deferred Recommendation*)**, **💡 Pelajaran Arsitek & *Safe Harbor*** (anti-presumptive closure), dan **🔥 *The Curiosity Hook*** (fakta industri nyata + hak menolak).
+       3. **Dek Bawah Wajib (Single Closing — Anti-Redundansi):** Tutup giliran secara berurutan dengan **💡 Saran & Rekomendasi Arsitek (*Deferred Recommendation*)** $\rightarrow$ **🔥 Kasus Industri Nyata** atau **🌐 Pola Praktik Industri** *(selektif 1–2 kalimat jujur tanpa karang angka)* $\rightarrow$ **🎯 Yang Perlu Kamu Jawab Sekarang** *(penutup tunggal + Safe Harbor `"Ikut saranmu"`; DILARANG mengulang blok klise "Pelajaran Arsitek" ganda)*.
    - *Langkah 3 (Klarifikasi & Protokol 2-Ketukan):* 
      * Jika developer bertanya rincian teknis pendukung (seperti *"Jelaskan cara kerja X lebih detail"*), patuhi **Protokol 2-Ketukan**: Ketukan 1 (maksimal 2-3 paragraf konsep + 1 analogi visual), Ketukan 2 (berhenti total dan tanyakan kesiapan melihat kode/trade-off). DILARANG KERAS menumpahkan wall-of-text atau kode masif sebelum diminta.
      * AI proaktif menjelaskan konsep dengan analogi ramah pemula yang berfokus pada **makna eksistensial bagi entitas sistem** ("makna daun dan batang bagi tumbuhan"), bukan sekadar sintaks. DILARANG melompat ke masalah berikutnya sebelum pengguna mengonfirmasi pilihannya.

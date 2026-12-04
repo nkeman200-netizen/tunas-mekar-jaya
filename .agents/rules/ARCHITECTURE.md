@@ -56,6 +56,18 @@ Setiap keputusan arsitektur baru dicatat secara berurutan kronologis menggunakan
 
 <!-- ADR_LOG_START -->
 <!-- Catatan: Entri ADR baru ditambahkan tepat di bawah baris ini oleh tim saat evolusi sistem berlangsung. -->
+### [ADR-2026-12-03]: Pola Pengiriman OTP `OtpMailerInterface` (SMTP + Dev Log Fallback) & *Strict Refresh Token Reuse Detection*
+- **Status:** Disahkan
+- **Konteks & Masalah:** Fitur *Lupa Kata Sandi* (`FR-2`, berlaku untuk `Customer`, `Staff`, & `Owner`) membutuhkan mekanisme pengiriman OTP 6 digit yang dapat diuji deterministik di PHPUnit serta tahan terhadap pemblokiran port SMTP pada jaringan kampus saat demo UAS tanpa pernah membocorkan OTP ke respons JSON. Di sisi sesi, rotasi `refresh_tokens` membutuhkan kebijakan konsisten terhadap potensi pencurian/pemakaian ulang token lama.
+- **Pilihan yang Dipertimbangkan:**
+  1. *Pengiriman OTP:* `OtpMailerInterface` (driver `smtp` CI4 + driver `log` khusus `development`/`testing` *fail-closed* di `production`) vs panggilan langsung `Config\Email` SMTP tanpa fallback.
+  2. *Deteksi Reuse Refresh Token:* *Strict Reuse Detection* (cabut seluruh `refresh_tokens` aktif milik `user_id` saat token `revoked` dipakai ulang) vs *Single-Token Reject* (tolak token lama saja).
+- **Keputusan:**
+  1. Mengadopsi abstraksi `OtpMailerInterface` dengan default `MAIL_DRIVER=smtp` di `backend/.env.example` dan `production` (*fail-closed* jika `MAIL_DRIVER=log` dicoba di `production`), serta driver `log` khusus `development`/`testing` (OTP tidak pernah masuk respons JSON API). Aktivasi SMTP Sandbox aktif (*Mailtrap*) dijadwalkan pada verifikasi integrasi `E1-S2b` dan batas akhir `E3-S5` (`/ship`).
+  2. Mengadopsi *Strict Reuse Detection* pada `POST /api/v1/auth/refresh` di dalam transaksi DB atomik + `SELECT ... FOR UPDATE`.
+- **Konsekuensi & Dampak:**
+  - *Positif:* Pengujian *Strict TDD* PHPUnit berjalan cepat tanpa ketergantungan jaringan eksternal, demo tetap punya ban serep offline yang aman, dan akun `Owner`/`Staff`/`Customer` terlindungi dari pembajakan *refresh token* sesuai RFC 9700.
+  - *Harga Teknis:* Menambah 1 interface + 2 adaptor mailer kecil di `backend/app/Services/Mail/`, serta mewajibkan implementasi *single-flight refresh lock* pada interceptor Dio di `E1-S2b` agar request paralel tidak memicu *false-positive logout*.
 <!-- ADR_LOG_END -->
 
 

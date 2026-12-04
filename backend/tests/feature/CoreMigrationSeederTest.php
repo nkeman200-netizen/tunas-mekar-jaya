@@ -6,6 +6,7 @@ namespace Tests\Feature;
 
 use App\Database\Seeds\DatabaseSeeder;
 use App\Database\Seeds\UserSeeder;
+use App\Models\PasswordResetTokenModel;
 use App\Models\ProductModel;
 use App\Models\RefreshTokenModel;
 use App\Models\UserModel;
@@ -68,6 +69,7 @@ final class CoreMigrationSeederTest extends CIUnitTestCase
         $expectedTables = [
             'users',
             'refresh_tokens',
+            'password_reset_tokens',
             'store_settings',
             'categories',
             'products',
@@ -80,7 +82,10 @@ final class CoreMigrationSeederTest extends CIUnitTestCase
 
         $this->assertTrue($db->fieldExists('role', 'users'));
         $this->assertTrue($db->fieldExists('password_hash', 'users'));
+        $this->assertTrue($db->fieldExists('token_version', 'users'));
         $this->assertTrue($db->fieldExists('token_hash', 'refresh_tokens'));
+        $this->assertTrue($db->fieldExists('otp_hash', 'password_reset_tokens'));
+        $this->assertTrue($db->fieldExists('attempts', 'password_reset_tokens'));
         $this->assertTrue($db->fieldExists('protective_packaging_fee', 'store_settings'));
         $this->assertTrue($db->fieldExists('butuh_kemasan_protektif', 'products'));
         $this->assertTrue($db->fieldExists('deleted_at', 'products'));
@@ -104,10 +109,14 @@ final class CoreMigrationSeederTest extends CIUnitTestCase
 
         $this->assertTrue($migrations->regress(0, 'tests'));
         $this->assertFalse(db_connect()->tableExists('products'));
+        $this->assertFalse(db_connect()->tableExists('password_reset_tokens'));
 
         $this->assertTrue($migrations->latest('tests'));
+        db_connect()->resetDataCache();
         $this->assertTrue(db_connect()->tableExists('products'));
         $this->assertTrue(db_connect()->tableExists('product_images'));
+        $this->assertTrue(db_connect()->tableExists('password_reset_tokens'));
+        $this->assertTrue(db_connect()->fieldExists('token_version', 'users'));
     }
 
     public function testUserSeederFailsClosedWhenPasswordMissingOrTooShort(): void
@@ -190,5 +199,17 @@ final class CoreMigrationSeederTest extends CIUnitTestCase
 
         $this->assertIsInt($insertedId);
         $this->assertGreaterThan(0, $insertedId);
+
+        $otpModel  = new PasswordResetTokenModel();
+        $otpRowId  = $otpModel->insert([
+            'user_id'    => $owner['id'],
+            'otp_hash'   => hash('sha256', '123456'),
+            'attempts'   => 0,
+            'expires_at' => date('Y-m-d H:i:s', time() + 600),
+            'used_at'    => null,
+        ]);
+
+        $this->assertIsInt($otpRowId);
+        $this->assertGreaterThan(0, $otpRowId);
     }
 }

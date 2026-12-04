@@ -2,9 +2,9 @@
 name: project-prototype
 description: >-
   SOP Prototyping Visual Interaktif (/prototype). Eksperimen tata letak di kanvas Penpot berbasis CSS Flexbox/Grid dengan perlindungan Konstitusi DESIGN.md, Anti-AI Slop, dan The Visual Contract Gate sebelum koding dimulai.
-forge_version: "3.0.0"
+forge_version: "3.2.0"
 forged_at: "2026-12-01"
-updated_at: "2026-12-01"
+updated_at: "2026-12-03"
 project_name: "Tunas Mekar Jaya"
 ---
 # SOP PROTOTYPING VISUAL & VISUAL CONTRACT GATE (`/prototype`)
@@ -54,7 +54,9 @@ Awali setiap respons di **Baris 1 (Bottom Line First)** dengan status fase aktif
 ### FASE 2: RACIKAN COPY MANUSIAWI & KOMPOSISI ANTI-SLOP
 Sebelum menyentuh kanvas, baca `references/anti_slop_design_guide.md` dan sajikan draf ringkas untuk disepakati mahasiswa:
 1. **Copywriting UI Asli (0 `Lorem Ipsum`, 0 Klise AI):** Teks judul, label input, tombol CTA spesifik, dan pesan *Empty/Error state* yang membumi sesuai bisnis proyek.
-2. **Struktur Layout Flexbox/Grid:** Rencana susunan Desktop (`1280 × 680` / `1440 × 900`) & Mobile (`375 × 812`) yang mematuhi *Named Rules* di `DESIGN.md`.
+2. **Struktur Layout & Viewport Target (Dinamis Sesuai Platform di `DESIGN.md`):**
+   - *Bila Web / Responsive Fullstack:* Rencana susunan Desktop (`1280 × 680` / `1440 × 900`) & Mobile (`375 × 812`) yang mematuhi *Named Rules* di `DESIGN.md`.
+   - *Bila Mobile-Only (Flutter / RN / Android / iOS):* Fokus pada frame Mobile acuan `DESIGN.md` (mis. `402 × 874` / `390 × 844`) + antisipasi layar kecil (`360px`) & lanskap — **tidak perlu** memaksakan frame Desktop 1280px.
 
 > 🛑 **HARD STOP FASE 2:** Tanyakan singkat: *"Apakah teks copy dan susunan bagian layar di atas sudah pas untuk langsung kita tuangkan ke kanvas Penpot?"*
 
@@ -65,7 +67,7 @@ Sebelum menyentuh kanvas, baca `references/anti_slop_design_guide.md` dan sajika
 #### 🟢 Jalur Utama — Jika Server Penpot MCP Aktif:
 Gunakan 4 tool resmi Penpot MCP (`github/awesome-copilot/skills/penpot-uiux-design`):
 1. **`mcp__penpot__penpot_api_info`:** Cek dokumentasi API Penpot live terlebih dahulu bila ragu properti Flexbox/Grid agar bebas error skrip.
-2. **`mcp__penpot__execute_code`:** Bangun frame Desktop & Mobile menggunakan **Auto-Layout Penpot (CSS Flexbox & Grid murni)**, terapkan token warna/tipografi dari `DESIGN.md`, dan sertakan variasi state penting (*Empty/Error/Loading*).
+2. **`mcp__penpot__execute_code`:** Bangun frame sesuai target platform di `DESIGN.md` (Desktop & Mobile untuk Web; frame Mobile acuan untuk Mobile-Only) menggunakan **Auto-Layout Penpot**, terapkan token warna/tipografi dari `DESIGN.md`, dan sertakan variasi state penting (*Empty/Error/Loading*).
 3. **`mcp__penpot__import_image`:** Masukkan logo/aset nyata proyek bila tersedia.
 4. **`mcp__penpot__export_shape` (Multimodal Self-Review Wajib):** Ekspor frame yang baru dibuat menjadi PNG, periksa sendiri apakah ada teks bertabrakan, kontras buruk, atau elemen keluar batas, perbaiki jika ada cacat, lalu serahkan kanvas kepada mahasiswa:
    > *"Prototipe awal sudah terpasang di kanvas Penpot-mu! Silakan bebas utak-atik posisi, ukuran, atau coba variasi tata letak sesukamu. Kalau sudah puas dengan tampilannya, kabari aku **"Cek prototipe final"** biar kita validasi bareng sebelum mulai koding!"*

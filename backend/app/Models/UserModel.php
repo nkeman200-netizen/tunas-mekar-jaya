@@ -21,6 +21,7 @@ final class UserModel extends Model
         'password_hash',
         'role',
         'is_active',
+        'token_version',
     ];
 
     protected $useTimestamps = true;

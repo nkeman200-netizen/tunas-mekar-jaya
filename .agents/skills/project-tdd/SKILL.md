@@ -2,8 +2,9 @@
 name: project-tdd
 description: >-
   SOP Test-Driven Development (/tdd). Fase spesifikasi pengujian berlapis sebelum kode produksi.
-forge_version: "2.4.1"
+forge_version: "3.2.0"
 forged_at: "2026-12-01"
+updated_at: "2026-12-03"
 project_name: "Tunas Mekar Jaya"
 ---
 # SOP TEST-DRIVEN DEVELOPMENT (`/tdd`)

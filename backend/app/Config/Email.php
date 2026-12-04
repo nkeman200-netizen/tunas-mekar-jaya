@@ -123,4 +123,47 @@ class Email extends BaseConfig
      * Enable notify message from server
      */
     public bool $DSN = false;
+
+    public function __construct()
+    {
+        parent::__construct();
+
+        $driver = strtolower(trim((string) env('MAIL_DRIVER', 'smtp')));
+        if ($driver === 'smtp') {
+            $this->protocol = 'smtp';
+        }
+
+        $fromEmail = trim((string) env('MAIL_FROM_EMAIL', ''));
+        if ($fromEmail !== '') {
+            $this->fromEmail = $fromEmail;
+        }
+
+        $fromName = trim((string) env('MAIL_FROM_NAME', ''));
+        if ($fromName !== '') {
+            $this->fromName = $fromName;
+        }
+
+        $smtpHost = trim((string) env('SMTP_HOST', ''));
+        if ($smtpHost !== '') {
+            $this->SMTPHost = $smtpHost;
+        }
+
+        $smtpUser = (string) env('SMTP_USER', '');
+        if ($smtpUser !== '') {
+            $this->SMTPUser = $smtpUser;
+        }
+
+        $smtpPass = (string) env('SMTP_PASS', '');
+        if ($smtpPass !== '') {
+            $this->SMTPPass = $smtpPass;
+        }
+
+        $rawPort        = (int) env('SMTP_PORT', 587);
+        $this->SMTPPort = $rawPort > 0 ? $rawPort : 587;
+
+        $smtpCrypto = strtolower(trim((string) env('SMTP_CRYPTO', 'tls')));
+        if (in_array($smtpCrypto, ['', 'tls', 'ssl'], true)) {
+            $this->SMTPCrypto = $smtpCrypto;
+        }
+    }
 }

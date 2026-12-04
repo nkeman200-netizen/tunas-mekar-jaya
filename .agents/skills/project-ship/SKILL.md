@@ -2,9 +2,9 @@
 name: project-ship
 description: >-
   SOP Kesiapan Rilis & Demo (/ship). Membungkus aplikasi mahasiswa menjadi rilis profesional dengan pemeriksaan keamanan .env, SemVer, CHANGELOG.md otomatis, dan Cheat Sheet Demo UAS.
-forge_version: "3.0.0"
+forge_version: "3.2.0"
 forged_at: "2026-12-01"
-updated_at: "2026-12-01"
+updated_at: "2026-12-03"
 project_name: "Tunas Mekar Jaya"
 ---
 # SOP KESIAPAN RILIS & DEMO (`/ship`)
@@ -42,7 +42,7 @@ Awali setiap respons di **Baris 1 (Bottom Line First)** dengan status kesiapan r
 ### FASE 1: PRE-FLIGHT SECURITY, SECRET HYGIENE, & BUILD SANITY
 AI **WAJIB** memverifikasi 4 gerbang keselamatan secara fisik di terminal/tool (berlabel 🟢 Verified):
 1. **Audit Kebocoran `.env` & Rahasia:**
-   - Periksa apakah berkas `.env` secara tidak sengaja ikut ter-track oleh Git (`git ls-files .env .env.local`). Jika ter-track $\rightarrow$ 🚨 **BLOCKER!**, pandu segera menghapusnya dari index Git (`git rm --cached .env`) dan pastikan `.gitignore` melindunginya.
+   - Periksa apakah berkas rahasia lokal secara tidak sengaja ikut ter-track oleh Git (`git ls-files .env .env.local .agents/mcp_config.json`). Jika ada yang ter-track $\rightarrow$ 🚨 **BLOCKER!**, pandu segera menghapusnya dari index Git (`git rm --cached <berkas>`) dan pastikan `.gitignore` melindunginya agar tidak diblokir GitHub Push Protection.
    - Verifikasi `.env.example` sudah mencantumkan seluruh kunci variabel environment yang dibutuhkan tanpa mengisi nilai rahasianya.
    - Pindai cepat kode sumber terhadap indikasi *hardcoded* API key, password, atau token sensitif.
 2. **Kebersihan Working Tree & Sinkronisasi Branch:**
@@ -55,7 +55,7 @@ AI **WAJIB** memverifikasi 4 gerbang keselamatan secara fisik di terminal/tool (
 ---
 
 ### FASE 2: PENENTUAN VERSI SEMVER (EDUKATIF & RINGKAS)
-Periksa versi terakhir di `CHANGELOG.md` (atau `package.json` jika ada), lalu pandu developer menentukan nomor versi rilis berikutnya sesuai **Semantic Versioning (`MAJOR.MINOR.PATCH`)**:
+Periksa versi terakhir di `CHANGELOG.md` (atau manifest proyek seperti `package.json`/`pubspec.yaml` jika ada), lalu pandu developer menentukan nomor versi rilis berikutnya sesuai **Semantic Versioning (`MAJOR.MINOR.PATCH`)**:
 - **`v1.0.0` (Major / Rilis Perdana):** Rilis MVP utuh pertama siap demo/produksi, atau ada *breaking change* besar.
 - **`v1.X.0` (Minor):** Penambahan fitur baru (`feat`) yang kompatibel dengan versi sebelumnya.
 - **`v1.0.X` (Patch):** Murni perbaikan bug (`fix`) dan pemolesan minor.
@@ -80,8 +80,8 @@ Setelah `CHANGELOG.md` tersimpan, sajikan **Paket Presentasi Rilis**:
 1. **🎙️ Elevator Pitch & Cheat Sheet Demo (Siap Baca di Depan Dosen / Penguji):**
    - 3–4 kalimat narasi profesional tentang masalah yang diselesaikan, arsitektur kunci yang dibangun, dan bukti pengujian mutu yang telah dilalui.
    - Urutan skenario demo 3 menit (alur klik yang paling aman & memukau saat presentasi).
-2. **📋 Checklist Deployment Cepat (Sesuai Stack di `ARCHITECTURE.md`):**
-   - Langkah ringkas deploy (misal Cloudflare Pages / Vercel / VPS) + pengingat menyetel Environment Variables di dashboard hosting.
+2. **📋 Checklist Deployment / Rilis Cepat (Sesuai Stack di `ARCHITECTURE.md`):**
+   - Langkah ringkas deploy atau distribusi artefak sesuai platform (Web: Cloudflare Pages / Vercel / VPS / Docker; Mobile: build rilis `APK/AAB` Play Store / `IPA` TestFlight) + pengingat menyetel Environment Variables / `--dart-define` produksi.
 3. **📦 Perintah Commit & Push Rilis (Hard Stop Konsensus):**
    Sajikan perintah siap salin yang ramah pemula (AI **DILARANG** menjalankan `git push` sepihak tanpa izin eksplisit):
    ```bash

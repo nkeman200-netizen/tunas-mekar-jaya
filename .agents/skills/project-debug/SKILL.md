@@ -2,9 +2,9 @@
 name: project-debug
 description: >-
   SOP Debugging Kode (/debug). Investigasi akar masalah berbasis AST dan bukti sebelum perbaikan.
-forge_version: "3.0.0"
+forge_version: "3.2.0"
 forged_at: "2026-12-01"
-updated_at: "2026-12-01"
+updated_at: "2026-12-03"
 project_name: "Tunas Mekar Jaya"
 ---
 # SOP DEBUGGING KODE (`/debug`)
@@ -134,12 +134,14 @@ Sajikan minimal 2-3 pendekatan perbaikan yang sah menggunakan **Format Kartu Res
   Setelah seluruh opsi dijabarkan, AI menyatakan rekomendasinya di bagian bawah:
   > *"💡 **Rekomendasi:** Untuk kasus ini, saya cenderung merekomendasikan **Opsi [X]** karena [Alasan objektif]. Namun konsekuensi yang harus kita tanggung adalah [Harga/effort perbaikan]."*
 
-Tutup dengan **Pojok Edukasi Mentor & Jaring Pengaman (Safe Harbor)**:
-> *"💡 **Pelajaran Arsitek:** Bug ini mengajarkan kita pentingnya [Pelajaran Arsitektur: misal Validasi Boundary / Null-Safety / Idempotency]. Menurutmu, mana opsi perbaikan yang paling aman buat kondisi saat ini? (Kalau kamu belum yakin, santai aja, ketik **'Ikut saranmu'**, biar aku bantu selesaikan dengan pendekatan teraman).*"
+* **💡 Takeaway Teknis Spesifik-Bug (1 Kalimat, Tanpa Boilerplate):**
+  > *"💡 **Pelajaran Arsitek:** Bug ini mengajarkan kita pentingnya [Pelajaran Teknis Spesifik: misal Validasi Boundary / Null-Safety / Idempotency]."*
+  *(DILARANG menambahkan ajakan memilih ganda di sini — ajakan memilih + Safe Harbor `"Ikut saranmu"` diletakkan tepat 1× di kotak aksi `🎯 Yang Perlu Kamu Jawab Sekarang` paling bawah).*
 
-* **🔥 Protokol Pancingan Rasa Ingin Tahu (The Curiosity Hook - Kasus Bug Industri):**
-  Sajikan fakta sejarah industri dunia nyata tentang bagaimana jenis bug serupa pernah terjadi di skala raksasa:
-  > *"🔥 **Fakta Industri Nyata:** [Kasus Bug Industri Nyata, misal: insiden Cloudflare RegExp outage / Knight Capital dead code / Amazon S3 typo]. Penasaran gak bagaimana [Dampak Fatal] terjadi karena hal sepele ini? Kalau penasaran bisa kita bedah santai, tapi kalau mau langsung eksekusi perbaikan, beri tahu saja ya!"*
+* **Wawasan Industri Jujur (*Honest Industry Insight* — Selektif, 1–2 Kalimat):**
+  Jika jenis bug ini relevan dengan pola/insiden produksi terkenal, sajikan **1–2 kalimat tajam** dengan label jujur (DILARANG mengarang angka statistik fiktif dan DILARANG mengulang teks penutup klise):
+  - **`🔥 Kasus Industri Nyata:`** Khusus insiden publik terdokumentasi *(mis. Cloudflare ReDoS, Knight Capital dead code, Amazon S3 typo)*.
+  - **`🌐 Pola Praktik Industri:`** Khusus pola pencegahan standar tim *engineering* produksi.
 
 * **🗣️ Skrip Diskusi dengan Tech Lead (Jika Bug Bersifat Struktural):**
   Jika perbaikan bug menuntut perubahan skema atau interface publik:
