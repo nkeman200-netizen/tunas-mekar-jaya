@@ -66,6 +66,86 @@ class AppTheme {
           }),
         ),
       ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          backgroundColor: AppColors.canvasBg,
+          foregroundColor: AppColors.brandPrimary,
+          minimumSize: const Size.fromHeight(AppSpacing.minTapTarget),
+          textStyle: AppTypography.cta,
+          side: const BorderSide(color: AppColors.brandPrimary, width: 1.5),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppSpacing.radiusButton),
+          ),
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: AppColors.brandSecondary,
+          textStyle: AppTypography.body.copyWith(fontWeight: FontWeight.w500),
+          minimumSize: const Size(44, 44),
+        ),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: AppColors.canvasBg,
+        hintStyle: AppTypography.body.copyWith(color: AppColors.inkSecondary),
+        errorStyle: AppTypography.caption.copyWith(color: AppColors.stateDanger),
+        helperStyle: AppTypography.caption,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 14,
+          vertical: 12,
+        ),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppSpacing.radiusButton),
+          borderSide: const BorderSide(color: AppColors.borderSubtle),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppSpacing.radiusButton),
+          borderSide: const BorderSide(color: AppColors.borderSubtle),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppSpacing.radiusButton),
+          borderSide: const BorderSide(
+            color: AppColors.brandSecondary,
+            width: 2,
+          ),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppSpacing.radiusButton),
+          borderSide: const BorderSide(color: AppColors.stateDanger),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppSpacing.radiusButton),
+          borderSide: const BorderSide(
+            color: AppColors.stateDanger,
+            width: 2,
+          ),
+        ),
+      ),
+      navigationBarTheme: NavigationBarThemeData(
+        height: 68,
+        backgroundColor: AppColors.canvasBg,
+        surfaceTintColor: Colors.transparent,
+        indicatorColor: AppColors.surfaceBotanicalTint,
+        labelTextStyle: WidgetStateProperty.resolveWith((states) {
+          final isSelected = states.contains(WidgetState.selected);
+          return AppTypography.caption.copyWith(
+            fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+            color: isSelected
+                ? AppColors.brandSecondary
+                : AppColors.inkSecondary,
+          );
+        }),
+        iconTheme: WidgetStateProperty.resolveWith((states) {
+          final isSelected = states.contains(WidgetState.selected);
+          return IconThemeData(
+            size: 22,
+            color: isSelected
+                ? AppColors.brandSecondary
+                : AppColors.inkSecondary,
+          );
+        }),
+      ),
     );
   }
 }

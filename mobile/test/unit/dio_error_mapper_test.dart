@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tunas_mekar_jaya/core/error/app_failure.dart';
 import 'package:tunas_mekar_jaya/core/error/dio_error_mapper.dart';
 
+import '../fixtures/auth_responses.dart';
 import '../fixtures/health_responses.dart';
 
 void main() {
@@ -126,6 +127,49 @@ void main() {
       expect(failure.statusCode, 502);
       expect(failure.message, isNotEmpty);
       expect(failure.message.contains('<html>'), isFalse);
+    });
+
+    test('maps 401 granular auth codes to AuthFailure', () {
+      for (final entry in [
+        (AuthResponseFixtures.error401TokenExpiredJson, 'TOKEN_EXPIRED'),
+        (AuthResponseFixtures.error401InvalidCredentialsJson, 'INVALID_CREDENTIALS'),
+        (AuthResponseFixtures.error401AccountInactiveJson, 'ACCOUNT_INACTIVE'),
+        (AuthResponseFixtures.error401RefreshReusedJson, 'REFRESH_TOKEN_REUSED'),
+      ]) {
+        final error = DioException(
+          requestOptions: requestOptions,
+          type: DioExceptionType.badResponse,
+          response: Response<dynamic>(
+            requestOptions: requestOptions,
+            statusCode: 401,
+            data: entry.$1,
+          ),
+        );
+
+        final failure = DioErrorMapper.map(error);
+
+        expect(failure, isA<AuthFailure>());
+        expect(failure.statusCode, 401);
+        expect(failure.code, entry.$2);
+      }
+    });
+
+    test('maps 403 FORBIDDEN response to ForbiddenFailure', () {
+      final error = DioException(
+        requestOptions: requestOptions,
+        type: DioExceptionType.badResponse,
+        response: Response<dynamic>(
+          requestOptions: requestOptions,
+          statusCode: 403,
+          data: AuthResponseFixtures.error403ForbiddenJson,
+        ),
+      );
+
+      final failure = DioErrorMapper.map(error);
+
+      expect(failure, isA<ForbiddenFailure>());
+      expect(failure.statusCode, 403);
+      expect(failure.code, 'FORBIDDEN');
     });
   });
 }

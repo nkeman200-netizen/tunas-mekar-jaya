@@ -45,6 +45,22 @@ final class RateLimitFailure extends AppFailure {
   });
 }
 
+final class AuthFailure extends AppFailure {
+  const AuthFailure({
+    required super.message,
+    super.code = 'UNAUTHORIZED',
+    super.statusCode = 401,
+  });
+}
+
+final class ForbiddenFailure extends AppFailure {
+  const ForbiddenFailure({
+    required super.message,
+    super.code = 'FORBIDDEN',
+    super.statusCode = 403,
+  });
+}
+
 final class ServerFailure extends AppFailure {
   const ServerFailure({
     required super.message,

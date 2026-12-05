@@ -44,11 +44,11 @@ class DioErrorMapper {
     final Map<String, String> fieldErrors = {};
 
     if (data is Map<String, dynamic>) {
-      if (data['code'] is String) {
-        code = data['code'] as String;
+      if (data['code'] is String && (data['code'] as String).trim().isNotEmpty) {
+        code = (data['code'] as String).trim();
       }
       if (data['message'] is String && (data['message'] as String).trim().isNotEmpty) {
-        message = data['message'] as String;
+        message = (data['message'] as String).trim();
       }
       final rawErrors = data['errors'];
       if (rawErrors is Map) {
@@ -56,6 +56,22 @@ class DioErrorMapper {
           fieldErrors[entry.key.toString()] = entry.value.toString();
         }
       }
+    }
+
+    if (statusCode == 401) {
+      return AuthFailure(
+        message: message ?? 'Sesi Anda telah berakhir. Silakan masuk kembali.',
+        code: code ?? 'UNAUTHORIZED',
+        statusCode: 401,
+      );
+    }
+
+    if (statusCode == 403) {
+      return ForbiddenFailure(
+        message: message ?? 'Anda tidak memiliki hak akses untuk fitur ini.',
+        code: code ?? 'FORBIDDEN',
+        statusCode: 403,
+      );
     }
 
     if (statusCode == 422) {
