@@ -153,6 +153,24 @@ Membangun fondasi autentikasi mobile, penyimpanan token terenkripsi, *auto-refre
 - **HARAM** menambahkan tombol Login Google/Apple/Sosial, opsi COD, tab ke-5 (`Katalog`) di Bottom Nav (`DEC-10`), tombol "Mulai" penghambat di Splash (`DEC-9`), atau layar offline penahan di Splash (**Opsi B**).
 - **HARAM** menampilkan atau merender menu eksklusif `Owner` (*Persetujuan Batal/Refund, Voucher, Karyawan, Pengaturan Toko, Laporan*) dalam kondisi nonaktif/abu-abu di layar `Staff` — menu tersebut wajib **tidak dirender sama sekali** untuk `Staff` (`RULE-11`).
 
+### 3.5 Prototype Manifest (`✅ VISUAL CONTRACT: PASS`)
+- **Penpot Page & File:** `v2 — E1-S2b Auth & Shell` ([Workspace Penpot](https://design.penpot.app/?screen=workspace&team-id=110d30a4-9d92-80de-8008-f162bb3ff544&file-id=3db45ae8-1dfd-81ce-8009-0723454480b9&page-id=27755773-e7cd-809c-8009-0bbb90f426eb), `file-id: 3db45ae8-1dfd-81ce-8009-0723454480b9`, `page-id: 27755773-e7cd-809c-8009-0bbb90f426eb`)
+- **Daftar 22 Board/Frame (`402 × 874 px`, *Satu Frame = Satu State*):**
+  - Auth (`01`–`06b`): `01 — Splash (Loading)`, `02a — Login (Default)`, `02b — Login (Loading)`, `02c — Login (Error 422 & Focus)`, `03a — Register (Default)`, `03b — Register (Error 422)`, `04 — Lupa Kata Sandi (Default)`, `05a — Reset Kata Sandi (Pasca-Kirim OTP)`, `05b — Reset Kata Sandi (Siap Kirim Ulang & Error)`, `06a — Ubah Kata Sandi (Default)`, `06b — Ubah Kata Sandi (Error 422)`.
+  - Shell Etalase Guest (`07a`–`07e`): `07a — Etalase: Beranda (Guest)`, `07b — Etalase: Beranda (Banner Offline)`, `07c — Etalase: Favorit (Guest Prompt)`, `07d — Etalase: Pesanan (Guest Prompt)`, `07e — Etalase: Akun (Guest Prompt)`.
+  - Shell Etalase Customer (`08a`–`08d`): `08a — Etalase: Beranda (Customer)`, `08b — Etalase: Favorit (Customer)`, `08c — Etalase: Pesanan (Customer)`, `08d — Etalase: Akun (Customer)`.
+  - Mode Admin (`09`–`10`): `09 — Mode Admin (Staff — 4 Modul)`, `10 — Mode Admin (Owner — 9 Modul)`.
+- **Daftar *Play Flow* & Cakupan Wiring:**
+  1. `1. Etalase & Auth (Customer/Guest)` (Start: `01 — Splash (Loading)`)
+  2. `2. Mode Admin (Staff vs Owner)` (Start: `09 — Mode Admin (Staff — 4 Modul)`)
+  - **Cakupan:** `144 wired, 0 missing` (`22 / 22` frame terjangkau, `0` *unreachable*, `0` *Copy Leak*, `0` *AI-Slop*).
+- **Rekonsiliasi Konstanta Backend (`🟢 Verified`):**
+  - `OTP_TTL_MINUTES = 10` (`backend/app/Services/PasswordResetService.php:39`) ➔ selaras dengan `Berlaku 09:45` / `07:12` (< 10 menit) pada `05a`/`05b`.
+  - `OTP_COOLDOWN_SECONDS = 60` (`backend/app/Services/PasswordResetService.php:40`) ➔ selaras dengan `Kirim ulang dalam 00:45` ➔ `Kirim Ulang Kode` pada `05a`/`05b`.
+  - Validasi panjang sandi `8–72` & OTP `6 digit` (`backend/app/Validation/AuthValidationRules.php`) ➔ selaras dengan label & helper text `03a`/`05a`/`06a`.
+- **Pengecualian Non-Kontrak (`[PROTOTYPE-ONLY]`):** Panel `[PROTOTYPE-ONLY] Simulasi Flow Demo` (tombol simulasi state & pengalih peran cepat di `01`, `02a`–`02c`, `03a`–`03b`, `05a`–`05b`, `06a`–`06b`, `07a`–`07b`, `07e`, `08a`, `08d`, `09`, `10`) hanya dipakai untuk simulasi Play Mode di Penpot dan **DILARANG** masuk ke kode produksi Flutter.
+- **Status Visual Contract Gate:** `✅ VISUAL CONTRACT: PASS` *(Terverifikasi terhadap `DESIGN.md` & `docs/specs/issue-05-feat-mobile-auth-shell-navigation.md`)*.
+
 ---
 
 ## 4. Rencana Implementasi *Bottom-Up*

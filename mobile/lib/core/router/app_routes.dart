@@ -1,0 +1,67 @@
+import 'package:tunas_mekar_jaya/core/router/redirect_sanitizer.dart';
+
+/// Konstanta rute kanonik seluruh aplikasi (Customer Etalase, Auth, Diagnostik, & Mode Admin).
+class AppRoutes {
+  const AppRoutes._();
+
+  static const String root = '/';
+  static const String splash = '/splash';
+
+  static const String login = '/login';
+  static const String register = '/register';
+  static const String forgotPassword = '/forgot-password';
+  static const String resetPassword = '/reset-password';
+
+  static const String home = '/home';
+  static const String favorites = '/favorites';
+  static const String orders = '/orders';
+  static const String account = '/account';
+  static const String accountChangePassword = '/account/change-password';
+
+  static const String cart = '/cart';
+  static const String notifications = '/notifications';
+  static const String diagnosticsHealth = '/diagnostics/health';
+
+  static const String admin = '/admin';
+  static const String adminCatalog = '/admin/catalog';
+  static const String adminOrders = '/admin/orders';
+  static const String adminReviews = '/admin/reviews';
+  static const String adminChangePassword = '/admin/change-password';
+
+  static const String adminOwnerPrefix = '/admin/owner/';
+  static const String adminOwnerCancellations = '/admin/owner/cancellations';
+  static const String adminOwnerVouchers = '/admin/owner/vouchers';
+  static const String adminOwnerStaff = '/admin/owner/staff';
+  static const String adminOwnerSettings = '/admin/owner/settings';
+  static const String adminOwnerReports = '/admin/owner/reports';
+
+  /// Membangun URI `/login?redirect=...` dengan sanitasi whitelist Customer (`2A`).
+  static String loginWithRedirect(String? redirectPath) {
+    if (redirectPath == null || redirectPath.trim().isEmpty) {
+      return login;
+    }
+    final safe = sanitizeCustomerRedirect(redirectPath);
+    return '$login?redirect=${Uri.encodeQueryComponent(safe)}';
+  }
+
+  /// Membangun URI `/register?redirect=...` dengan sanitasi whitelist Customer (`2A`).
+  static String registerWithRedirect(String? redirectPath) {
+    if (redirectPath == null || redirectPath.trim().isEmpty) {
+      return register;
+    }
+    final safe = sanitizeCustomerRedirect(redirectPath);
+    return '$register?redirect=${Uri.encodeQueryComponent(safe)}';
+  }
+
+  /// Membangun URI `/splash?redirect=...` untuk target whitelist Customer saat cold start (`1A`).
+  static String splashWithRedirect(String? redirectPath) {
+    if (redirectPath == null || redirectPath.trim().isEmpty) {
+      return splash;
+    }
+    final safe = sanitizeCustomerRedirect(redirectPath);
+    if (safe == home) {
+      return splash;
+    }
+    return '$splash?redirect=${Uri.encodeQueryComponent(safe)}';
+  }
+}
