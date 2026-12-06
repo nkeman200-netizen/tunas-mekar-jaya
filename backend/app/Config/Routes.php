@@ -2,6 +2,9 @@
 
 declare(strict_types=1);
 
+use App\Controllers\Api\V1\AdminDashboardController;
+use App\Controllers\Api\V1\AdminStaffController;
+use App\Controllers\Api\V1\AdminStoreSettingsController;
 use App\Controllers\Api\V1\AuthController;
 use App\Controllers\Api\V1\HealthController;
 use CodeIgniter\Router\RouteCollection;
@@ -22,6 +25,18 @@ $routes->group('api/v1', static function (RouteCollection $routes): void {
         $routes->get('me', [AuthController::class, 'me'], ['filter' => 'auth']);
         $routes->post('logout', [AuthController::class, 'logout'], ['filter' => 'auth']);
         $routes->put('password', [AuthController::class, 'changePassword'], ['filter' => ['auth', 'ratelimit:10,60,auth_password']]);
+    });
+
+    $routes->group('admin', static function (RouteCollection $routes): void {
+        $routes->get('dashboard', [AdminDashboardController::class, 'index'], ['filter' => ['auth', 'role:staff,owner']]);
+
+        $routes->get('store-settings', [AdminStoreSettingsController::class, 'show'], ['filter' => ['auth', 'role:owner']]);
+        $routes->put('store-settings', [AdminStoreSettingsController::class, 'update'], ['filter' => ['auth', 'role:owner', 'ratelimit:20,60,admin_store_settings_write']]);
+
+        $routes->get('staff', [AdminStaffController::class, 'index'], ['filter' => ['auth', 'role:owner']]);
+        $routes->post('staff', [AdminStaffController::class, 'create'], ['filter' => ['auth', 'role:owner', 'ratelimit:20,60,admin_staff_create']]);
+        $routes->put('staff/(:num)', [AdminStaffController::class, 'update/$1'], ['filter' => ['auth', 'role:owner', 'ratelimit:30,60,admin_staff_update']]);
+        $routes->patch('staff/(:num)/status', [AdminStaffController::class, 'updateStatus/$1'], ['filter' => ['auth', 'role:owner', 'ratelimit:30,60,admin_staff_update']]);
     });
 
     $routes->options('(:any)', static fn () => service('response')->setStatusCode(204));
