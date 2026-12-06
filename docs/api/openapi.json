@@ -92,6 +92,14 @@
     {
       "name": "Order Payment",
       "description": "Pengambilan detail order, penerbitan Snap Token Midtrans Sandbox idempoten, dan sinkronisasi status pembayaran."
+    },
+    {
+      "name": "Customer Orders",
+      "description": "Pelacakan Pesanan Saya bertab, konfirmasi Pesanan Diterima, dan Beli Lagi untuk Customer."
+    },
+    {
+      "name": "Admin Orders",
+      "description": "Daftar pesanan masuk, detail pesanan, dan pembaruan status pengiriman/siap diambil/selesai untuk Staff & Owner."
     }
   ],
   "paths": {
@@ -7795,6 +7803,580 @@
           }
         }
       }
+    },
+    "/api/v1/orders": {
+      "get": {
+        "tags": [
+          "Customer Orders"
+        ],
+        "summary": "Daftar pesanan milik Customer bertab & terpaginasi",
+        "description": "Mengembalikan daftar pesanan milik Customer terautentikasi dengan filter tab (all, unpaid, processing, in_delivery, completed, cancelled), pencarian aman (order_code, tracking_number, atau nama produk), serta lazy auto-cancel pesanan pending_payment kedaluwarsa sebelum COUNT/SELECT.",
+        "operationId": "listCustomerOrders",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "tab",
+            "in": "query",
+            "required": false,
+            "description": "Filter tab status pesanan",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "all",
+                "unpaid",
+                "processing",
+                "in_delivery",
+                "completed",
+                "cancelled"
+              ],
+              "default": "all"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "Nomor halaman paginasi (1-100000)",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000,
+              "default": 1
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "required": false,
+            "description": "Jumlah item per halaman (1-50)",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "description": "Kata kunci pencarian nomor order, nomor resi, atau nama produk",
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Daftar pesanan Anda berhasil diambil.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Daftar pesanan Anda berhasil diambil."
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/OrderDto"
+                      }
+                    },
+                    "links": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/PaginationMeta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedError"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenError"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        }
+      }
+    },
+    "/api/v1/orders/{id}/confirm-received": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "ID unik pesanan milik Customer",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "example": 12
+          }
+        }
+      ],
+      "post": {
+        "tags": [
+          "Customer Orders"
+        ],
+        "summary": "Konfirmasi Pesanan Diterima oleh Customer",
+        "description": "Mengubah status pesanan milik Customer dari shipped atau ready_for_pickup menjadi completed secara atomik dengan penguncian FOR UPDATE dan perlindungan anti-IDOR.",
+        "operationId": "confirmOrderReceived",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Pesanan telah dikonfirmasi selesai diterima.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "data",
+                    "links"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Pesanan telah dikonfirmasi selesai diterima."
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/OrderDto"
+                    },
+                    "links": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedError"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenError"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundError"
+          },
+          "409": {
+            "$ref": "#/components/responses/ConflictError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimitError"
+          }
+        }
+      }
+    },
+    "/api/v1/orders/{id}/buy-again": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "ID unik pesanan selesai milik Customer",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "example": 12
+          }
+        }
+      ],
+      "post": {
+        "tags": [
+          "Customer Orders"
+        ],
+        "summary": "Beli Lagi item dari pesanan selesai ke keranjang",
+        "description": "Menambahkan kembali item dari pesanan berstatus completed ke keranjang Customer dengan menyaring produk terarsip/non-aktif/stok habis serta memangkas kuantitas agar tidak melebihi stok maupun batas 99 unit. Membalas 409 BUY_AGAIN_UNAVAILABLE bila 0 item dapat ditambahkan.",
+        "operationId": "buyAgainFromOrder",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Item tersedia berhasil ditambahkan ke keranjang",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "data",
+                    "links"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Produk yang masih tersedia berhasil ditambahkan kembali ke keranjang."
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/BuyAgainResult"
+                    },
+                    "links": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedError"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenError"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundError"
+          },
+          "409": {
+            "$ref": "#/components/responses/ConflictError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimitError"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/orders": {
+      "get": {
+        "tags": [
+          "Admin Orders"
+        ],
+        "summary": "Daftar pesanan masuk untuk Staff & Owner",
+        "description": "Mengembalikan daftar seluruh pesanan beserta ringkasan profil customer, mendukung filter tab (all, unpaid, processing, cancel_requested, in_delivery, completed, cancelled) dan pencarian aman, serta menjalankan lazy auto-cancel sebelum query.",
+        "operationId": "listAdminOrders",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "tab",
+            "in": "query",
+            "required": false,
+            "description": "Filter tab status pesanan Admin",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "all",
+                "unpaid",
+                "processing",
+                "cancel_requested",
+                "in_delivery",
+                "completed",
+                "cancelled"
+              ],
+              "default": "all"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "Nomor halaman paginasi (1-100000)",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000,
+              "default": 1
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "required": false,
+            "description": "Jumlah item per halaman (1-50)",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "description": "Kata kunci pencarian kode pesanan, resi, nama penerima, nama/email pelanggan, atau nama produk",
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Daftar pesanan masuk berhasil diambil.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Daftar pesanan masuk berhasil diambil."
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/OrderDto"
+                      }
+                    },
+                    "links": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/PaginationMeta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedError"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenError"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/orders/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "ID unik pesanan",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "example": 12
+          }
+        }
+      ],
+      "get": {
+        "tags": [
+          "Admin Orders"
+        ],
+        "summary": "Detail pesanan lengkap untuk Staff & Owner",
+        "description": "Mengembalikan detail pesanan beserta item dan ringkasan profil customer, termasuk lazy auto-cancel jika pesanan pending_payment sudah melewati batas waktu.",
+        "operationId": "getAdminOrderById",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Detail pesanan admin berhasil diambil.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "data",
+                    "links"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Detail pesanan admin berhasil diambil."
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/OrderDto"
+                    },
+                    "links": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedError"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenError"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundError"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/orders/{id}/status": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "ID unik pesanan",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "example": 12
+          }
+        }
+      ],
+      "patch": {
+        "tags": [
+          "Admin Orders"
+        ],
+        "summary": "Ubah status proses pesanan & input nomor resi oleh Staff/Owner",
+        "description": "Memperbarui status pesanan secara transaksional: expedition processing (paid) -> shipped (wajib tracking_number); pickup processing (paid) -> ready_for_pickup -> completed; atau fallback completed dari shipped. Menolak pesanan cancel_requested dengan 409 ORDER_CANCELLATION_PENDING.",
+        "operationId": "updateAdminOrderStatus",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "Status target pesanan dan nomor resi pengiriman (khusus status shipped)",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminOrderStatusUpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Status pesanan berhasil diperbarui.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "data",
+                    "links"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Status pesanan berhasil diperbarui."
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/OrderDto"
+                    },
+                    "links": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequestError"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedError"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenError"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundError"
+          },
+          "409": {
+            "$ref": "#/components/responses/ConflictError"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimitError"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -8301,7 +8883,17 @@
               "CATEGORY_IN_USE",
               "PRODUCT_ARCHIVED",
               "PRODUCT_NOT_ARCHIVED",
-              "IMAGE_LIMIT_EXCEEDED"
+              "IMAGE_LIMIT_EXCEEDED",
+              "ORDER_NOT_FOUND",
+              "ORDER_PAYMENT_EXPIRED",
+              "ORDER_NOT_PAYABLE",
+              "ORDER_NOT_COMPLETED",
+              "ORDER_CANCELLATION_PENDING",
+              "INVALID_ORDER_STATUS_TRANSITION",
+              "BUY_AGAIN_UNAVAILABLE",
+              "INSUFFICIENT_STOCK",
+              "ORDER_UPDATE_FAILED",
+              "CART_UPDATE_FAILED"
             ],
             "example": "VALIDATION_ERROR"
           },
@@ -10126,6 +10718,39 @@
             "items": {
               "$ref": "#/components/schemas/OrderItemDto"
             }
+          },
+          "customer": {
+            "type": "object",
+            "nullable": true,
+            "description": "Ringkasan profil pelanggan pemilik pesanan (diisi pada endpoint Admin Orders, null pada endpoint Customer).",
+            "required": [
+              "id",
+              "name",
+              "email"
+            ],
+            "properties": {
+              "id": {
+                "type": "integer",
+                "description": "ID user pelanggan",
+                "example": 7
+              },
+              "name": {
+                "type": "string",
+                "description": "Nama lengkap pelanggan",
+                "example": "Ani Pembeli"
+              },
+              "email": {
+                "type": "string",
+                "description": "Email akun pelanggan",
+                "example": "ani@contoh.id"
+              },
+              "phone": {
+                "type": "string",
+                "nullable": true,
+                "description": "Nomor HP pelanggan",
+                "example": "081234567890"
+              }
+            }
           }
         },
         "description": "Snapshot lengkap pesanan hasil checkout."
@@ -10176,6 +10801,147 @@
             "type": "string",
             "nullable": true,
             "example": "accept"
+          }
+        }
+      },
+      "BuyAgainAddedItem": {
+        "type": "object",
+        "description": "Item pesanan lama yang berhasil ditambahkan ke keranjang.",
+        "required": [
+          "product_id",
+          "product_name",
+          "quantity_requested",
+          "quantity_added",
+          "cart_quantity",
+          "capped"
+        ],
+        "properties": {
+          "product_id": {
+            "type": "integer",
+            "description": "ID produk",
+            "example": 15
+          },
+          "product_name": {
+            "type": "string",
+            "description": "Nama produk saat ini",
+            "example": "Monstera Adansonii"
+          },
+          "quantity_requested": {
+            "type": "integer",
+            "description": "Total kuantitas pada pesanan asal",
+            "example": 2
+          },
+          "quantity_added": {
+            "type": "integer",
+            "description": "Kuantitas yang berhasil ditambahkan ke keranjang",
+            "example": 1
+          },
+          "cart_quantity": {
+            "type": "integer",
+            "description": "Total kuantitas produk ini di keranjang setelah Beli Lagi",
+            "example": 2
+          },
+          "capped": {
+            "type": "boolean",
+            "description": "True jika kuantitas penambahan dipangkas mengikuti sisa stok atau batas 99",
+            "example": true
+          }
+        }
+      },
+      "BuyAgainSkippedItem": {
+        "type": "object",
+        "description": "Item pesanan lama yang dilewati saat Beli Lagi beserta alasannya.",
+        "required": [
+          "product_id",
+          "product_name",
+          "quantity_requested",
+          "reason_code",
+          "reason"
+        ],
+        "properties": {
+          "product_id": {
+            "type": "integer",
+            "description": "ID produk",
+            "example": 18
+          },
+          "product_name": {
+            "type": "string",
+            "description": "Nama produk pada snapshot pesanan",
+            "example": "Alocasia Dragon Scale"
+          },
+          "quantity_requested": {
+            "type": "integer",
+            "description": "Total kuantitas pada pesanan asal",
+            "example": 1
+          },
+          "reason_code": {
+            "type": "string",
+            "enum": [
+              "PRODUCT_ARCHIVED",
+              "PRODUCT_INACTIVE",
+              "OUT_OF_STOCK",
+              "CART_CAPACITY_REACHED"
+            ],
+            "description": "Kode alasan item dilewati",
+            "example": "PRODUCT_ARCHIVED"
+          },
+          "reason": {
+            "type": "string",
+            "description": "Penjelasan ramah pengguna mengapa item dilewati",
+            "example": "Produk sudah diarsipkan atau dihapus."
+          }
+        }
+      },
+      "BuyAgainResult": {
+        "type": "object",
+        "description": "Hasil operasi Beli Lagi yang berisi item ditambahkan, item dilewati, dan state keranjang terbaru.",
+        "required": [
+          "added_items",
+          "skipped_items",
+          "cart"
+        ],
+        "properties": {
+          "added_items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BuyAgainAddedItem"
+            }
+          },
+          "skipped_items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BuyAgainSkippedItem"
+            }
+          },
+          "cart": {
+            "$ref": "#/components/schemas/CartDto"
+          }
+        }
+      },
+      "AdminOrderStatusUpdateRequest": {
+        "type": "object",
+        "description": "Payload pembaruan status pesanan oleh Admin (Staff/Owner).",
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "shipped",
+              "ready_for_pickup",
+              "completed"
+            ],
+            "description": "Status target transisi pesanan",
+            "example": "shipped"
+          },
+          "tracking_number": {
+            "type": "string",
+            "nullable": true,
+            "minLength": 3,
+            "maxLength": 100,
+            "description": "Wajib (3-100 char alfanumerik/spasi/-/_//) saat status target shipped; terlarang untuk status lain",
+            "example": "JP-99887766"
           }
         }
       }

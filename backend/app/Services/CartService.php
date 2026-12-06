@@ -111,6 +111,9 @@ final class CartService
         $this->db->transBegin();
 
         try {
+            // Mutex tingkat user seragam dengan OrderTrackingService::buyAgain() untuk mencegah deadlock cart_items
+            $this->db->query('SELECT id FROM users WHERE id = ? FOR UPDATE', [$userId])->getRowArray();
+
             $product = $this->findActiveProductOrFail($productId);
             $stock   = (int) $product['stock'];
 

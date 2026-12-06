@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Controllers\Api\V1\AddressController;
 use App\Controllers\Api\V1\AdminCategoryController;
 use App\Controllers\Api\V1\AdminDashboardController;
+use App\Controllers\Api\V1\AdminOrderController;
 use App\Controllers\Api\V1\AdminProductController;
 use App\Controllers\Api\V1\AdminProductImageController;
 use App\Controllers\Api\V1\AdminStaffController;
@@ -16,6 +17,7 @@ use App\Controllers\Api\V1\CustomerFavoriteController;
 use App\Controllers\Api\V1\HealthController;
 use App\Controllers\Api\V1\MidtransWebhookController;
 use App\Controllers\Api\V1\OrderPaymentController;
+use App\Controllers\Api\V1\OrderTrackingController;
 use App\Controllers\Api\V1\ProfileController;
 use App\Controllers\Api\V1\RegionController;
 use App\Controllers\Api\V1\ShippingController;
@@ -51,10 +53,13 @@ $routes->group('api/v1', static function (RouteCollection $routes): void {
     $routes->post('shipping/rates', [ShippingController::class, 'rates'], ['filter' => ['auth', 'role:customer', 'ratelimit:30,60,shipping_rates']]);
     $routes->post('checkout', [CheckoutController::class, 'create'], ['filter' => ['auth', 'role:customer', 'ratelimit:20,60,checkout_create']]);
 
-    // Pembayaran Midtrans Snap Sandbox & Sync Status Pesanan (Eksklusif Customer — E2-S5a)
+    // Pelacakan Pesanan Customer & Pembayaran Midtrans Snap Sandbox (Eksklusif Customer — E2-S5a & E2-S7a)
+    $routes->get('orders', [OrderTrackingController::class, 'index'], ['filter' => ['auth', 'role:customer', 'ratelimit:60,60,customer_orders_list']]);
     $routes->get('orders/(:num)', [OrderPaymentController::class, 'show/$1'], ['filter' => ['auth', 'role:customer']]);
     $routes->post('orders/(:num)/payment-token', [OrderPaymentController::class, 'paymentToken/$1'], ['filter' => ['auth', 'role:customer', 'ratelimit:30,60,order_payment_token']]);
     $routes->post('orders/(:num)/payment-status/sync', [OrderPaymentController::class, 'syncPaymentStatus/$1'], ['filter' => ['auth', 'role:customer', 'ratelimit:30,60,order_payment_sync']]);
+    $routes->post('orders/(:num)/confirm-received', [OrderTrackingController::class, 'confirmReceived/$1'], ['filter' => ['auth', 'role:customer', 'ratelimit:30,60,order_confirm']]);
+    $routes->post('orders/(:num)/buy-again', [OrderTrackingController::class, 'buyAgain/$1'], ['filter' => ['auth', 'role:customer', 'ratelimit:30,60,order_buy_again']]);
 
     // Webhook Midtrans Server-to-Server (Publik non-JWT + SHA-512 Signature + Bucket Terisolasi — E2-S6)
     $routes->post('webhooks/midtrans', [MidtransWebhookController::class, 'handle'], ['filter' => 'ratelimit:120,60,midtrans_webhook']);
@@ -125,6 +130,11 @@ $routes->group('api/v1', static function (RouteCollection $routes): void {
         $routes->post('products/(:segment)/images', [AdminProductImageController::class, 'upload/$1'], ['filter' => $adminUpload]);
         $routes->patch('products/(:segment)/images/(:segment)/primary', [AdminProductImageController::class, 'setPrimary/$1/$2'], ['filter' => $adminWrite]);
         $routes->delete('products/(:segment)/images/(:segment)', [AdminProductImageController::class, 'delete/$1/$2'], ['filter' => $adminWrite]);
+
+        // Kelola Pesanan Masuk Admin (Staff & Owner — E2-S7a)
+        $routes->get('orders', [AdminOrderController::class, 'index'], ['filter' => ['auth', 'role:staff,owner', 'ratelimit:120,60,admin_orders_list']]);
+        $routes->get('orders/(:num)', [AdminOrderController::class, 'show/$1'], ['filter' => $staffOrOwner]);
+        $routes->patch('orders/(:num)/status', [AdminOrderController::class, 'updateStatus/$1'], ['filter' => ['auth', 'role:staff,owner', 'ratelimit:60,60,admin_order_status']]);
     });
     $routes->options('(:any)', static fn () => service('response')->setStatusCode(204));
 });

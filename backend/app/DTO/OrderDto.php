@@ -12,10 +12,11 @@ final class OrderDto
     /**
      * @param array<string, mixed>       $order
      * @param list<array<string, mixed>> $items
+     * @param array<string, mixed>|null  $customer
      *
      * @return array<string, mixed>
      */
-    public static function fromRows(array $order, array $items): array
+    public static function fromRows(array $order, array $items, ?array $customer = null): array
     {
         $shippingAddress = null;
         if (($order['fulfillment_method'] ?? '') === 'expedition' && ($order['shipping_recipient_name'] ?? null) !== null) {
@@ -75,8 +76,12 @@ final class OrderDto
             'tracking_number'           => $order['tracking_number'] !== null ? (string) $order['tracking_number'] : null,
             'shipping_address'          => $shippingAddress,
             'handling_notes'            => $order['handling_notes'] !== null ? (string) $order['handling_notes'] : null,
-            'snap_token'                => $order['snap_token'] !== null ? (string) $order['snap_token'] : null,
-            'snap_redirect_url'         => $order['snap_redirect_url'] !== null ? (string) $order['snap_redirect_url'] : null,
+            'snap_token'                => ($order['status'] === 'pending_payment' && $customer === null && $order['snap_token'] !== null)
+                ? (string) $order['snap_token']
+                : null,
+            'snap_redirect_url'         => ($order['status'] === 'pending_payment' && $customer === null && $order['snap_redirect_url'] !== null)
+                ? (string) $order['snap_redirect_url']
+                : null,
             'payment_type'              => $order['payment_type'] !== null ? (string) $order['payment_type'] : null,
             'expires_at'                => self::toIso8601($order['expires_at'] ?? null),
             'paid_at'                   => self::toIso8601($order['paid_at'] ?? null),
@@ -87,6 +92,7 @@ final class OrderDto
             'cancellation_requested_at' => self::toIso8601($order['cancellation_requested_at'] ?? null),
             'created_at'                => self::toIso8601($order['created_at'] ?? null),
             'updated_at'                => self::toIso8601($order['updated_at'] ?? null),
+            'customer'                  => $customer,
             'items'                     => $mappedItems,
         ];
     }
