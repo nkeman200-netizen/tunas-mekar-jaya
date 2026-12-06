@@ -316,6 +316,8 @@ class OrderSummary extends Equatable {
     required this.totalAmount,
     required this.totalWeightGrams,
     required this.items,
+    this.midtransOrderId,
+    this.paymentAttempt = 0,
     this.refundStatus,
     this.voucherCode,
     this.courierCode,
@@ -329,11 +331,16 @@ class OrderSummary extends Equatable {
     this.snapRedirectUrl,
     this.paymentType,
     this.expiresAt,
+    this.paidAt,
+    this.cancelledAt,
+    this.cancellationReason,
     this.createdAt,
   });
 
   final int id;
   final String orderCode;
+  final String? midtransOrderId;
+  final int paymentAttempt;
   final int userId;
   final String fulfillmentMethod;
   final String status;
@@ -357,6 +364,9 @@ class OrderSummary extends Equatable {
   final String? snapRedirectUrl;
   final String? paymentType;
   final String? expiresAt;
+  final String? paidAt;
+  final String? cancelledAt;
+  final String? cancellationReason;
   final String? createdAt;
   final List<OrderItemSummary> items;
 
@@ -364,6 +374,8 @@ class OrderSummary extends Equatable {
   List<Object?> get props => [
         id,
         orderCode,
+        midtransOrderId,
+        paymentAttempt,
         userId,
         fulfillmentMethod,
         status,
@@ -387,6 +399,9 @@ class OrderSummary extends Equatable {
         snapRedirectUrl,
         paymentType,
         expiresAt,
+        paidAt,
+        cancelledAt,
+        cancellationReason,
         createdAt,
         items,
       ];

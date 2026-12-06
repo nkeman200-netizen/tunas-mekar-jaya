@@ -32,6 +32,8 @@ class AppRoutes {
   static const String cart = '/cart';
   static const String checkout = '/checkout';
   static const String orderCreated = '/checkout/success';
+  static const String orderPayment = '/orders/:id/payment';
+  static String orderPaymentPath(int id) => '/orders/$id/payment';
   static const String notifications = '/notifications';
   static const String diagnosticsHealth = '/diagnostics/health';
 

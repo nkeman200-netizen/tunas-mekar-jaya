@@ -144,6 +144,8 @@ class OrderModel {
     return OrderSummary(
       id: _requireInt(json, 'id'),
       orderCode: (json['order_code'] as String?) ?? '',
+      midtransOrderId: json['midtrans_order_id'] as String?,
+      paymentAttempt: _optionalInt(json, 'payment_attempt'),
       userId: _requireInt(json, 'user_id'),
       fulfillmentMethod: (json['fulfillment_method'] as String?) ?? '',
       status: (json['status'] as String?) ?? '',
@@ -169,6 +171,9 @@ class OrderModel {
       snapRedirectUrl: json['snap_redirect_url'] as String?,
       paymentType: json['payment_type'] as String?,
       expiresAt: json['expires_at'] as String?,
+      paidAt: json['paid_at'] as String?,
+      cancelledAt: json['cancelled_at'] as String?,
+      cancellationReason: json['cancellation_reason'] as String?,
       createdAt: json['created_at'] as String?,
       items: rawItems
           .whereType<Map<String, dynamic>>()

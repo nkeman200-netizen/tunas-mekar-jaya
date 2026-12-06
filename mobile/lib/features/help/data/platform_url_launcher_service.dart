@@ -10,11 +10,24 @@ class PlatformUrlLauncherService implements UrlLauncherService {
     'api.whatsapp.com',
   };
 
+  static const Set<String> _allowedPaymentSchemes = {
+    'gojek',
+    'shopeeid',
+    'dana',
+    'ovo',
+    'linkaja',
+  };
+
   static bool isAllowedWhatsappUri(Uri? uri) {
     if (uri == null || uri.scheme.toLowerCase() != 'https') {
       return false;
     }
     return _allowedHosts.contains(uri.host.toLowerCase());
+  }
+
+  static bool isAllowedPaymentDeepLinkUri(Uri? uri) {
+    if (uri == null) return false;
+    return _allowedPaymentSchemes.contains(uri.scheme.toLowerCase());
   }
 
   @override
@@ -23,10 +36,22 @@ class PlatformUrlLauncherService implements UrlLauncherService {
     if (!isAllowedWhatsappUri(uri)) {
       return false;
     }
+    return _launchUri(uri!);
+  }
 
+  @override
+  Future<bool> launchPaymentDeepLink(String rawUrl) async {
+    final uri = Uri.tryParse(rawUrl.trim());
+    if (!isAllowedPaymentDeepLinkUri(uri)) {
+      return false;
+    }
+    return _launchUri(uri!);
+  }
+
+  Future<bool> _launchUri(Uri uri) async {
     try {
       return await launchUrl(
-        uri!,
+        uri,
         mode: LaunchMode.externalApplication,
       );
     } on PlatformException {
