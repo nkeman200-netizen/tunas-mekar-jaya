@@ -2,9 +2,9 @@
 name: project-feature-spec
 description: >-
   SOP Feature Spec (/feature-spec, Gerbang Hulu) untuk memecah Epik di ROADMAP.md menjadi Feature Spec (Mini-PRD / Tiket Level 3 GitHub Issue) yang siap dikerjakan di Gerbang Hilir.
-forge_version: "3.0.0"
+forge_version: "3.5.0"
 forged_at: "2026-12-01"
-updated_at: "2026-12-01"
+updated_at: "2026-12-05"
 project_name: "Tunas Mekar Jaya"
 ---
 # SOP FEATURE SPEC & PENEMUAN TIKET (`/feature-spec`)
@@ -14,7 +14,8 @@ project_name: "Tunas Mekar Jaya"
 | Aksi / Permintaan | Artefak Hasil Kerja | Lokasi Penyimpanan Fisik |
 | :--- | :--- | :--- |
 | Sesi Ideasi (`/feature-spec`) | Spesifikasi Tiket Level 3 | In-Chat Markdown Response / GitHub Issue via MCP |
-| Penautan Roadmap Induk | Sub-poin terhubung (`- [ ] (Issue #[Nomor])`) | `ROADMAP.md` (root proyek) |
+| Penautan Roadmap Induk | Sub-poin terhubung (`- [ ] (Issue #[Nomor])`) atau sub-bullet anak bila *Split-Story* | `ROADMAP.md` (root proyek) |
+| Prasasti Epik Multi-Fase *(Kondisional jika story dipecah $>1$ tiket)* | Dokumen status & kontrak antar-fase (wajib ikut skema `project-epic-persistence`) | `docs/epics/<nama-epik>.md` |
 | Log Revisi Bisnis *(Kondisional jika ada perubahan aturan makro)* | Entri `[BDR-YYYY-MM-DD]` di `PRD_REVISION_LOG` | `PRD.md` (root proyek, hanya atas ACC developer) |
 
 ---
@@ -65,7 +66,8 @@ IDE MENTAH ➔ GATEWAY 1 (Hulu: /feature-spec) ➔ TIKET LEVEL 3 (GitHub Issue) 
    AI WAJIB memeriksa fisik repositori (`view_file` / tool LSP) secara senyap sebelum bertanya:
    - **Silent Inspection `PRD.md` *(jika tersedia di root proyek)*:** Serap `Vision`, `Glossary`, `Users and Journeys (UJ-N)`, `Rules (RULE-N)`, `Non-Goals`, dan `Decisions` secara diam-diam. **DILARANG** menanyakan ulang aturan bisnis atau melanggar `Non-Goals` yang sudah terkunci di `PRD.md` (*Gap-Only Questioning*). Jika diskusi tiket melahirkan **perubahan atau aturan bisnis makro baru** dan developer menyetujuinya, AI **diizinkan langsung mencatat 1 entri `[BDR-YYYY-MM-DD]`** ke zona `<!-- PRD_REVISION_LOG_START -->` di `PRD.md` (sejajar izin `[ADR]` di `ARCHITECTURE.md`).
    - **Silent Inspection `.agents/rules/ARCHITECTURE.md`:** Serap tech stack, peta aktor, pola FE/BE, keamanan, dan riwayat ADR secara diam-diam. **DILARANG** menanyakan ulang hal mendasar yang sudah terjawab di `ARCHITECTURE.md` (*Gap-Only Questioning*). Jika ditemukan ketidaksinkronan antara `ARCHITECTURE.md` dan kode fisik (atau muncul keputusan arsitektur makro baru), laporkan 1 baris untuk konfirmasi — **dan jika developer menyetujuinya, AI diizinkan langsung mencatat 1 entri `[ADR-YYYY-MM-DD]` ke `.agents/rules/ARCHITECTURE.md`** (pengecualian resmi di luar `ROADMAP.md` agar celah arsitektur tertutup permanen).
-   - **Audit `ROADMAP.md`:** Validasi Epik [X] dan sub-poin `- [ ]` mana yang dibahas.
+   - **Audit `ROADMAP.md`:** Validasi Epik [X] dan sub-poin `- [ ]` mana yang dibahas (perhatikan jika ada sub-bullet anak dari *Split-Story*).
+   - **Silent Inspection `docs/epics/` *(WAJIB — Anti-Orphaned Epic Artifact)*:** Periksa isi direktori `docs/epics/` (jika ada). Apabila ditemukan berkas epik dengan frontmatter `status: "IN_PROGRESS"`, AI **WAJIB** membacanya secara fisik sebelum bertanya untuk me-hydrate konsensus lintas-fase, utang teknis tertunda, serta menyorot fase berikutnya yang masih `- [ ]` (meski user hanya mengetik `/feature-spec` tanpa menyebut nama epiknya).
    - **Audit Kode Eksisting:** Baca modul terkait untuk pijakan fakta riil.
    - **Wajib Confidence Tagging (🟢/🟡/🔴):** Setiap butir temuan Pre-Flight Audit dan estimasi teknis WAJIB diberi label keyakinan: 🟢 **Verified** (terbukti dari file/baris nyata), 🟡 **Medium** (standar industri yang belum diuji beban riil), atau 🔴 **Assumed** (asumsi AI yang wajib dimintakan konfirmasi developer).
 3. **Orientasi Sesi & Mini-Roadmap:**
@@ -76,7 +78,7 @@ IDE MENTAH ➔ GATEWAY 1 (Hulu: /feature-spec) ➔ TIKET LEVEL 3 (GitHub Issue) 
 
 ### FASE 1 — Pilar Bisnis / Penguncian Sasaran NFR
 - **Jika Track A:** Gali akar masalah, aktor/persona, batasan MVP, dan indikator sukses (Gunakan Formula A di `references/dual_track_protocol.md`). DILARANG membahas struktur folder/kode.
-- **Jika Track B:** Kunci target Lighthouse/CWV, batasan kompatibilitas, dan DX dalam 1 ketukan konfirmasi (Gunakan Formula A-NFR di `references/dual_track_protocol.md`).
+- **Jika Track B:** Kunci target NFR performa/stabilitas sesuai platform (mis. Lighthouse/CWV di Web atau cold-start/FPS/memory di Mobile), batasan kompatibilitas, dan DX dalam 1 ketukan konfirmasi (Gunakan Formula A-NFR di `references/dual_track_protocol.md`).
 - 🛑 **HARD STOP:** 1 topik per respons. Tunggu jawaban developer.
 
 ---
@@ -91,7 +93,7 @@ IDE MENTAH ➔ GATEWAY 1 (Hulu: /feature-spec) ➔ TIKET LEVEL 3 (GitHub Issue) 
 ### FASE 3 — Pilar Keamanan, Concurrency, & Invariant
 - Deteksi risiko laten: otorisasi akses liar, race condition, data corruption.
 - Kunci **Minimal 1–2 Business Invariant Absolut** dan **Rejection Criteria** (kapan PR wajib ditolak).
-- *Topic Collapsing:* Pada tiket publik/FE murni, fokuskan ke UI Invariant (Zero Layout Shift, A11y). Pada Track B, fokuskan ke Toolchain Invariant (Build CI green).
+- *Topic Collapsing:* Pada tiket publik/UI murni, fokuskan ke UI Invariant (stabilitas layout/anti-overflow, A11y). Pada Track B, fokuskan ke Toolchain Invariant (Build/Test CI green).
 - 🛑 **HARD STOP:** 1 topik per respons. Tunggu konfirmasi developer.
 
 ---
@@ -99,8 +101,8 @@ IDE MENTAH ➔ GATEWAY 1 (Hulu: /feature-spec) ➔ TIKET LEVEL 3 (GitHub Issue) 
 ### FASE 4 — Rangkuman Konsensus Arsitektur & Scope Plan
 AI menyajikan ringkasan sebelum tiket difinalisasi:
 1. Konsensus Keputusan Arsitektur (Masalah riil, fakta audit, strategi terpilih).
-2. Dekomposisi Epik (Daftar tiket; jika >1 tiket buat `docs/epics/<nama-epik>.md`). Pilih TEPAT 1 TIKET untuk sesi ini.
-3. Batasan Cakupan: **Scope IN** (berkas disentuh) vs **Scope OUT** (hal yang ditunda).
+2. **Dekomposisi Epik (*Split-Story Protocol*):** Daftar seluruh tiket turunan. Jika 1 story di `ROADMAP.md` dipecah menjadi **$>1$ tiket atomik** (mis. `E1-S2a` Backend & `E1-S2b` Mobile), AI **WAJIB** memanggil `read_file` pada `.agents/skills/project-epic-persistence/SKILL.md` sebelum Fase 6 agar `docs/epics/<nama-epik>.md` dicetak 100% sesuai skema resmi (bukan format karangan sendiri). Pilih **TEPAT 1 TIKET** untuk dicetak pada sesi ini.
+3. Batasan Cakupan: **Scope IN** (berkas disentuh) vs **Scope OUT** (hal yang ditunda + fase tujuan di `docs/epics/`).
 4. Rencana Invariant & Rejection Criteria.
 
 ---
@@ -116,12 +118,19 @@ AI WAJIB BERHENTI TOTAL dan bertanya:
 1. **Cetak Tepat 1 Tiket Level 3:**
    AI WAJIB merujuk template dan memilih varian matriks yang sesuai di `references/ticket_variants.md`:
    - Varian A: Tiket Backend / Data Mutation (Policy Matrix & Service Pattern).
-   - Varian B: Tiket Frontend UI / Komponen (UI State Matrix & Hydration Boundary).
+   - Varian B: Tiket Frontend/Mobile UI & Komponen (UI State Matrix & Platform Rendering Boundary).
    - Varian C: Tiket Track B Toolchain / Runtime (NFR Target Matrix & Auto-Verify).
-2. **Penutupan Gerbang Wajib (3 Langkah Berurutan):**
+2. **Penutupan Gerbang Wajib (4 Langkah Berurutan):**
    - **Tawarkan Otomasi GitHub Issue:** Tawarkan pembuatan Issue via MCP GitHub (`create_issue`).
-   - **Tautkan Nomor Issue di `ROADMAP.md`:** 
-     Ubah `- [ ] [Nama Fitur]` menjadi `- [ ] [Nama Fitur] (Issue #[Nomor])`.
+   - **Cetak / Perbarui Prasasti Epik *(WAJIB jika Split-Story $>1$ tiket)*:** Ikuti 100% skema YAML frontmatter (`epic_name`, `created_at`, `status: "IN_PROGRESS"`, `milestone`) & 4 seksi wajib dari `.agents/skills/project-epic-persistence/SKILL.md` pada `docs/epics/<nama-epik>.md`, termasuk mencatat utang teknis / handoff lintas fase (mis. *cutover* SMTP/env pada fase berikutnya).
+   - **Tautkan Nomor Issue di `ROADMAP.md` *(Dengan Pelindung Split-Story)*:**
+     - *Tiket Tunggal (1 story = 1 tiket):* Ubah `- [ ] [Nama Fitur]` menjadi `- [ ] [Nama Fitur] (Issue #[Nomor])`.
+     - *Split-Story (1 story dipecah $>1$ tiket):* Pertahankan baris induk tetap `- [ ]` + tautan `docs/epics/<nama-epik>.md`, lalu tulis **sub-bullet anak terindentasi** secara eksplisit:
+       ```markdown
+       - [ ] **E1-S2** [Nama Story Induk] — *(Prasasti: `docs/epics/<nama-epik>.md`)*
+         - [ ] **E1-S2a** [Sub-Tiket Fase 1] (Issue #[Nomor])
+         - [ ] **E1-S2b** [Sub-Tiket Fase 2] *(Backlog)*
+       ```
      ⚠️ **DILARANG MENCENTANG `[x]`!** Hak mencentang selesai adalah milik `/review` di hilir.
      ⚠️ **DILARANG MANIPULASI GIT!** Sesi `/feature-spec` adalah Git-Free Zone.
    - **Mandat Handover ke Gateway 2:**
