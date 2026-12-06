@@ -567,40 +567,52 @@ class OrderPaymentService
             'cancellation_reason'     => $lockedOrder['cancellation_reason'] ?? $reason,
             'midtrans_transaction_id' => $txId ?: ($lockedOrder['midtrans_transaction_id'] ?? null),
             'payment_type'            => $payType ?: ($lockedOrder['payment_type'] ?? null),
+            'stock_restored_at'       => $this->restoreLockedOrderStock($lockedOrder, $nowSql),
             'updated_at'              => $nowSql,
         ];
 
-        // Idempotency guard pengembalian stok: hanya restore jika stock_restored_at IS NULL
-        if (($lockedOrder['stock_restored_at'] ?? null) === null) {
-            $items = $this->loadOrderItems($orderId);
-            $qtyByProduct = [];
-            foreach ($items as $item) {
-                $pid                = (int) $item['product_id'];
-                $qty                = (int) $item['quantity'];
-                $qtyByProduct[$pid] = ($qtyByProduct[$pid] ?? 0) + $qty;
-            }
+        $this->db->table('orders')->where('id', $orderId)->update($updateData);
+    }
 
-            if ($qtyByProduct !== []) {
-                ksort($qtyByProduct); // Anti-deadlock: kunci baris produk selalu urut ID ASC
-                $pids         = array_keys($qtyByProduct);
-                $placeholders = implode(',', array_fill(0, count($pids), '?'));
-                $this->db->query(
-                    "SELECT id FROM products WHERE id IN ({$placeholders}) ORDER BY id ASC FOR UPDATE",
-                    $pids,
-                )->getResultArray();
-
-                foreach ($qtyByProduct as $pid => $restoreQty) {
-                    $this->db->query(
-                        'UPDATE products SET stock = stock + ?, updated_at = ? WHERE id = ?',
-                        [$restoreQty, $nowSql, $pid],
-                    );
-                }
-            }
-
-            $updateData['stock_restored_at'] = $nowSql;
+    /**
+     * Memulihkan stok produk dari order yang sedang terkunci (FOR UPDATE) secara idempoten (1x saja).
+     * Mengembalikan timestamp final `stock_restored_at` agar caller aman menulis kolom tersebut.
+     *
+     * @param array<string, mixed> $lockedOrder
+     */
+    public function restoreLockedOrderStock(array $lockedOrder, string $nowSql): string
+    {
+        if (($lockedOrder['stock_restored_at'] ?? null) !== null) {
+            return (string) $lockedOrder['stock_restored_at'];
         }
 
-        $this->db->table('orders')->where('id', $orderId)->update($updateData);
+        $orderId      = (int) $lockedOrder['id'];
+        $items        = $this->loadOrderItems($orderId);
+        $qtyByProduct = [];
+        foreach ($items as $item) {
+            $pid                = (int) $item['product_id'];
+            $qty                = (int) $item['quantity'];
+            $qtyByProduct[$pid] = ($qtyByProduct[$pid] ?? 0) + $qty;
+        }
+
+        if ($qtyByProduct !== []) {
+            ksort($qtyByProduct); // Anti-deadlock: kunci baris produk selalu urut ID ASC
+            $pids         = array_keys($qtyByProduct);
+            $placeholders = implode(',', array_fill(0, count($pids), '?'));
+            $this->db->query(
+                "SELECT id FROM products WHERE id IN ({$placeholders}) ORDER BY id ASC FOR UPDATE",
+                $pids,
+            )->getResultArray();
+
+            foreach ($qtyByProduct as $pid => $restoreQty) {
+                $this->db->query(
+                    'UPDATE products SET stock = stock + ?, updated_at = ? WHERE id = ?',
+                    [$restoreQty, $nowSql, $pid],
+                );
+            }
+        }
+
+        return $nowSql;
     }
 
     /**

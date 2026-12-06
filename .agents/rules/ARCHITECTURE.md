@@ -56,6 +56,18 @@ Setiap keputusan arsitektur baru dicatat secara berurutan kronologis menggunakan
 
 <!-- ADR_LOG_START -->
 <!-- Catatan: Entri ADR baru ditambahkan tepat di bawah baris ini oleh tim saat evolusi sistem berlangsung. -->
+### [ADR-2026-12-07-D]: Pembatalan Bertingkat (`409 ORDER_PAYMENT_EXPIRED`), Idempotensi `restoreLockedOrderStock`, Anti-TOCTOU, & Isolasi RBAC `Owner` (`E2-S8a`)
+- **Status:** Disahkan
+- **Konteks & Masalah:** Fitur pembatalan bertingkat (`E2-S8a`, Issue #38) mempertemukan beberapa transaksi sensitif: pelanggan membatalkan pesanan `pending_payment` tepat saat/setelah batas 1 jam (`expires_at`), webhook Midtrans melunasi atau me-refund pesanan berdekatan dengan aksi `cancel`/`approve`, serta pemisahan wewenang keras antara `Staff` dan `Owner` (`RULE-7`, `RULE-8`, `RULE-11`).
+- **Pilihan yang Dipertimbangkan:**
+  1. *Saat `pending_payment` sudah melewati `expires_at` dan Customer memanggil `POST /orders/{id}/cancel`:* Menjalankan batal manual (`payment_status = 'cancelled'`) atau mengembalikan `200`, vs melakukan commit atomik expire (`payment_status = 'expired'` + pemulihan stok 1x) lalu mengembalikan `409 ORDER_PAYMENT_EXPIRED`.
+  2. *Duplikasi Logika Stok & Parser JSON:* Menduplikasi loop pengembalian stok di `OrderCancellationService` dan helper parser JSON di domain `OrderQuerySupport`, vs mengekstrak `OrderPaymentService::restoreLockedOrderStock()` serta `HttpRequestSupport`.
+  3. *Validasi `reason` & Penolakan Owner:* Mengevaluasi wajib-isi `reason` sebelum lock DB dan menghapus `cancellation_reason` saat `reject`, vs mengevaluasi wajib-isi di dalam `FOR UPDATE` (anti-TOCTOU) serta mempertahankan `cancellation_reason`/`cancellation_requested_at` sebagai audit trail (yang di-reset `reviewed_by/at`-nya saat pengajuan ulang).
+- **Keputusan:** Memilih opsi (1b), (2b), dan (3b): commit expire + `409 ORDER_PAYMENT_EXPIRED`, helper publik `OrderPaymentService::restoreLockedOrderStock()`, `HttpRequestSupport` (`decodeJsonObjectBody`, `parsePositiveId`), guard status di dalam `FOR UPDATE`, perlindungan `refund_status = $locked['refund_status'] ?? 'pending'`, serta filter eksklusif `['auth', 'role:owner', ...]` pada `/api/v1/admin/owner/cancellations*`.
+- **Konsekuensi & Dampak:**
+  - *Positif:* Konsisten dengan `OrderPaymentService::createOrGetPaymentToken` (`RULE-6`), nol double-restock atau downgrade `refund_status`, bebas TOCTOU, zero code duplication antara `ApiControllerSecurityTrait` dan `AdminJsonRequestTrait`, serta isolasi mutlak wewenang `Owner`.
+  - *Harga Teknis:* Client Flutter pada `E2-S8b` perlu menangani respons `409 ORDER_PAYMENT_EXPIRED` saat tombol batal ditekan pada pesanan kedaluwarsa dengan menyegarkan tampilan status pesanan.
+
 ### [ADR-2026-12-07-C]: Lock Hierarchy `users -> cart_items`, Bounded Lazy Expiry Sweep (`50`), `OrderQuerySupport`, & Masking `snap_token` (`E2-S7a`)
 - **Status:** Disahkan
 - **Konteks & Masalah:** Fitur *Pesanan Saya* & *Kelola Pesanan Admin* (`E2-S7a`) memperkenalkan operasi *Beli Lagi* (`POST /orders/{id}/buy-again`), daftar terpaginasi dengan lazy auto-cancel (`GET /orders`, `GET /admin/orders`), dan ringkasan pelanggan pada `OrderDto`. Operasi paralel antara `buyAgain()` dan `CartService::addItem()` berisiko memicu deadlock gap-lock di `cart_items`, sementara sweep kedaluwarsa tak terbatas pada `GET /admin/orders` berisiko memicu lonjakan latensi, dan eksposur `snap_token` di luar status `pending_payment` atau di panel Admin melanggar minimasi data.

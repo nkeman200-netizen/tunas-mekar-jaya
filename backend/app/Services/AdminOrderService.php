@@ -93,10 +93,10 @@ final class AdminOrderService
 
         $itemsMap = OrderQuerySupport::loadOrderItemsMap($this->db, $rows);
         $items    = array_map(
-            fn (array $row): array => OrderDto::fromRows(
+            static fn (array $row): array => OrderDto::fromRows(
                 $row,
                 $itemsMap[(int) $row['id']] ?? [],
-                $this->extractCustomerSummary($row),
+                OrderQuerySupport::extractCustomerSummary($row),
             ),
             $rows,
         );
@@ -138,7 +138,7 @@ final class AdminOrderService
             ->get()
             ->getResultArray();
 
-        return OrderDto::fromRows($row, $items, $this->extractCustomerSummary($row));
+        return OrderDto::fromRows($row, $items, OrderQuerySupport::extractCustomerSummary($row));
     }
 
     /**
@@ -296,7 +296,7 @@ final class AdminOrderService
 
         $items = $this->db->table('order_items')->where('order_id', $orderId)->orderBy('id', 'ASC')->get()->getResultArray();
 
-        return OrderDto::fromRows($updated, $items, $this->extractCustomerSummary($updated));
+        return OrderDto::fromRows($updated, $items, OrderQuerySupport::extractCustomerSummary($updated));
     }
 
     /**
@@ -342,24 +342,5 @@ final class AdminOrderService
             ->getRowArray();
 
         return is_array($row) ? $row : null;
-    }
-
-    /**
-     * @param array<string, mixed> $row
-     *
-     * @return array<string, mixed>|null
-     */
-    private function extractCustomerSummary(array $row): ?array
-    {
-        if (! isset($row['user_id'])) {
-            return null;
-        }
-
-        return [
-            'id'    => (int) $row['user_id'],
-            'name'  => ($row['customer_name'] ?? null) !== null ? (string) $row['customer_name'] : 'Pelanggan',
-            'email' => ($row['customer_email'] ?? null) !== null ? (string) $row['customer_email'] : '',
-            'phone' => ($row['customer_phone'] ?? null) !== null ? (string) $row['customer_phone'] : null,
-        ];
     }
 }

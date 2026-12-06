@@ -6,6 +6,7 @@ use App\Controllers\Api\V1\AddressController;
 use App\Controllers\Api\V1\AdminCategoryController;
 use App\Controllers\Api\V1\AdminDashboardController;
 use App\Controllers\Api\V1\AdminOrderController;
+use App\Controllers\Api\V1\AdminOwnerCancellationController;
 use App\Controllers\Api\V1\AdminProductController;
 use App\Controllers\Api\V1\AdminProductImageController;
 use App\Controllers\Api\V1\AdminStaffController;
@@ -60,6 +61,7 @@ $routes->group('api/v1', static function (RouteCollection $routes): void {
     $routes->post('orders/(:num)/payment-status/sync', [OrderPaymentController::class, 'syncPaymentStatus/$1'], ['filter' => ['auth', 'role:customer', 'ratelimit:30,60,order_payment_sync']]);
     $routes->post('orders/(:num)/confirm-received', [OrderTrackingController::class, 'confirmReceived/$1'], ['filter' => ['auth', 'role:customer', 'ratelimit:30,60,order_confirm']]);
     $routes->post('orders/(:num)/buy-again', [OrderTrackingController::class, 'buyAgain/$1'], ['filter' => ['auth', 'role:customer', 'ratelimit:30,60,order_buy_again']]);
+    $routes->post('orders/(:num)/cancel', [OrderTrackingController::class, 'cancel/$1'], ['filter' => ['auth', 'role:customer', 'ratelimit:20,60,order_cancel']]);
 
     // Webhook Midtrans Server-to-Server (Publik non-JWT + SHA-512 Signature + Bucket Terisolasi — E2-S6)
     $routes->post('webhooks/midtrans', [MidtransWebhookController::class, 'handle'], ['filter' => 'ratelimit:120,60,midtrans_webhook']);
@@ -135,6 +137,14 @@ $routes->group('api/v1', static function (RouteCollection $routes): void {
         $routes->get('orders', [AdminOrderController::class, 'index'], ['filter' => ['auth', 'role:staff,owner', 'ratelimit:120,60,admin_orders_list']]);
         $routes->get('orders/(:num)', [AdminOrderController::class, 'show/$1'], ['filter' => $staffOrOwner]);
         $routes->patch('orders/(:num)/status', [AdminOrderController::class, 'updateStatus/$1'], ['filter' => ['auth', 'role:staff,owner', 'ratelimit:60,60,admin_order_status']]);
+
+        // Pusat Persetujuan Pembatalan & Refund (Eksklusif Owner — E2-S8a / RULE-11)
+        $ownerOnlyList   = ['auth', 'role:owner', 'ratelimit:60,60,owner_cancellations_list'];
+        $ownerOnlyAction = ['auth', 'role:owner', 'ratelimit:30,60,owner_cancellation_action'];
+        $routes->get('owner/cancellations', [AdminOwnerCancellationController::class, 'index'], ['filter' => $ownerOnlyList]);
+        $routes->post('owner/cancellations/(:num)/approve', [AdminOwnerCancellationController::class, 'approve/$1'], ['filter' => $ownerOnlyAction]);
+        $routes->post('owner/cancellations/(:num)/reject', [AdminOwnerCancellationController::class, 'reject/$1'], ['filter' => $ownerOnlyAction]);
+        $routes->patch('owner/cancellations/(:num)/refund', [AdminOwnerCancellationController::class, 'updateRefund/$1'], ['filter' => $ownerOnlyAction]);
     });
     $routes->options('(:any)', static fn () => service('response')->setStatusCode(204));
 });

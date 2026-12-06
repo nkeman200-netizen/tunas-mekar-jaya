@@ -6,6 +6,8 @@ namespace App\Traits;
 
 use App\DTO\AuthenticatedUser;
 use App\Exceptions\ApiDomainException;
+use App\Services\Support\HttpRequestSupport;
+use CodeIgniter\HTTP\IncomingRequest;
 use CodeIgniter\HTTP\ResponseInterface;
 use Config\Services;
 
@@ -31,18 +33,17 @@ trait ApiControllerSecurityTrait
 
     protected function parsePositiveId(string|int $rawId, string $resourceLabel = 'Sumber daya'): int
     {
-        if (is_int($rawId)) {
-            $id = $rawId;
-        } elseif (strlen($rawId) <= 18 && preg_match('/^[1-9]\d*$/', $rawId) === 1) {
-            $id = (int) $rawId;
-        } else {
-            throw new ApiDomainException('NOT_FOUND', "{$resourceLabel} tidak ditemukan.", 404);
-        }
+        return HttpRequestSupport::parsePositiveId($rawId, $resourceLabel);
+    }
 
-        if ($id <= 0) {
-            throw new ApiDomainException('NOT_FOUND', "{$resourceLabel} tidak ditemukan.", 404);
-        }
+    /**
+     * @return array<string, mixed>
+     */
+    protected function parseOptionalJsonObjectBody(): array
+    {
+        /** @var IncomingRequest $request */
+        $request = $this->request;
 
-        return $id;
+        return HttpRequestSupport::decodeJsonObjectBody((string) $request->getBody(), true);
     }
 }
