@@ -55,6 +55,11 @@ import 'package:tunas_mekar_jaya/features/help/domain/help_repository.dart';
 import 'package:tunas_mekar_jaya/features/help/domain/url_launcher_service.dart';
 import 'package:tunas_mekar_jaya/features/help/presentation/cubit/help_cubit.dart';
 import 'package:tunas_mekar_jaya/features/help/presentation/pages/help_center_page.dart';
+import 'package:tunas_mekar_jaya/features/payment/domain/payment_entities.dart';
+import 'package:tunas_mekar_jaya/features/payment/domain/payment_repository.dart';
+import 'package:tunas_mekar_jaya/features/payment/presentation/cubit/payment_status_cubit.dart';
+import 'package:tunas_mekar_jaya/features/payment/presentation/pages/payment_snap_page.dart';
+import 'package:tunas_mekar_jaya/features/payment/presentation/pages/payment_status_page.dart';
 import 'package:tunas_mekar_jaya/features/profile/domain/profile_repository.dart';
 import 'package:tunas_mekar_jaya/features/profile/presentation/cubit/edit_profile_cubit.dart';
 import 'package:tunas_mekar_jaya/features/profile/presentation/pages/edit_profile_page.dart';
@@ -88,6 +93,7 @@ class AppRouter {
     return location == AppRoutes.cart ||
         location == AppRoutes.checkout ||
         location == AppRoutes.orderCreated ||
+        location.startsWith('${AppRoutes.orders}/') ||
         location == AppRoutes.notifications ||
         location.startsWith('${AppRoutes.account}/');
   }
@@ -107,6 +113,8 @@ class AppRouter {
     StorefrontRepository? storefrontRepository,
     CartCheckoutRepository? cartCheckoutRepository,
     CartCubit? cartCubit,
+    PaymentRepository? paymentRepository,
+    SnapWebViewWidgetBuilder? snapWebViewBuilder,
     GlobalKey<ScaffoldMessengerState>? scaffoldMessengerKey,
     String? initialLocation,
   }) {
@@ -307,7 +315,17 @@ class AppRouter {
                   if (args.mode == CheckoutMode.cart) {
                     cartCubit?.loadCart();
                   }
-                  context.go(AppRoutes.orderCreated, extra: order);
+                  if (paymentRepository != null) {
+                    context.go(
+                      AppRoutes.orderPaymentPath(order.id),
+                      extra: OrderPaymentArgs(
+                        initialOrder: order,
+                        autoOpenSnap: true,
+                      ),
+                    );
+                  } else {
+                    context.go(AppRoutes.orderCreated, extra: order);
+                  }
                 },
               ),
             );
@@ -327,6 +345,63 @@ class AppRouter {
               order: order,
               onViewOrders: () => context.go(AppRoutes.orders),
               onBackHome: () => context.go(AppRoutes.home),
+            );
+          },
+        ),
+        GoRoute(
+          path: AppRoutes.orderPayment,
+          builder: (context, state) {
+            final orderId = int.tryParse(state.pathParameters['id'] ?? '');
+            if (orderId == null || orderId <= 0) {
+              return _NotFoundPage(
+                onBackHome: () => context.go(AppRoutes.home),
+              );
+            }
+            if (paymentRepository == null) {
+              return _SecondaryCustomerPage(
+                title: 'Status Pembayaran',
+                icon: Icons.payments_outlined,
+                heading: 'Layanan Pembayaran Tidak Tersedia',
+                subtitle: 'Konfigurasi modul pembayaran belum diinisialisasi.',
+                onBack: () => context.go(AppRoutes.home),
+              );
+            }
+
+            final extra = state.extra;
+            OrderSummary? initialOrder;
+            var autoOpenSnap = false;
+            if (extra is OrderPaymentArgs) {
+              initialOrder = extra.initialOrder;
+              autoOpenSnap = extra.autoOpenSnap;
+            } else if (extra is OrderSummary) {
+              initialOrder = extra;
+            }
+
+            return BlocProvider<PaymentStatusCubit>(
+              create: (_) => PaymentStatusCubit(
+                orderId: orderId,
+                repository: paymentRepository,
+              )..initialize(
+                  initialOrder: initialOrder,
+                  autoOpenSnap: autoOpenSnap,
+                ),
+              child: PaymentStatusPage(
+                onOpenSnap: (id, snapUrl) async {
+                  final result = await Navigator.of(context).push<bool>(
+                    MaterialPageRoute<bool>(
+                      builder: (_) => PaymentSnapPage(
+                        snapUrl: snapUrl,
+                        urlLauncherService: urlLauncherService,
+                        webViewBuilder: snapWebViewBuilder,
+                      ),
+                    ),
+                  );
+                  return result ?? true;
+                },
+                onViewOrders: () => context.go(AppRoutes.orders),
+                onBackHome: () => context.go(AppRoutes.home),
+                onExplore: () => context.go(AppRoutes.explore),
+              ),
             );
           },
         ),
