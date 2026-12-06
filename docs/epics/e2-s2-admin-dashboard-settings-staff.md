@@ -1,7 +1,7 @@
 ---
 epic_name: "e2-s2-admin-dashboard-settings-staff"
 created_at: "2026-12-06"
-status: "IN_PROGRESS"
+status: "COMPLETED"
 milestone: "Epik 2: Dapur Operasional & Mesin Transaksi Inti"
 ---
 
@@ -29,8 +29,9 @@ Sesuai pola *Contract-First* monorepo, `E2-S2` dipecah menjadi **2 fase atomik b
 
 ## 3. Master Checklist Pelaksanaan
 - [x] **Fase 1 (`E2-S2a`):** Backend REST API Dashboard Operasional, Pengaturan Toko (`Owner`), & Manajemen Akun `Staff` (`Owner`) + kontrak `docs/api/openapi.json` (Target Modul: `backend/` & `docs/api/openapi.json`) — Status: Selesai (Issue #14)
-- [ ] **Fase 2 (`E2-S2b`):** Mobile Flutter Dashboard Operasional Nyata, Pengaturan Toko (`Owner`), & Kelola Akun Karyawan (`Owner`) (Target Modul: `mobile/`) — Status: Menunggu Fase 1
+- [x] **Fase 2 (`E2-S2b`):** Mobile Flutter Dashboard Operasional Nyata, Pengaturan Toko (`Owner`), & Kelola Akun Karyawan (`Owner`) (Target Modul: `mobile/`) — Status: Selesai (Issue #15)
 
 ## 4. Log Perjalanan, Utang Teknis, & Keputusan Penting
 - 2026-12-06: Sesi `/feature-spec` menerbitkan GitHub Issue #14 (`E2-S2a`) berbasis audit fisik `MCP MySQL` (0 migrasi baru).
 - 2026-12-06 (/review PASS Issue #14 — `E2-S2a`): 0 `[CRITICAL]` & 3 `[WARNING]` diperbaiki (`like()` bebas double-escape, batas atas `origin_*_id <= 4294967295`, deklarasi header `Cache-Control: no-store`/`Retry-After` di OpenAPI). Seluruh 61 tes PHPUnit (655 assertions), `php -l` 0 error, `api_linter.py` (0 Errors, 91.1/100), dan `breaking_change_detector.py` (0 Breaking Changes) lulus 100%. Siap handoff ke Fase 2 (`E2-S2b`).
+- 2026-12-06 (/review PASS Issue #15 — `E2-S2b`): 0 `[CRITICAL]` & 4 `[WARNING]` diperbaiki (`clearFeedback()` presisi, ekstraksi `AdminStaffFilterBar` agar seluruh 7 berkas UI `< 243` baris, dialog konfirmasi pencabutan sesi instan di mode Edit & Toggle, konsistensi `total` pada filter status, & re-sync normalisasi server pada form Pengaturan Toko). Seluruh Quality Gate Fresh lulus (`flutter analyze` 0 issues, `flutter test` 152/152 termasuk 3 Golden Tests `402×874 px` Light Mode terinspeksi fisik, `flutter build bundle` exit 0). Epik `E2-S2` tuntas 100%.

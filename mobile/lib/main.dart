@@ -10,6 +10,7 @@ void main() {
     TunasMekarJayaApp(
       healthRepository: deps.healthRepository,
       authRepository: deps.authRepository,
+      adminOpsRepository: deps.adminOpsRepository,
       tokenStorage: deps.tokenStorage,
       sessionExpiryNotifier: deps.sessionExpiryNotifier,
       authSessionCubit: deps.authSessionCubit,

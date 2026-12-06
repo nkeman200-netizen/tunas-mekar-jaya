@@ -11,6 +11,9 @@ import 'package:tunas_mekar_jaya/core/router/app_router.dart';
 import 'package:tunas_mekar_jaya/core/router/go_router_refresh_stream.dart';
 import 'package:tunas_mekar_jaya/core/storage/token_storage.dart';
 import 'package:tunas_mekar_jaya/core/theme/app_theme.dart';
+import 'package:tunas_mekar_jaya/features/admin_ops/data/admin_ops_remote_datasource.dart';
+import 'package:tunas_mekar_jaya/features/admin_ops/data/admin_ops_repository_impl.dart';
+import 'package:tunas_mekar_jaya/features/admin_ops/domain/admin_ops_repository.dart';
 import 'package:tunas_mekar_jaya/features/auth/data/auth_remote_datasource.dart';
 import 'package:tunas_mekar_jaya/features/auth/data/auth_repository_impl.dart';
 import 'package:tunas_mekar_jaya/features/auth/domain/auth_repository.dart';
@@ -28,6 +31,7 @@ class AppAuthDependencies {
     required this.sessionExpiryNotifier,
     required this.authRepository,
     required this.healthRepository,
+    required this.adminOpsRepository,
     required this.authSessionCubit,
   });
 
@@ -37,6 +41,7 @@ class AppAuthDependencies {
   final SessionExpiryNotifier sessionExpiryNotifier;
   final AuthRepository authRepository;
   final HealthRepository healthRepository;
+  final AdminOpsRepository adminOpsRepository;
   final AuthSessionCubit authSessionCubit;
 
   factory AppAuthDependencies.create({
@@ -86,6 +91,9 @@ class AppAuthDependencies {
       sessionExpiryNotifier: resolvedNotifier,
       authRepository: authRepo,
       healthRepository: healthRepository ?? HealthRepositoryImpl(dioClient.dio),
+      adminOpsRepository: AdminOpsRepositoryImpl(
+        AdminOpsRemoteDatasource(dioClient.dio),
+      ),
       authSessionCubit: resolvedCubit,
     );
   }
@@ -110,6 +118,7 @@ class TunasMekarJayaApp extends StatefulWidget {
   const TunasMekarJayaApp({
     required this.healthRepository,
     this.authRepository,
+    this.adminOpsRepository,
     this.tokenStorage,
     this.sessionExpiryNotifier,
     this.authSessionCubit,
@@ -120,6 +129,7 @@ class TunasMekarJayaApp extends StatefulWidget {
 
   final HealthRepository healthRepository;
   final AuthRepository? authRepository;
+  final AdminOpsRepository? adminOpsRepository;
   final TokenStorage? tokenStorage;
   final SessionExpiryNotifier? sessionExpiryNotifier;
   final AuthSessionCubit? authSessionCubit;
@@ -138,6 +148,7 @@ class _TunasMekarJayaAppState extends State<TunasMekarJayaApp> {
   SessionExpiryNotifier? _ownedExpiryNotifier;
   AuthSessionCubit? _ownedSessionCubit;
   late final AuthRepository _authRepository;
+  late final AdminOpsRepository? _adminOpsRepository;
   late final AuthSessionCubit _sessionCubit;
   late final GoRouterRefreshStream _refreshStream;
   late final GoRouter _router;
@@ -156,12 +167,14 @@ class _TunasMekarJayaAppState extends State<TunasMekarJayaApp> {
       );
       _ownedDependencies = deps;
       _authRepository = deps.authRepository;
+      _adminOpsRepository = widget.adminOpsRepository ?? deps.adminOpsRepository;
       _sessionCubit = deps.authSessionCubit;
     } else {
       final tokenStorage = widget.tokenStorage ?? SecureTokenStorage();
       final expiryNotifier = widget.sessionExpiryNotifier ??
           (_ownedExpiryNotifier = SessionExpiryNotifier());
       _authRepository = widget.authRepository!;
+      _adminOpsRepository = widget.adminOpsRepository;
       _sessionCubit = widget.authSessionCubit ??
           (_ownedSessionCubit = AuthSessionCubit(
             repository: _authRepository,
@@ -176,6 +189,7 @@ class _TunasMekarJayaAppState extends State<TunasMekarJayaApp> {
       authSessionCubit: _sessionCubit,
       authRepository: _authRepository,
       healthRepository: widget.healthRepository,
+      adminOpsRepository: _adminOpsRepository,
       refreshListenable: _refreshStream,
       scaffoldMessengerKey: _scaffoldMessengerKey,
       initialLocation: widget.initialLocation,
