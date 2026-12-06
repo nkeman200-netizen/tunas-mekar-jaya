@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:tunas_mekar_jaya/core/error/api_result.dart';
+import 'package:tunas_mekar_jaya/features/cart_checkout/domain/cart_checkout_entities.dart';
 import 'package:tunas_mekar_jaya/features/cart_checkout/domain/cart_checkout_repository.dart';
 import 'package:tunas_mekar_jaya/features/cart_checkout/presentation/cubit/cart_state.dart';
 
@@ -242,6 +243,37 @@ class CartCubit extends Cubit<CartState> {
     }
     final next = state.isAllAvailableSelected ? <int>{} : availableIds;
     emit(state.copyWith(selectedIds: next));
+  }
+
+  void replaceCartSummary(
+    CartSummary summary, {
+    Iterable<int> selectProductIds = const [],
+  }) {
+    _mutationSeq++;
+    final availableIds = summary.items
+        .where((e) => e.isAvailable)
+        .map((e) => e.id)
+        .toSet();
+    final productSet = selectProductIds.toSet();
+    final newlyAddedIds = summary.items
+        .where((e) => e.isAvailable && productSet.contains(e.productId))
+        .map((e) => e.id)
+        .toSet();
+    final nextSelected = {
+      ...state.selectedIds.intersection(availableIds),
+      ...newlyAddedIds,
+    };
+
+    emit(
+      state.copyWith(
+        status: CartStatus.loaded,
+        cart: summary,
+        selectedIds: nextSelected,
+        updatingItemIds: const {},
+        clearLoadFailure: true,
+        clearActionFailure: true,
+      ),
+    );
   }
 
   void clearFeedback() {

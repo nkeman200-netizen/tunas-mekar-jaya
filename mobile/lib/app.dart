@@ -39,6 +39,9 @@ import 'package:tunas_mekar_jaya/features/help/data/help_repository_impl.dart';
 import 'package:tunas_mekar_jaya/features/help/data/platform_url_launcher_service.dart';
 import 'package:tunas_mekar_jaya/features/help/domain/help_repository.dart';
 import 'package:tunas_mekar_jaya/features/help/domain/url_launcher_service.dart';
+import 'package:tunas_mekar_jaya/features/orders/data/orders_remote_datasource.dart';
+import 'package:tunas_mekar_jaya/features/orders/data/orders_repository_impl.dart';
+import 'package:tunas_mekar_jaya/features/orders/domain/orders_repository.dart';
 import 'package:tunas_mekar_jaya/features/payment/data/payment_remote_datasource.dart';
 import 'package:tunas_mekar_jaya/features/payment/data/payment_repository_impl.dart';
 import 'package:tunas_mekar_jaya/features/payment/domain/payment_repository.dart';
@@ -67,6 +70,7 @@ class AppAuthDependencies {
     required this.storefrontRepository,
     required this.cartCheckoutRepository,
     required this.paymentRepository,
+    required this.ordersRepository,
     required this.authSessionCubit,
   });
 
@@ -84,6 +88,7 @@ class AppAuthDependencies {
   final StorefrontRepository storefrontRepository;
   final CartCheckoutRepository cartCheckoutRepository;
   final PaymentRepository paymentRepository;
+  final OrdersRepository ordersRepository;
   final AuthSessionCubit authSessionCubit;
 
   static ({DioClient dioClient, Dio refreshDio}) createAuthenticatedDio({
@@ -171,6 +176,9 @@ class AppAuthDependencies {
       paymentRepository: PaymentRepositoryImpl(
         PaymentRemoteDatasource(dioClient.dio),
       ),
+      ordersRepository: OrdersRepositoryImpl(
+        OrdersRemoteDatasource(dioClient.dio),
+      ),
       authSessionCubit: resolvedCubit,
     );
   }
@@ -199,6 +207,7 @@ class TunasMekarJayaApp extends StatefulWidget {
     this.storefrontRepository,
     this.cartCheckoutRepository,
     this.paymentRepository,
+    this.ordersRepository,
     this.snapWebViewBuilder,
     this.tokenStorage,
     this.sessionExpiryNotifier,
@@ -220,6 +229,7 @@ class TunasMekarJayaApp extends StatefulWidget {
   final StorefrontRepository? storefrontRepository;
   final CartCheckoutRepository? cartCheckoutRepository;
   final PaymentRepository? paymentRepository;
+  final OrdersRepository? ordersRepository;
   final SnapWebViewWidgetBuilder? snapWebViewBuilder;
   final TokenStorage? tokenStorage;
   final SessionExpiryNotifier? sessionExpiryNotifier;
@@ -251,6 +261,9 @@ class _TunasMekarJayaAppState extends State<TunasMekarJayaApp> {
   late final StorefrontRepository? _storefrontRepository;
   late final CartCheckoutRepository? _cartCheckoutRepository;
   late final PaymentRepository? _paymentRepository;
+  late final OrdersRepository? _ordersRepository;
+  final ValueNotifier<int> _customerOrdersRefreshSignal = ValueNotifier<int>(0);
+  final ValueNotifier<int> _adminOrdersRefreshSignal = ValueNotifier<int>(0);
   CartCubit? _cartCubit;
   late final AuthSessionCubit _sessionCubit;
   late final ProfileRepository _profileRepository;
@@ -286,6 +299,7 @@ class _TunasMekarJayaAppState extends State<TunasMekarJayaApp> {
       _cartCheckoutRepository =
           widget.cartCheckoutRepository ?? deps.cartCheckoutRepository;
       _paymentRepository = widget.paymentRepository ?? deps.paymentRepository;
+      _ordersRepository = widget.ordersRepository ?? deps.ordersRepository;
       _sessionCubit = deps.authSessionCubit;
       _profileRepository = widget.profileRepository ?? deps.profileRepository;
       _addressRepository = widget.addressRepository ?? deps.addressRepository;
@@ -301,6 +315,7 @@ class _TunasMekarJayaAppState extends State<TunasMekarJayaApp> {
       _storefrontRepository = widget.storefrontRepository;
       _cartCheckoutRepository = widget.cartCheckoutRepository;
       _paymentRepository = widget.paymentRepository;
+      _ordersRepository = widget.ordersRepository;
       _sessionCubit = widget.authSessionCubit ??
           (_ownedSessionCubit = AuthSessionCubit(
             repository: _authRepository,
@@ -355,6 +370,9 @@ class _TunasMekarJayaAppState extends State<TunasMekarJayaApp> {
       cartCheckoutRepository: _cartCheckoutRepository,
       cartCubit: _cartCubit,
       paymentRepository: _paymentRepository,
+      ordersRepository: _ordersRepository,
+      customerOrdersRefreshSignal: _customerOrdersRefreshSignal,
+      adminOrdersRefreshSignal: _adminOrdersRefreshSignal,
       snapWebViewBuilder: widget.snapWebViewBuilder,
       refreshListenable: _refreshStream,
       scaffoldMessengerKey: _scaffoldMessengerKey,
@@ -385,6 +403,8 @@ class _TunasMekarJayaAppState extends State<TunasMekarJayaApp> {
   void dispose() {
     _router.dispose();
     _refreshStream.dispose();
+    _customerOrdersRefreshSignal.dispose();
+    _adminOrdersRefreshSignal.dispose();
     if (_cartCubit != null) {
       unawaited(_cartCubit!.close());
     }

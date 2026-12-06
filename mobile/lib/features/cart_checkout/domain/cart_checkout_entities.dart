@@ -301,6 +301,23 @@ class OrderItemSummary extends Equatable {
       ];
 }
 
+class OrderCustomerSummary extends Equatable {
+  const OrderCustomerSummary({
+    required this.id,
+    required this.name,
+    required this.email,
+    this.phone,
+  });
+
+  final int id;
+  final String name;
+  final String email;
+  final String? phone;
+
+  @override
+  List<Object?> get props => [id, name, email, phone];
+}
+
 class OrderSummary extends Equatable {
   const OrderSummary({
     required this.id,
@@ -332,9 +349,13 @@ class OrderSummary extends Equatable {
     this.paymentType,
     this.expiresAt,
     this.paidAt,
+    this.shippedAt,
+    this.completedAt,
     this.cancelledAt,
     this.cancellationReason,
+    this.cancellationRequestedAt,
     this.createdAt,
+    this.customer,
   });
 
   final int id;
@@ -365,9 +386,13 @@ class OrderSummary extends Equatable {
   final String? paymentType;
   final String? expiresAt;
   final String? paidAt;
+  final String? shippedAt;
+  final String? completedAt;
   final String? cancelledAt;
   final String? cancellationReason;
+  final String? cancellationRequestedAt;
   final String? createdAt;
+  final OrderCustomerSummary? customer;
   final List<OrderItemSummary> items;
 
   @override
@@ -400,9 +425,13 @@ class OrderSummary extends Equatable {
         paymentType,
         expiresAt,
         paidAt,
+        shippedAt,
+        completedAt,
         cancelledAt,
         cancellationReason,
+        cancellationRequestedAt,
         createdAt,
+        customer,
         items,
       ];
 }

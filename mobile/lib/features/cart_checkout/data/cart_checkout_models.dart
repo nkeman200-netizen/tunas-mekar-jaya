@@ -134,11 +134,25 @@ class OrderItemModel {
   }
 }
 
+class OrderCustomerModel {
+  const OrderCustomerModel._();
+
+  static OrderCustomerSummary fromJson(Map<String, dynamic> json) {
+    return OrderCustomerSummary(
+      id: _requireInt(json, 'id'),
+      name: (json['name'] as String?) ?? 'Pelanggan',
+      email: (json['email'] as String?) ?? '',
+      phone: json['phone'] as String?,
+    );
+  }
+}
+
 class OrderModel {
   const OrderModel._();
 
   static OrderSummary fromJson(Map<String, dynamic> json) {
     final rawAddress = json['shipping_address'];
+    final rawCustomer = json['customer'];
     final rawItems = (json['items'] as List<dynamic>?) ?? const [];
 
     return OrderSummary(
@@ -172,9 +186,15 @@ class OrderModel {
       paymentType: json['payment_type'] as String?,
       expiresAt: json['expires_at'] as String?,
       paidAt: json['paid_at'] as String?,
+      shippedAt: json['shipped_at'] as String?,
+      completedAt: json['completed_at'] as String?,
       cancelledAt: json['cancelled_at'] as String?,
       cancellationReason: json['cancellation_reason'] as String?,
+      cancellationRequestedAt: json['cancellation_requested_at'] as String?,
       createdAt: json['created_at'] as String?,
+      customer: rawCustomer is Map<String, dynamic>
+          ? OrderCustomerModel.fromJson(rawCustomer)
+          : null,
       items: rawItems
           .whereType<Map<String, dynamic>>()
           .map(OrderItemModel.fromJson)

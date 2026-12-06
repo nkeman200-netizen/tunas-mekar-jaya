@@ -17,7 +17,8 @@ const Set<String> _allowedCustomerRedirects = {
 
 final RegExp _addressEditPathPattern = RegExp(r'^/account/addresses/[1-9]\d*/edit$');
 final RegExp _productDetailRedirectRegex = RegExp(r'^/products/[a-zA-Z0-9_-]+$');
-final RegExp _orderPaymentPathPattern = RegExp(r'^/orders/[1-9]\d*/payment$');
+final RegExp _orderDetailPathPattern = RegExp(r'^/orders/[1-9]\d{0,17}$');
+final RegExp _orderPaymentPathPattern = RegExp(r'^/orders/[1-9]\d{0,17}/payment$');
 
 /// Membersihkan parameter `?redirect=...` dengan whitelist eksak Etalase Customer (2A & Opsi A #9).
 /// Menolak open-redirect (`https://`, `//`, `\\`), ID non-positif, rute Admin, maupun rute Auth.
@@ -39,6 +40,7 @@ String sanitizeCustomerRedirect(String? raw) {
   if (_allowedCustomerRedirects.contains(trimmed) ||
       _addressEditPathPattern.hasMatch(trimmed) ||
       _productDetailRedirectRegex.hasMatch(trimmed) ||
+      _orderDetailPathPattern.hasMatch(trimmed) ||
       _orderPaymentPathPattern.hasMatch(trimmed)) {
     return trimmed;
   }
