@@ -1,7 +1,7 @@
 ---
 epic_name: "e2-s1-admin-catalog-management"
 created_at: "2026-12-06"
-status: "IN_PROGRESS"
+status: "COMPLETED"
 milestone: "Epik 2: Dapur Operasional & Mesin Transaksi Inti"
 ---
 
@@ -26,9 +26,10 @@ Sesuai pola *Contract-First* monorepo, `E2-S1` dipecah menjadi **2 fase atomik b
 
 ## 3. Master Checklist Pelaksanaan
 - [x] **Fase 1 (`E2-S1a`):** Backend REST API Admin Kategori, Produk, Stok, Upload/Hapus Foto Produk, Arsip *Soft Delete* & *Restore*, RBAC `role:staff,owner`, & kontrak `docs/api/openapi.json` (Target Modul: `backend/` & `docs/api/openapi.json`) — Status: Selesai (Issue #10)
-- [ ] **Fase 2 (`E2-S1b`):** Mobile Flutter Mode Admin Katalog, Stok, Kategori, Upload Foto Kamera/Galeri, & Arsip/*Restore* (Target Modul: `mobile/`) — Status: Backlog
+- [x] **Fase 2 (`E2-S1b`):** Mobile Flutter Mode Admin Katalog, Stok, Kategori, Upload Foto Kamera/Galeri, & Arsip/*Restore* (Target Modul: `mobile/`) — Status: Selesai (Issue #11)
 
 ## 4. Log Perjalanan, Utang Teknis, & Keputusan Penting
 - 2026-12-06: Sesi `/feature-spec` menerbitkan GitHub Issue #10 (`E2-S1a`) dan mengunci arsitektur *Contract-First* 2 fase tanpa migrasi database baru (tabel `categories`, `products`, `product_images` dari `E1-S1` sudah lengkap).
 - 2026-12-06 (Adversarial Plan Review #10 — `E2-S1a`): Dikunci Query Builder eksplisit untuk `softDelete()`/`restore()` (anti trap `$allowedFields` CI4), retry loop `1062` + fallback slug + immutable slug saat `PUT`, validasi `getimagesize()` + `realpath()` + `.htaccess` upload, `FOR UPDATE` + catch `1451` pada hapus kategori, `LEFT JOIN categories` (3 query konstan) + `escapeLikeString` pada pencarian produk, serta penyeragaman `BAD_REQUEST` + penambahan enum error baru di `docs/api/openapi.json`.
 - 2026-12-06 (/review PASS Issue #10 — `E2-S1a`): Seluruh 65 tes PHPUnit (690 assertions), `php -l` 0 error, `api_linter.py` (0 Errors, 93.5/100), dan `breaking_change_detector.py` (0 Breaking Changes) lulus 100% pasca perbaikan Adversarial Code Review 3-Lensa (single rollback point, cek `transStatus()`, batas overflow `page <= 100000`, `bearerAuth` & `allOf` OpenAPI, disk I/O di luar `FOR UPDATE`, serta catch FK `1452`). Siap handoff ke Fase 2 (`E2-S1b`).
+- 2026-12-06 (/review PASS Issue #11 — `E2-S1b`): Seluruh layar Mode Admin Flutter (`AdminCatalogPage`, `AdminCategoryListPage`, `AdminProductFormPage`, upload kamera/galeri via `image_picker`, Quick Stock, & Soft-Delete/Restore) lulus Final Quality Gate Fresh (`flutter analyze` 0 issues, `flutter test` 153/153 lulus termasuk 3 Golden Tests `402×874 px` Light Mode, `flutter build bundle` exit 0) pasca perbaikan 2 `[CRITICAL]` & 8 `[WARNING]` dari Adversarial Code Review 3-Lensa (anti stale `mutationNotice`, guard `validCategoryId`, ekstraksi widget `< 230` baris, konsistensi filter `lowStockOnly`, validasi client ekstensi & ukuran <= 2 MB, paralel fetch `initializeEdit`, `hasImageMutation` pop refresh, & empty state filter vs murni). Epik `E2-S1` tuntas 100%.
