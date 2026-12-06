@@ -56,7 +56,15 @@ class Exceptions extends BaseConfig
      *
      * @var list<string>
      */
-    public array $sensitiveDataInTrace = [];
+    public array $sensitiveDataInTrace = [
+        'JWT_SECRET',
+        'RAJAONGKIR_API_KEY',
+        'MIDTRANS_SERVER_KEY',
+        'SMTP_PASS',
+        'SEED_DEFAULT_PASSWORD',
+        'Authorization',
+        'Key',
+    ];
 
     /**
      * --------------------------------------------------------------------------

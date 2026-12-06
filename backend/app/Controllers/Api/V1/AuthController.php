@@ -5,22 +5,27 @@ declare(strict_types=1);
 namespace App\Controllers\Api\V1;
 
 use App\Controllers\BaseController;
-use App\DTO\AuthenticatedUser;
-use App\Exceptions\ApiDomainException;
+use App\Traits\ApiControllerSecurityTrait;
 use App\Traits\ApiResponseTrait;
+use App\Traits\JsonRequestValidationTrait;
 use App\Validation\AuthValidationRules;
-use CodeIgniter\HTTP\Exceptions\HTTPException;
 use CodeIgniter\HTTP\ResponseInterface;
 use Config\Services;
 
 final class AuthController extends BaseController
 {
     use ApiResponseTrait;
+    use ApiControllerSecurityTrait;
+    use JsonRequestValidationTrait;
 
     public function register(): ResponseInterface
     {
-        $payload = $this->validatedPayload(AuthValidationRules::register());
-        $data    = Services::authService()->register($payload);
+        $payload = $this->validatedJsonPayload(AuthValidationRules::register(), [
+            'trimStrings'     => ['name', 'email'],
+            'rawStrings'      => ['password'],
+            'nullableStrings' => ['phone'],
+        ]);
+        $data = Services::authService()->register($payload);
 
         return $this->applyNoStoreHeaders(
             $this->respondSuccess($data, 'Registrasi berhasil.', 201, ['self' => '/api/v1/auth/register']),
@@ -29,8 +34,11 @@ final class AuthController extends BaseController
 
     public function login(): ResponseInterface
     {
-        $payload = $this->validatedPayload(AuthValidationRules::login());
-        $data    = Services::authService()->login((string) $payload['email'], (string) $payload['password']);
+        $payload = $this->validatedJsonPayload(AuthValidationRules::login(), [
+            'trimStrings' => ['email'],
+            'rawStrings'  => ['password'],
+        ]);
+        $data = Services::authService()->login((string) $payload['email'], (string) $payload['password']);
 
         return $this->applyNoStoreHeaders(
             $this->respondSuccess($data, 'Login berhasil.', 200, ['self' => '/api/v1/auth/login']),
@@ -39,8 +47,10 @@ final class AuthController extends BaseController
 
     public function refresh(): ResponseInterface
     {
-        $payload = $this->validatedPayload(AuthValidationRules::refreshToken());
-        $data    = Services::authService()->refresh((string) $payload['refresh_token']);
+        $payload = $this->validatedJsonPayload(AuthValidationRules::refreshToken(), [
+            'rawStrings' => ['refresh_token'],
+        ]);
+        $data = Services::authService()->refresh((string) $payload['refresh_token']);
 
         return $this->applyNoStoreHeaders(
             $this->respondSuccess($data, 'Token berhasil diperbarui.', 200, ['self' => '/api/v1/auth/refresh']),
@@ -49,7 +59,9 @@ final class AuthController extends BaseController
 
     public function forgotPassword(): ResponseInterface
     {
-        $payload = $this->validatedPayload(AuthValidationRules::forgotPassword());
+        $payload = $this->validatedJsonPayload(AuthValidationRules::forgotPassword(), [
+            'trimStrings' => ['email'],
+        ]);
         Services::passwordResetService()->forgotPassword((string) $payload['email']);
 
         return $this->respondSuccess(
@@ -62,7 +74,10 @@ final class AuthController extends BaseController
 
     public function resetPassword(): ResponseInterface
     {
-        $payload = $this->validatedPayload(AuthValidationRules::resetPassword());
+        $payload = $this->validatedJsonPayload(AuthValidationRules::resetPassword(), [
+            'trimStrings' => ['email'],
+            'rawStrings'  => ['otp', 'new_password'],
+        ]);
         Services::passwordResetService()->resetPassword(
             (string) $payload['email'],
             (string) $payload['otp'],
@@ -89,7 +104,9 @@ final class AuthController extends BaseController
     public function logout(): ResponseInterface
     {
         $user    = $this->requireAuthenticatedUser();
-        $payload = $this->validatedPayload(AuthValidationRules::refreshToken());
+        $payload = $this->validatedJsonPayload(AuthValidationRules::refreshToken(), [
+            'rawStrings' => ['refresh_token'],
+        ]);
 
         Services::authService()->logout($user, (string) $payload['refresh_token']);
 
@@ -99,8 +116,10 @@ final class AuthController extends BaseController
     public function changePassword(): ResponseInterface
     {
         $user    = $this->requireAuthenticatedUser();
-        $payload = $this->validatedPayload(AuthValidationRules::changePassword());
-        $data    = Services::authService()->changePassword(
+        $payload = $this->validatedJsonPayload(AuthValidationRules::changePassword(), [
+            'rawStrings' => ['current_password', 'new_password'],
+        ]);
+        $data = Services::authService()->changePassword(
             $user,
             (string) $payload['current_password'],
             (string) $payload['new_password'],
@@ -109,84 +128,5 @@ final class AuthController extends BaseController
         return $this->applyNoStoreHeaders(
             $this->respondSuccess($data, 'Kata sandi berhasil diperbarui.', 200, ['self' => '/api/v1/auth/password']),
         );
-    }
-
-    /**
-     * @param array<string, list<string>> $rules
-     *
-     * @return array<string, mixed>
-     */
-    private function validatedPayload(array $rules): array
-    {
-        $payload = $this->extractJsonPayload();
-
-        // Trim input string email & name sebelum validasi agar spasi pinggir tidak mem-bypass min_length
-        if (isset($payload['email']) && is_string($payload['email'])) {
-            $payload['email'] = trim($payload['email']);
-        }
-        if (isset($payload['name']) && is_string($payload['name'])) {
-            $payload['name'] = trim($payload['name']);
-        }
-
-        // Guard eksplisit anti-bypass permit_empty CI4 (CI4 menganggap [] dan false sebagai "empty" lalu melewati rule string)
-        if (array_key_exists('phone', $rules) && array_key_exists('phone', $payload) && $payload['phone'] !== null && ! is_string($payload['phone'])) {
-            throw new ApiDomainException(
-                'VALIDATION_ERROR',
-                'Permintaan tidak valid. Periksa kembali field input Anda.',
-                422,
-                ['phone' => 'Nomor telepon harus berupa string.'],
-            );
-        }
-
-        $validation = Services::validation(null, false);
-        $validation->setRules($rules);
-
-        if (! $validation->run($payload)) {
-            throw new ApiDomainException(
-                'VALIDATION_ERROR',
-                'Permintaan tidak valid. Periksa kembali field input Anda.',
-                422,
-                $validation->getErrors(),
-            );
-        }
-
-        return $payload;
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private function extractJsonPayload(): array
-    {
-        try {
-            $decoded = $this->request->getJSON(true);
-        } catch (HTTPException) {
-            throw new ApiDomainException('BAD_REQUEST', 'Body JSON tidak valid.', 400);
-        }
-
-        if (! is_array($decoded) || (array_is_list($decoded) && $decoded !== [])) {
-            throw new ApiDomainException('BAD_REQUEST', 'Body permintaan wajib berupa objek JSON.', 400);
-        }
-
-        /** @var array<string, mixed> $decoded */
-        return $decoded;
-    }
-
-    private function requireAuthenticatedUser(): AuthenticatedUser
-    {
-        $user = Services::authContext()->user($this->request);
-        if ($user === null) {
-            throw new ApiDomainException('UNAUTHORIZED', 'Token autentikasi wajib disertakan.', 401);
-        }
-
-        return $user;
-    }
-
-    private function applyNoStoreHeaders(ResponseInterface $response): ResponseInterface
-    {
-        return $response
-            ->removeHeader('Cache-Control')
-            ->setHeader('Cache-Control', 'no-store')
-            ->setHeader('Pragma', 'no-cache');
     }
 }
