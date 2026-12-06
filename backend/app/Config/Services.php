@@ -6,6 +6,11 @@ namespace Config;
 
 use App\Services\AuthContext;
 use App\Services\AuthService;
+use App\Services\Catalog\AdminCategoryService;
+use App\Services\Catalog\AdminProductImageService;
+use App\Services\Catalog\AdminProductService;
+use App\Services\Catalog\LocalProductImageStorage;
+use App\Services\Catalog\ProductImageStorageInterface;
 use App\Services\JwtService;
 use App\Services\Mail\LogOtpMailer;
 use App\Services\Mail\OtpMailerInterface;
@@ -83,5 +88,41 @@ class Services extends BaseService
             null,
             static::authService(),
         );
+    }
+
+    public static function productImageStorage(bool $getShared = true): ProductImageStorageInterface
+    {
+        if ($getShared) {
+            return static::getSharedInstance('productImageStorage');
+        }
+
+        return new LocalProductImageStorage();
+    }
+
+    public static function adminCategoryService(bool $getShared = true): AdminCategoryService
+    {
+        if ($getShared) {
+            return static::getSharedInstance('adminCategoryService');
+        }
+
+        return new AdminCategoryService();
+    }
+
+    public static function adminProductService(bool $getShared = true): AdminProductService
+    {
+        if ($getShared) {
+            return static::getSharedInstance('adminProductService');
+        }
+
+        return new AdminProductService();
+    }
+
+    public static function adminProductImageService(bool $getShared = true): AdminProductImageService
+    {
+        if ($getShared) {
+            return static::getSharedInstance('adminProductImageService');
+        }
+
+        return new AdminProductImageService(static::productImageStorage());
     }
 }
