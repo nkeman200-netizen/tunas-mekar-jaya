@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Config;
 
+use App\Services\AddressService;
 use App\Services\AuthContext;
 use App\Services\AuthService;
 use App\Services\JwtService;
@@ -11,6 +12,11 @@ use App\Services\Mail\LogOtpMailer;
 use App\Services\Mail\OtpMailerInterface;
 use App\Services\Mail\SmtpOtpMailer;
 use App\Services\PasswordResetService;
+use App\Services\ProfileService;
+use App\Services\Region\RajaOngkirRegionGateway;
+use App\Services\Region\RegionGatewayInterface;
+use App\Services\Region\RegionService;
+use App\Services\StoreHelpService;
 use CodeIgniter\Config\BaseService;
 use RuntimeException;
 
@@ -83,5 +89,50 @@ class Services extends BaseService
             null,
             static::authService(),
         );
+    }
+
+    public static function regionGateway(bool $getShared = true): RegionGatewayInterface
+    {
+        if ($getShared) {
+            return static::getSharedInstance('regionGateway');
+        }
+
+        return new RajaOngkirRegionGateway();
+    }
+
+    public static function regionService(bool $getShared = true): RegionService
+    {
+        if ($getShared) {
+            return static::getSharedInstance('regionService');
+        }
+
+        return new RegionService(static::regionGateway());
+    }
+
+    public static function profileService(bool $getShared = true): ProfileService
+    {
+        if ($getShared) {
+            return static::getSharedInstance('profileService');
+        }
+
+        return new ProfileService();
+    }
+
+    public static function addressService(bool $getShared = true): AddressService
+    {
+        if ($getShared) {
+            return static::getSharedInstance('addressService');
+        }
+
+        return new AddressService(static::regionService());
+    }
+
+    public static function storeHelpService(bool $getShared = true): StoreHelpService
+    {
+        if ($getShared) {
+            return static::getSharedInstance('storeHelpService');
+        }
+
+        return new StoreHelpService();
     }
 }

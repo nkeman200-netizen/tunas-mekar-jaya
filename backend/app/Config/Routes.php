@@ -2,8 +2,12 @@
 
 declare(strict_types=1);
 
+use App\Controllers\Api\V1\AddressController;
 use App\Controllers\Api\V1\AuthController;
 use App\Controllers\Api\V1\HealthController;
+use App\Controllers\Api\V1\ProfileController;
+use App\Controllers\Api\V1\RegionController;
+use App\Controllers\Api\V1\StoreHelpController;
 use CodeIgniter\Router\RouteCollection;
 
 /** @var RouteCollection $routes */
@@ -23,6 +27,25 @@ $routes->group('api/v1', static function (RouteCollection $routes): void {
         $routes->post('logout', [AuthController::class, 'logout'], ['filter' => 'auth']);
         $routes->put('password', [AuthController::class, 'changePassword'], ['filter' => ['auth', 'ratelimit:10,60,auth_password']]);
     });
+
+    $routes->get('profile', [ProfileController::class, 'show'], ['filter' => 'auth']);
+    $routes->put('profile', [ProfileController::class, 'update'], ['filter' => 'auth']);
+
+    $routes->group('regions', ['filter' => 'auth'], static function (RouteCollection $routes): void {
+        $routes->get('provinces', [RegionController::class, 'provinces']);
+        $routes->get('cities', [RegionController::class, 'cities']);
+        $routes->get('subdistricts', [RegionController::class, 'subdistricts']);
+    });
+
+    $addressFilter = ['filter' => ['auth', 'role:customer', 'ratelimit:30,60,addresses_api']];
+    $routes->get('addresses', [AddressController::class, 'index'], $addressFilter);
+    $routes->post('addresses', [AddressController::class, 'create'], $addressFilter);
+    $routes->get('addresses/(:num)', [AddressController::class, 'show'], $addressFilter);
+    $routes->put('addresses/(:num)', [AddressController::class, 'update'], $addressFilter);
+    $routes->delete('addresses/(:num)', [AddressController::class, 'delete'], $addressFilter);
+    $routes->patch('addresses/(:num)/default', [AddressController::class, 'setDefault'], $addressFilter);
+
+    $routes->get('store/help', [StoreHelpController::class, 'index']);
 
     $routes->options('(:any)', static fn () => service('response')->setStatusCode(204));
 });

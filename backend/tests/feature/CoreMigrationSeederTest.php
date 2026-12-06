@@ -74,6 +74,8 @@ final class CoreMigrationSeederTest extends CIUnitTestCase
             'categories',
             'products',
             'product_images',
+            'region_cache',
+            'user_addresses',
         ];
 
         foreach ($expectedTables as $table) {
@@ -116,6 +118,8 @@ final class CoreMigrationSeederTest extends CIUnitTestCase
         $this->assertTrue(db_connect()->tableExists('products'));
         $this->assertTrue(db_connect()->tableExists('product_images'));
         $this->assertTrue(db_connect()->tableExists('password_reset_tokens'));
+        $this->assertTrue(db_connect()->tableExists('region_cache'));
+        $this->assertTrue(db_connect()->tableExists('user_addresses'));
         $this->assertTrue(db_connect()->fieldExists('token_version', 'users'));
     }
 

@@ -36,6 +36,22 @@
     {
       "name": "Auth",
       "description": "Autentikasi JWT, registrasi Customer, rotasi Refresh Token (Strict Reuse Detection), lupa/reset sandi OTP, profil sesi, ubah sandi, & logout"
+    },
+    {
+      "name": "Profile",
+      "description": "Pengambilan dan pembaruan biodata profil pengguna aktif (email & role bersifat read-only)"
+    },
+    {
+      "name": "Regions",
+      "description": "Hierarki wilayah resmi Indonesia (Provinsi -> Kota -> Kecamatan) berbasis RajaOngkir Komerce V2 dengan cache MySQL"
+    },
+    {
+      "name": "Addresses",
+      "description": "Pengelolaan Buku Alamat multi-lokasi Customer (maks. 10 alamat, snapshot wilayah terverifikasi, & status utama atomik)"
+    },
+    {
+      "name": "Store",
+      "description": "Informasi toko dan pusat bantuan publik (FAQ/WhatsApp) untuk Guest & Customer"
     }
   ],
   "paths": {
@@ -85,15 +101,31 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["status", "message", "data", "links"],
+                  "required": [
+                    "status",
+                    "message",
+                    "data",
+                    "links"
+                  ],
                   "properties": {
-                    "status": { "type": "string", "example": "success" },
-                    "message": { "type": "string", "example": "Tunas Mekar Jaya API is healthy" },
-                    "data": { "$ref": "#/components/schemas/HealthData" },
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Tunas Mekar Jaya API is healthy"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/HealthData"
+                    },
                     "links": {
                       "type": "object",
                       "properties": {
-                        "self": { "type": "string", "example": "/api/v1/health" }
+                        "self": {
+                          "type": "string",
+                          "example": "/api/v1/health"
+                        }
                       }
                     }
                   }
@@ -128,12 +160,28 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["status", "code", "message"],
+                  "required": [
+                    "status",
+                    "code",
+                    "message"
+                  ],
                   "properties": {
-                    "status": { "type": "string", "example": "error" },
-                    "code": { "type": "string", "example": "RATE_LIMIT_EXCEEDED" },
-                    "message": { "type": "string", "example": "Terlalu banyak permintaan. Silakan coba lagi dalam 60 detik." },
-                    "errors": { "type": "object", "nullable": true }
+                    "status": {
+                      "type": "string",
+                      "example": "error"
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "RATE_LIMIT_EXCEEDED"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Terlalu banyak permintaan. Silakan coba lagi dalam 60 detik."
+                    },
+                    "errors": {
+                      "type": "object",
+                      "nullable": true
+                    }
                   }
                 },
                 "example": {
@@ -151,12 +199,28 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["status", "code", "message"],
+                  "required": [
+                    "status",
+                    "code",
+                    "message"
+                  ],
                   "properties": {
-                    "status": { "type": "string", "example": "error" },
-                    "code": { "type": "string", "example": "INTERNAL_SERVER_ERROR" },
-                    "message": { "type": "string", "example": "Terjadi kesalahan internal pada server. Hubungi tim pengembang dengan kode referensi." },
-                    "errors": { "type": "object", "nullable": true }
+                    "status": {
+                      "type": "string",
+                      "example": "error"
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "INTERNAL_SERVER_ERROR"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Terjadi kesalahan internal pada server. Hubungi tim pengembang dengan kode referensi."
+                    },
+                    "errors": {
+                      "type": "object",
+                      "nullable": true
+                    }
                   }
                 },
                 "example": {
@@ -174,12 +238,28 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["status", "code", "message"],
+                  "required": [
+                    "status",
+                    "code",
+                    "message"
+                  ],
                   "properties": {
-                    "status": { "type": "string", "example": "error" },
-                    "code": { "type": "string", "example": "SERVICE_UNAVAILABLE" },
-                    "message": { "type": "string", "example": "Layanan database sementara tidak tersedia. Silakan coba lagi beberapa saat." },
-                    "errors": { "type": "object", "nullable": true }
+                    "status": {
+                      "type": "string",
+                      "example": "error"
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "SERVICE_UNAVAILABLE"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Layanan database sementara tidak tersedia. Silakan coba lagi beberapa saat."
+                    },
+                    "errors": {
+                      "type": "object",
+                      "nullable": true
+                    }
                   }
                 },
                 "example": {
@@ -226,30 +306,55 @@
             "headers": {
               "Cache-Control": {
                 "description": "Mencegah penyimpanan token di cache",
-                "schema": { "type": "string", "example": "no-store" }
+                "schema": {
+                  "type": "string",
+                  "example": "no-store"
+                }
               },
               "Pragma": {
                 "description": "Kompatibilitas HTTP/1.0 no-cache",
-                "schema": { "type": "string", "example": "no-cache" }
+                "schema": {
+                  "type": "string",
+                  "example": "no-cache"
+                }
               },
               "X-RateLimit-Limit": {
                 "description": "Batas permintaan registrasi per menit",
-                "schema": { "type": "integer", "example": 10 }
+                "schema": {
+                  "type": "integer",
+                  "example": 10
+                }
               }
             },
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["status", "message", "data", "links"],
+                  "required": [
+                    "status",
+                    "message",
+                    "data",
+                    "links"
+                  ],
                   "properties": {
-                    "status": { "type": "string", "example": "success" },
-                    "message": { "type": "string", "example": "Registrasi berhasil." },
-                    "data": { "$ref": "#/components/schemas/AuthTokenWithUserData" },
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Registrasi berhasil."
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/AuthTokenWithUserData"
+                    },
                     "links": {
                       "type": "object",
                       "properties": {
-                        "self": { "type": "string", "example": "/api/v1/auth/register" }
+                        "self": {
+                          "type": "string",
+                          "example": "/api/v1/auth/register"
+                        }
                       }
                     }
                   }
@@ -285,12 +390,28 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["status", "code", "message"],
+                  "required": [
+                    "status",
+                    "code",
+                    "message"
+                  ],
                   "properties": {
-                    "status": { "type": "string", "example": "error" },
-                    "code": { "type": "string", "example": "BAD_REQUEST" },
-                    "message": { "type": "string", "example": "Body JSON tidak valid." },
-                    "errors": { "type": "object", "nullable": true }
+                    "status": {
+                      "type": "string",
+                      "example": "error"
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "BAD_REQUEST"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Body JSON tidak valid."
+                    },
+                    "errors": {
+                      "type": "object",
+                      "nullable": true
+                    }
                   }
                 },
                 "example": {
@@ -308,12 +429,31 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["status", "code", "message"],
+                  "required": [
+                    "status",
+                    "code",
+                    "message"
+                  ],
                   "properties": {
-                    "status": { "type": "string", "example": "error" },
-                    "code": { "type": "string", "example": "VALIDATION_ERROR" },
-                    "message": { "type": "string", "example": "Permintaan tidak valid. Periksa kembali field input Anda." },
-                    "errors": { "type": "object", "additionalProperties": { "type": "string" }, "nullable": true }
+                    "status": {
+                      "type": "string",
+                      "example": "error"
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "VALIDATION_ERROR"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Permintaan tidak valid. Periksa kembali field input Anda."
+                    },
+                    "errors": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      },
+                      "nullable": true
+                    }
                   }
                 },
                 "example": {
@@ -332,19 +472,38 @@
             "headers": {
               "Retry-After": {
                 "description": "Detik tunggu sebelum mencoba ulang",
-                "schema": { "type": "integer", "example": 60 }
+                "schema": {
+                  "type": "integer",
+                  "example": 60
+                }
               }
             },
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["status", "code", "message"],
+                  "required": [
+                    "status",
+                    "code",
+                    "message"
+                  ],
                   "properties": {
-                    "status": { "type": "string", "example": "error" },
-                    "code": { "type": "string", "example": "RATE_LIMIT_EXCEEDED" },
-                    "message": { "type": "string", "example": "Terlalu banyak permintaan. Silakan coba lagi dalam 60 detik." },
-                    "errors": { "type": "object", "nullable": true }
+                    "status": {
+                      "type": "string",
+                      "example": "error"
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "RATE_LIMIT_EXCEEDED"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Terlalu banyak permintaan. Silakan coba lagi dalam 60 detik."
+                    },
+                    "errors": {
+                      "type": "object",
+                      "nullable": true
+                    }
                   }
                 },
                 "example": {
@@ -389,30 +548,55 @@
             "headers": {
               "Cache-Control": {
                 "description": "Mencegah penyimpanan token di cache",
-                "schema": { "type": "string", "example": "no-store" }
+                "schema": {
+                  "type": "string",
+                  "example": "no-store"
+                }
               },
               "Pragma": {
                 "description": "Kompatibilitas HTTP/1.0 no-cache",
-                "schema": { "type": "string", "example": "no-cache" }
+                "schema": {
+                  "type": "string",
+                  "example": "no-cache"
+                }
               },
               "X-RateLimit-Limit": {
                 "description": "Batas permintaan login per menit",
-                "schema": { "type": "integer", "example": 15 }
+                "schema": {
+                  "type": "integer",
+                  "example": 15
+                }
               }
             },
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["status", "message", "data", "links"],
+                  "required": [
+                    "status",
+                    "message",
+                    "data",
+                    "links"
+                  ],
                   "properties": {
-                    "status": { "type": "string", "example": "success" },
-                    "message": { "type": "string", "example": "Login berhasil." },
-                    "data": { "$ref": "#/components/schemas/AuthTokenWithUserData" },
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Login berhasil."
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/AuthTokenWithUserData"
+                    },
                     "links": {
                       "type": "object",
                       "properties": {
-                        "self": { "type": "string", "example": "/api/v1/auth/login" }
+                        "self": {
+                          "type": "string",
+                          "example": "/api/v1/auth/login"
+                        }
                       }
                     }
                   }
@@ -448,12 +632,28 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["status", "code", "message"],
+                  "required": [
+                    "status",
+                    "code",
+                    "message"
+                  ],
                   "properties": {
-                    "status": { "type": "string", "example": "error" },
-                    "code": { "type": "string", "example": "BAD_REQUEST" },
-                    "message": { "type": "string", "example": "Body JSON tidak valid." },
-                    "errors": { "type": "object", "nullable": true }
+                    "status": {
+                      "type": "string",
+                      "example": "error"
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "BAD_REQUEST"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Body JSON tidak valid."
+                    },
+                    "errors": {
+                      "type": "object",
+                      "nullable": true
+                    }
                   }
                 }
               }
@@ -465,12 +665,28 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["status", "code", "message"],
+                  "required": [
+                    "status",
+                    "code",
+                    "message"
+                  ],
                   "properties": {
-                    "status": { "type": "string", "example": "error" },
-                    "code": { "type": "string", "example": "INVALID_CREDENTIALS" },
-                    "message": { "type": "string", "example": "Email atau kata sandi salah." },
-                    "errors": { "type": "object", "nullable": true }
+                    "status": {
+                      "type": "string",
+                      "example": "error"
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "INVALID_CREDENTIALS"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Email atau kata sandi salah."
+                    },
+                    "errors": {
+                      "type": "object",
+                      "nullable": true
+                    }
                   }
                 },
                 "example": {
@@ -488,12 +704,31 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["status", "code", "message"],
+                  "required": [
+                    "status",
+                    "code",
+                    "message"
+                  ],
                   "properties": {
-                    "status": { "type": "string", "example": "error" },
-                    "code": { "type": "string", "example": "VALIDATION_ERROR" },
-                    "message": { "type": "string", "example": "Permintaan tidak valid. Periksa kembali field input Anda." },
-                    "errors": { "type": "object", "additionalProperties": { "type": "string" }, "nullable": true }
+                    "status": {
+                      "type": "string",
+                      "example": "error"
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "VALIDATION_ERROR"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Permintaan tidak valid. Periksa kembali field input Anda."
+                    },
+                    "errors": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      },
+                      "nullable": true
+                    }
                   }
                 }
               }
@@ -504,19 +739,38 @@
             "headers": {
               "Retry-After": {
                 "description": "Detik tunggu sebelum mencoba ulang",
-                "schema": { "type": "integer", "example": 900 }
+                "schema": {
+                  "type": "integer",
+                  "example": 900
+                }
               }
             },
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["status", "code", "message"],
+                  "required": [
+                    "status",
+                    "code",
+                    "message"
+                  ],
                   "properties": {
-                    "status": { "type": "string", "example": "error" },
-                    "code": { "type": "string", "example": "RATE_LIMIT_EXCEEDED" },
-                    "message": { "type": "string", "example": "Terlalu banyak percobaan login gagal." },
-                    "errors": { "type": "object", "nullable": true }
+                    "status": {
+                      "type": "string",
+                      "example": "error"
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "RATE_LIMIT_EXCEEDED"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Terlalu banyak percobaan login gagal."
+                    },
+                    "errors": {
+                      "type": "object",
+                      "nullable": true
+                    }
                   }
                 }
               }
@@ -554,26 +808,48 @@
             "headers": {
               "Cache-Control": {
                 "description": "Mencegah penyimpanan token di cache",
-                "schema": { "type": "string", "example": "no-store" }
+                "schema": {
+                  "type": "string",
+                  "example": "no-store"
+                }
               },
               "Pragma": {
                 "description": "Kompatibilitas HTTP/1.0 no-cache",
-                "schema": { "type": "string", "example": "no-cache" }
+                "schema": {
+                  "type": "string",
+                  "example": "no-cache"
+                }
               }
             },
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["status", "message", "data", "links"],
+                  "required": [
+                    "status",
+                    "message",
+                    "data",
+                    "links"
+                  ],
                   "properties": {
-                    "status": { "type": "string", "example": "success" },
-                    "message": { "type": "string", "example": "Token berhasil diperbarui." },
-                    "data": { "$ref": "#/components/schemas/AuthTokenWithUserData" },
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Token berhasil diperbarui."
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/AuthTokenWithUserData"
+                    },
                     "links": {
                       "type": "object",
                       "properties": {
-                        "self": { "type": "string", "example": "/api/v1/auth/refresh" }
+                        "self": {
+                          "type": "string",
+                          "example": "/api/v1/auth/refresh"
+                        }
                       }
                     }
                   }
@@ -609,12 +885,28 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["status", "code", "message"],
+                  "required": [
+                    "status",
+                    "code",
+                    "message"
+                  ],
                   "properties": {
-                    "status": { "type": "string", "example": "error" },
-                    "code": { "type": "string", "example": "BAD_REQUEST" },
-                    "message": { "type": "string", "example": "Body JSON tidak valid." },
-                    "errors": { "type": "object", "nullable": true }
+                    "status": {
+                      "type": "string",
+                      "example": "error"
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "BAD_REQUEST"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Body JSON tidak valid."
+                    },
+                    "errors": {
+                      "type": "object",
+                      "nullable": true
+                    }
                   }
                 }
               }
@@ -626,12 +918,28 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["status", "code", "message"],
+                  "required": [
+                    "status",
+                    "code",
+                    "message"
+                  ],
                   "properties": {
-                    "status": { "type": "string", "example": "error" },
-                    "code": { "type": "string", "example": "REFRESH_TOKEN_REUSED" },
-                    "message": { "type": "string", "example": "Refresh token terdeteksi dipakai ulang. Seluruh sesi aktif Anda telah dicabut demi keamanan." },
-                    "errors": { "type": "object", "nullable": true }
+                    "status": {
+                      "type": "string",
+                      "example": "error"
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "REFRESH_TOKEN_REUSED"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Refresh token terdeteksi dipakai ulang. Seluruh sesi aktif Anda telah dicabut demi keamanan."
+                    },
+                    "errors": {
+                      "type": "object",
+                      "nullable": true
+                    }
                   }
                 }
               }
@@ -643,12 +951,31 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["status", "code", "message"],
+                  "required": [
+                    "status",
+                    "code",
+                    "message"
+                  ],
                   "properties": {
-                    "status": { "type": "string", "example": "error" },
-                    "code": { "type": "string", "example": "VALIDATION_ERROR" },
-                    "message": { "type": "string", "example": "Permintaan tidak valid. Periksa kembali field input Anda." },
-                    "errors": { "type": "object", "additionalProperties": { "type": "string" }, "nullable": true }
+                    "status": {
+                      "type": "string",
+                      "example": "error"
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "VALIDATION_ERROR"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Permintaan tidak valid. Periksa kembali field input Anda."
+                    },
+                    "errors": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      },
+                      "nullable": true
+                    }
                   }
                 }
               }
@@ -659,19 +986,38 @@
             "headers": {
               "Retry-After": {
                 "description": "Detik tunggu sebelum mencoba ulang",
-                "schema": { "type": "integer", "example": 60 }
+                "schema": {
+                  "type": "integer",
+                  "example": 60
+                }
               }
             },
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["status", "code", "message"],
+                  "required": [
+                    "status",
+                    "code",
+                    "message"
+                  ],
                   "properties": {
-                    "status": { "type": "string", "example": "error" },
-                    "code": { "type": "string", "example": "RATE_LIMIT_EXCEEDED" },
-                    "message": { "type": "string", "example": "Terlalu banyak permintaan." },
-                    "errors": { "type": "object", "nullable": true }
+                    "status": {
+                      "type": "string",
+                      "example": "error"
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "RATE_LIMIT_EXCEEDED"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Terlalu banyak permintaan."
+                    },
+                    "errors": {
+                      "type": "object",
+                      "nullable": true
+                    }
                   }
                 }
               }
@@ -710,15 +1056,33 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["status", "message", "data", "links"],
+                  "required": [
+                    "status",
+                    "message",
+                    "data",
+                    "links"
+                  ],
                   "properties": {
-                    "status": { "type": "string", "example": "success" },
-                    "message": { "type": "string", "example": "Jika email terdaftar dan aktif, kode OTP reset kata sandi telah dikirimkan." },
-                    "data": { "type": "object", "nullable": true, "example": null },
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Jika email terdaftar dan aktif, kode OTP reset kata sandi telah dikirimkan."
+                    },
+                    "data": {
+                      "type": "object",
+                      "nullable": true,
+                      "example": null
+                    },
                     "links": {
                       "type": "object",
                       "properties": {
-                        "self": { "type": "string", "example": "/api/v1/auth/forgot-password" }
+                        "self": {
+                          "type": "string",
+                          "example": "/api/v1/auth/forgot-password"
+                        }
                       }
                     }
                   }
@@ -740,12 +1104,28 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["status", "code", "message"],
+                  "required": [
+                    "status",
+                    "code",
+                    "message"
+                  ],
                   "properties": {
-                    "status": { "type": "string", "example": "error" },
-                    "code": { "type": "string", "example": "BAD_REQUEST" },
-                    "message": { "type": "string", "example": "Body JSON tidak valid." },
-                    "errors": { "type": "object", "nullable": true }
+                    "status": {
+                      "type": "string",
+                      "example": "error"
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "BAD_REQUEST"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Body JSON tidak valid."
+                    },
+                    "errors": {
+                      "type": "object",
+                      "nullable": true
+                    }
                   }
                 }
               }
@@ -757,12 +1137,31 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["status", "code", "message"],
+                  "required": [
+                    "status",
+                    "code",
+                    "message"
+                  ],
                   "properties": {
-                    "status": { "type": "string", "example": "error" },
-                    "code": { "type": "string", "example": "VALIDATION_ERROR" },
-                    "message": { "type": "string", "example": "Permintaan tidak valid. Periksa kembali field input Anda." },
-                    "errors": { "type": "object", "additionalProperties": { "type": "string" }, "nullable": true }
+                    "status": {
+                      "type": "string",
+                      "example": "error"
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "VALIDATION_ERROR"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Permintaan tidak valid. Periksa kembali field input Anda."
+                    },
+                    "errors": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      },
+                      "nullable": true
+                    }
                   }
                 }
               }
@@ -773,19 +1172,38 @@
             "headers": {
               "Retry-After": {
                 "description": "Detik tunggu sebelum mencoba ulang",
-                "schema": { "type": "integer", "example": 60 }
+                "schema": {
+                  "type": "integer",
+                  "example": 60
+                }
               }
             },
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["status", "code", "message"],
+                  "required": [
+                    "status",
+                    "code",
+                    "message"
+                  ],
                   "properties": {
-                    "status": { "type": "string", "example": "error" },
-                    "code": { "type": "string", "example": "RATE_LIMIT_EXCEEDED" },
-                    "message": { "type": "string", "example": "Terlalu banyak permintaan." },
-                    "errors": { "type": "object", "nullable": true }
+                    "status": {
+                      "type": "string",
+                      "example": "error"
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "RATE_LIMIT_EXCEEDED"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Terlalu banyak permintaan."
+                    },
+                    "errors": {
+                      "type": "object",
+                      "nullable": true
+                    }
                   }
                 }
               }
@@ -797,12 +1215,28 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["status", "code", "message"],
+                  "required": [
+                    "status",
+                    "code",
+                    "message"
+                  ],
                   "properties": {
-                    "status": { "type": "string", "example": "error" },
-                    "code": { "type": "string", "example": "SERVICE_UNAVAILABLE" },
-                    "message": { "type": "string", "example": "Layanan pengiriman email OTP sedang tidak tersedia. Silakan coba lagi beberapa saat." },
-                    "errors": { "type": "object", "nullable": true }
+                    "status": {
+                      "type": "string",
+                      "example": "error"
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "SERVICE_UNAVAILABLE"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Layanan pengiriman email OTP sedang tidak tersedia. Silakan coba lagi beberapa saat."
+                    },
+                    "errors": {
+                      "type": "object",
+                      "nullable": true
+                    }
                   }
                 }
               }
@@ -843,15 +1277,33 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["status", "message", "data", "links"],
+                  "required": [
+                    "status",
+                    "message",
+                    "data",
+                    "links"
+                  ],
                   "properties": {
-                    "status": { "type": "string", "example": "success" },
-                    "message": { "type": "string", "example": "Kata sandi berhasil diatur ulang. Silakan login kembali dengan kata sandi baru Anda." },
-                    "data": { "type": "object", "nullable": true, "example": null },
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Kata sandi berhasil diatur ulang. Silakan login kembali dengan kata sandi baru Anda."
+                    },
+                    "data": {
+                      "type": "object",
+                      "nullable": true,
+                      "example": null
+                    },
                     "links": {
                       "type": "object",
                       "properties": {
-                        "self": { "type": "string", "example": "/api/v1/auth/reset-password" }
+                        "self": {
+                          "type": "string",
+                          "example": "/api/v1/auth/reset-password"
+                        }
                       }
                     }
                   }
@@ -873,12 +1325,28 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["status", "code", "message"],
+                  "required": [
+                    "status",
+                    "code",
+                    "message"
+                  ],
                   "properties": {
-                    "status": { "type": "string", "example": "error" },
-                    "code": { "type": "string", "example": "BAD_REQUEST" },
-                    "message": { "type": "string", "example": "Body JSON tidak valid." },
-                    "errors": { "type": "object", "nullable": true }
+                    "status": {
+                      "type": "string",
+                      "example": "error"
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "BAD_REQUEST"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Body JSON tidak valid."
+                    },
+                    "errors": {
+                      "type": "object",
+                      "nullable": true
+                    }
                   }
                 }
               }
@@ -890,12 +1358,31 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["status", "code", "message"],
+                  "required": [
+                    "status",
+                    "code",
+                    "message"
+                  ],
                   "properties": {
-                    "status": { "type": "string", "example": "error" },
-                    "code": { "type": "string", "example": "VALIDATION_ERROR" },
-                    "message": { "type": "string", "example": "Kode OTP tidak valid atau sudah kedaluwarsa." },
-                    "errors": { "type": "object", "additionalProperties": { "type": "string" }, "nullable": true }
+                    "status": {
+                      "type": "string",
+                      "example": "error"
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "VALIDATION_ERROR"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Kode OTP tidak valid atau sudah kedaluwarsa."
+                    },
+                    "errors": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      },
+                      "nullable": true
+                    }
                   }
                 }
               }
@@ -906,19 +1393,38 @@
             "headers": {
               "Retry-After": {
                 "description": "Detik tunggu sebelum mencoba ulang",
-                "schema": { "type": "integer", "example": 60 }
+                "schema": {
+                  "type": "integer",
+                  "example": 60
+                }
               }
             },
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["status", "code", "message"],
+                  "required": [
+                    "status",
+                    "code",
+                    "message"
+                  ],
                   "properties": {
-                    "status": { "type": "string", "example": "error" },
-                    "code": { "type": "string", "example": "RATE_LIMIT_EXCEEDED" },
-                    "message": { "type": "string", "example": "Terlalu banyak permintaan." },
-                    "errors": { "type": "object", "nullable": true }
+                    "status": {
+                      "type": "string",
+                      "example": "error"
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "RATE_LIMIT_EXCEEDED"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Terlalu banyak permintaan."
+                    },
+                    "errors": {
+                      "type": "object",
+                      "nullable": true
+                    }
                   }
                 }
               }
@@ -946,26 +1452,48 @@
             "headers": {
               "Cache-Control": {
                 "description": "Mencegah penyimpanan profil sensitif di cache",
-                "schema": { "type": "string", "example": "no-store" }
+                "schema": {
+                  "type": "string",
+                  "example": "no-store"
+                }
               },
               "Pragma": {
                 "description": "Kompatibilitas HTTP/1.0 no-cache",
-                "schema": { "type": "string", "example": "no-cache" }
+                "schema": {
+                  "type": "string",
+                  "example": "no-cache"
+                }
               }
             },
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["status", "message", "data", "links"],
+                  "required": [
+                    "status",
+                    "message",
+                    "data",
+                    "links"
+                  ],
                   "properties": {
-                    "status": { "type": "string", "example": "success" },
-                    "message": { "type": "string", "example": "Profil pengguna aktif." },
-                    "data": { "$ref": "#/components/schemas/UserProfile" },
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Profil pengguna aktif."
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/UserProfile"
+                    },
                     "links": {
                       "type": "object",
                       "properties": {
-                        "self": { "type": "string", "example": "/api/v1/auth/me" }
+                        "self": {
+                          "type": "string",
+                          "example": "/api/v1/auth/me"
+                        }
                       }
                     }
                   }
@@ -995,12 +1523,28 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["status", "code", "message"],
+                  "required": [
+                    "status",
+                    "code",
+                    "message"
+                  ],
                   "properties": {
-                    "status": { "type": "string", "example": "error" },
-                    "code": { "type": "string", "example": "UNAUTHORIZED" },
-                    "message": { "type": "string", "example": "Token autentikasi wajib disertakan." },
-                    "errors": { "type": "object", "nullable": true }
+                    "status": {
+                      "type": "string",
+                      "example": "error"
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "UNAUTHORIZED"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Token autentikasi wajib disertakan."
+                    },
+                    "errors": {
+                      "type": "object",
+                      "nullable": true
+                    }
                   }
                 }
               }
@@ -1011,19 +1555,38 @@
             "headers": {
               "Retry-After": {
                 "description": "Detik tunggu sebelum mencoba ulang",
-                "schema": { "type": "integer", "example": 60 }
+                "schema": {
+                  "type": "integer",
+                  "example": 60
+                }
               }
             },
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["status", "code", "message"],
+                  "required": [
+                    "status",
+                    "code",
+                    "message"
+                  ],
                   "properties": {
-                    "status": { "type": "string", "example": "error" },
-                    "code": { "type": "string", "example": "RATE_LIMIT_EXCEEDED" },
-                    "message": { "type": "string", "example": "Terlalu banyak permintaan." },
-                    "errors": { "type": "object", "nullable": true }
+                    "status": {
+                      "type": "string",
+                      "example": "error"
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "RATE_LIMIT_EXCEEDED"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Terlalu banyak permintaan."
+                    },
+                    "errors": {
+                      "type": "object",
+                      "nullable": true
+                    }
                   }
                 }
               }
@@ -1066,15 +1629,33 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["status", "message", "data", "links"],
+                  "required": [
+                    "status",
+                    "message",
+                    "data",
+                    "links"
+                  ],
                   "properties": {
-                    "status": { "type": "string", "example": "success" },
-                    "message": { "type": "string", "example": "Logout berhasil." },
-                    "data": { "type": "object", "nullable": true, "example": null },
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Logout berhasil."
+                    },
+                    "data": {
+                      "type": "object",
+                      "nullable": true,
+                      "example": null
+                    },
                     "links": {
                       "type": "object",
                       "properties": {
-                        "self": { "type": "string", "example": "/api/v1/auth/logout" }
+                        "self": {
+                          "type": "string",
+                          "example": "/api/v1/auth/logout"
+                        }
                       }
                     }
                   }
@@ -1096,12 +1677,28 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["status", "code", "message"],
+                  "required": [
+                    "status",
+                    "code",
+                    "message"
+                  ],
                   "properties": {
-                    "status": { "type": "string", "example": "error" },
-                    "code": { "type": "string", "example": "BAD_REQUEST" },
-                    "message": { "type": "string", "example": "Body JSON tidak valid." },
-                    "errors": { "type": "object", "nullable": true }
+                    "status": {
+                      "type": "string",
+                      "example": "error"
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "BAD_REQUEST"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Body JSON tidak valid."
+                    },
+                    "errors": {
+                      "type": "object",
+                      "nullable": true
+                    }
                   }
                 }
               }
@@ -1113,12 +1710,28 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["status", "code", "message"],
+                  "required": [
+                    "status",
+                    "code",
+                    "message"
+                  ],
                   "properties": {
-                    "status": { "type": "string", "example": "error" },
-                    "code": { "type": "string", "example": "UNAUTHORIZED" },
-                    "message": { "type": "string", "example": "Token autentikasi wajib disertakan." },
-                    "errors": { "type": "object", "nullable": true }
+                    "status": {
+                      "type": "string",
+                      "example": "error"
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "UNAUTHORIZED"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Token autentikasi wajib disertakan."
+                    },
+                    "errors": {
+                      "type": "object",
+                      "nullable": true
+                    }
                   }
                 }
               }
@@ -1130,12 +1743,31 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["status", "code", "message"],
+                  "required": [
+                    "status",
+                    "code",
+                    "message"
+                  ],
                   "properties": {
-                    "status": { "type": "string", "example": "error" },
-                    "code": { "type": "string", "example": "VALIDATION_ERROR" },
-                    "message": { "type": "string", "example": "Permintaan tidak valid." },
-                    "errors": { "type": "object", "additionalProperties": { "type": "string" }, "nullable": true }
+                    "status": {
+                      "type": "string",
+                      "example": "error"
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "VALIDATION_ERROR"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Permintaan tidak valid."
+                    },
+                    "errors": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      },
+                      "nullable": true
+                    }
                   }
                 }
               }
@@ -1146,19 +1778,38 @@
             "headers": {
               "Retry-After": {
                 "description": "Detik tunggu sebelum mencoba ulang",
-                "schema": { "type": "integer", "example": 60 }
+                "schema": {
+                  "type": "integer",
+                  "example": 60
+                }
               }
             },
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["status", "code", "message"],
+                  "required": [
+                    "status",
+                    "code",
+                    "message"
+                  ],
                   "properties": {
-                    "status": { "type": "string", "example": "error" },
-                    "code": { "type": "string", "example": "RATE_LIMIT_EXCEEDED" },
-                    "message": { "type": "string", "example": "Terlalu banyak permintaan." },
-                    "errors": { "type": "object", "nullable": true }
+                    "status": {
+                      "type": "string",
+                      "example": "error"
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "RATE_LIMIT_EXCEEDED"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Terlalu banyak permintaan."
+                    },
+                    "errors": {
+                      "type": "object",
+                      "nullable": true
+                    }
                   }
                 }
               }
@@ -1201,30 +1852,55 @@
             "headers": {
               "Cache-Control": {
                 "description": "Mencegah penyimpanan token baru di cache",
-                "schema": { "type": "string", "example": "no-store" }
+                "schema": {
+                  "type": "string",
+                  "example": "no-store"
+                }
               },
               "Pragma": {
                 "description": "Kompatibilitas HTTP/1.0 no-cache",
-                "schema": { "type": "string", "example": "no-cache" }
+                "schema": {
+                  "type": "string",
+                  "example": "no-cache"
+                }
               },
               "X-RateLimit-Limit": {
                 "description": "Batas permintaan ubah sandi per menit",
-                "schema": { "type": "integer", "example": 10 }
+                "schema": {
+                  "type": "integer",
+                  "example": 10
+                }
               }
             },
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["status", "message", "data", "links"],
+                  "required": [
+                    "status",
+                    "message",
+                    "data",
+                    "links"
+                  ],
                   "properties": {
-                    "status": { "type": "string", "example": "success" },
-                    "message": { "type": "string", "example": "Kata sandi berhasil diperbarui." },
-                    "data": { "$ref": "#/components/schemas/TokenPairData" },
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Kata sandi berhasil diperbarui."
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/TokenPairData"
+                    },
                     "links": {
                       "type": "object",
                       "properties": {
-                        "self": { "type": "string", "example": "/api/v1/auth/password" }
+                        "self": {
+                          "type": "string",
+                          "example": "/api/v1/auth/password"
+                        }
                       }
                     }
                   }
@@ -1251,12 +1927,28 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["status", "code", "message"],
+                  "required": [
+                    "status",
+                    "code",
+                    "message"
+                  ],
                   "properties": {
-                    "status": { "type": "string", "example": "error" },
-                    "code": { "type": "string", "example": "BAD_REQUEST" },
-                    "message": { "type": "string", "example": "Body JSON tidak valid." },
-                    "errors": { "type": "object", "nullable": true }
+                    "status": {
+                      "type": "string",
+                      "example": "error"
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "BAD_REQUEST"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Body JSON tidak valid."
+                    },
+                    "errors": {
+                      "type": "object",
+                      "nullable": true
+                    }
                   }
                 }
               }
@@ -1268,12 +1960,28 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["status", "code", "message"],
+                  "required": [
+                    "status",
+                    "code",
+                    "message"
+                  ],
                   "properties": {
-                    "status": { "type": "string", "example": "error" },
-                    "code": { "type": "string", "example": "UNAUTHORIZED" },
-                    "message": { "type": "string", "example": "Token autentikasi wajib disertakan." },
-                    "errors": { "type": "object", "nullable": true }
+                    "status": {
+                      "type": "string",
+                      "example": "error"
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "UNAUTHORIZED"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Token autentikasi wajib disertakan."
+                    },
+                    "errors": {
+                      "type": "object",
+                      "nullable": true
+                    }
                   }
                 }
               }
@@ -1285,12 +1993,31 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["status", "code", "message"],
+                  "required": [
+                    "status",
+                    "code",
+                    "message"
+                  ],
                   "properties": {
-                    "status": { "type": "string", "example": "error" },
-                    "code": { "type": "string", "example": "VALIDATION_ERROR" },
-                    "message": { "type": "string", "example": "Kata sandi saat ini tidak sesuai." },
-                    "errors": { "type": "object", "additionalProperties": { "type": "string" }, "nullable": true }
+                    "status": {
+                      "type": "string",
+                      "example": "error"
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "VALIDATION_ERROR"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Kata sandi saat ini tidak sesuai."
+                    },
+                    "errors": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      },
+                      "nullable": true
+                    }
                   }
                 }
               }
@@ -1301,23 +2028,1396 @@
             "headers": {
               "Retry-After": {
                 "description": "Detik tunggu sebelum mencoba ulang",
-                "schema": { "type": "integer", "example": 60 }
+                "schema": {
+                  "type": "integer",
+                  "example": 60
+                }
               }
             },
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["status", "code", "message"],
+                  "required": [
+                    "status",
+                    "code",
+                    "message"
+                  ],
                   "properties": {
-                    "status": { "type": "string", "example": "error" },
-                    "code": { "type": "string", "example": "RATE_LIMIT_EXCEEDED" },
-                    "message": { "type": "string", "example": "Terlalu banyak permintaan." },
-                    "errors": { "type": "object", "nullable": true }
+                    "status": {
+                      "type": "string",
+                      "example": "error"
+                    },
+                    "code": {
+                      "type": "string",
+                      "example": "RATE_LIMIT_EXCEEDED"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Terlalu banyak permintaan."
+                    },
+                    "errors": {
+                      "type": "object",
+                      "nullable": true
+                    }
                   }
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/v1/profile": {
+      "get": {
+        "tags": [
+          "Profile"
+        ],
+        "summary": "Ambil profil pengguna yang sedang login",
+        "description": "Mengembalikan biodata ter-sanitasi untuk pengguna terautentikasi (Customer, Staff, atau Owner) dengan header Cache-Control: no-store.",
+        "operationId": "getProfile",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Profil pengguna berhasil dimuat",
+            "headers": {
+              "Cache-Control": {
+                "description": "Menonaktifkan cache data sensitif pengguna",
+                "schema": {
+                  "type": "string",
+                  "example": "no-store"
+                }
+              },
+              "Pragma": {
+                "description": "Kompatibilitas HTTP/1.0 no-cache",
+                "schema": {
+                  "type": "string",
+                  "example": "no-cache"
+                }
+              },
+              "X-RateLimit-Limit": {
+                "description": "Batas permintaan API per menit",
+                "schema": {
+                  "type": "integer",
+                  "example": 60
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "data",
+                    "links"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Profil pengguna berhasil dimuat."
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/UserProfile"
+                    },
+                    "links": {
+                      "type": "object",
+                      "properties": {
+                        "self": {
+                          "type": "string",
+                          "example": "/api/v1/profile"
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "status": "success",
+                  "message": "Profil pengguna berhasil dimuat.",
+                  "data": {
+                    "id": 15,
+                    "name": "Dewi Anggrek",
+                    "email": "dewi.anggrek@example.com",
+                    "phone": "6281299990001",
+                    "role": "customer",
+                    "is_active": true,
+                    "created_at": "2026-12-04T10:00:00+07:00"
+                  },
+                  "links": {
+                    "self": "/api/v1/profile"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimitError"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Profile"
+        ],
+        "summary": "Perbarui nama dan nomor telepon profil pengguna",
+        "description": "Memperbarui name dan opsional phone untuk pengguna aktif (Customer, Staff, Owner). Field email dan role bersifat read-only. Jika key phone tidak dikirim, nilai lama dipertahankan; jika null atau string kosong, phone dikosongkan menjadi null.",
+        "operationId": "updateProfile",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "Biodata profil yang dapat diperbarui",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProfileRequest"
+              },
+              "example": {
+                "name": "Dewi Anggrek",
+                "phone": "6281299990001"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Profil pengguna berhasil diperbarui",
+            "headers": {
+              "Cache-Control": {
+                "description": "Menonaktifkan cache data sensitif pengguna",
+                "schema": {
+                  "type": "string",
+                  "example": "no-store"
+                }
+              },
+              "Pragma": {
+                "description": "Kompatibilitas HTTP/1.0 no-cache",
+                "schema": {
+                  "type": "string",
+                  "example": "no-cache"
+                }
+              },
+              "X-RateLimit-Limit": {
+                "description": "Batas permintaan API per menit",
+                "schema": {
+                  "type": "integer",
+                  "example": 60
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "data",
+                    "links"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Profil pengguna berhasil diperbarui."
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/UserProfile"
+                    },
+                    "links": {
+                      "type": "object",
+                      "properties": {
+                        "self": {
+                          "type": "string",
+                          "example": "/api/v1/profile"
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "status": "success",
+                  "message": "Profil pengguna berhasil diperbarui.",
+                  "data": {
+                    "id": 15,
+                    "name": "Dewi Anggrek",
+                    "email": "dewi.anggrek@example.com",
+                    "phone": "6281299990001",
+                    "role": "customer",
+                    "is_active": true,
+                    "created_at": "2026-12-04T10:00:00+07:00"
+                  },
+                  "links": {
+                    "self": "/api/v1/profile"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequestError"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedError"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimitError"
+          }
+        }
+      }
+    },
+    "/api/v1/regions/provinces": {
+      "get": {
+        "tags": [
+          "Regions"
+        ],
+        "summary": "Ambil daftar provinsi resmi (cached MySQL)",
+        "description": "Mengembalikan daftar provinsi dari cache MySQL CI4 (TTL 30 hari) atau mengambil dari RajaOngkir Komerce V2 saat cache miss dengan fallback stale-if-error.",
+        "operationId": "listProvinces",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Daftar provinsi berhasil dimuat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "data",
+                    "links"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Daftar provinsi berhasil dimuat."
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/RegionItem"
+                      }
+                    },
+                    "links": {
+                      "type": "object",
+                      "properties": {
+                        "self": {
+                          "type": "string",
+                          "example": "/api/v1/regions/provinces"
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "status": "success",
+                  "message": "Daftar provinsi berhasil dimuat.",
+                  "data": [
+                    {
+                      "id": 10,
+                      "name": "JAWA TENGAH"
+                    }
+                  ],
+                  "links": {
+                    "self": "/api/v1/regions/provinces"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "description": "Cache wilayah terautentikasi",
+                "schema": {
+                  "type": "string",
+                  "example": "private, max-age=3600"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimitError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailableError"
+          }
+        }
+      }
+    },
+    "/api/v1/regions/cities": {
+      "get": {
+        "tags": [
+          "Regions"
+        ],
+        "summary": "Ambil daftar kota/kabupaten berdasarkan province_id",
+        "description": "Memvalidasi province_id terhadap daftar provinsi resmi sebelum membaca cache MySQL atau memanggil RajaOngkir Komerce V2 (anti-cache penetration).",
+        "operationId": "listCitiesByProvince",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "province_id",
+            "in": "query",
+            "required": true,
+            "description": "ID provinsi resmi RajaOngkir (bilangan bulat positif)",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "example": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Daftar kota/kabupaten berhasil dimuat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "data",
+                    "links"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Daftar kota/kabupaten berhasil dimuat."
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/RegionItem"
+                      }
+                    },
+                    "links": {
+                      "type": "object",
+                      "properties": {
+                        "self": {
+                          "type": "string",
+                          "example": "/api/v1/regions/cities?province_id=10"
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "status": "success",
+                  "message": "Daftar kota/kabupaten berhasil dimuat.",
+                  "data": [
+                    {
+                      "id": 101,
+                      "name": "KAB. CILACAP"
+                    }
+                  ],
+                  "links": {
+                    "self": "/api/v1/regions/cities?province_id=10"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "description": "Cache wilayah terautentikasi",
+                "schema": {
+                  "type": "string",
+                  "example": "private, max-age=3600"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedError"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimitError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailableError"
+          }
+        }
+      }
+    },
+    "/api/v1/regions/subdistricts": {
+      "get": {
+        "tags": [
+          "Regions"
+        ],
+        "summary": "Ambil daftar kecamatan berdasarkan city_id",
+        "description": "Mengambil daftar kecamatan untuk city_id yang sudah ter-cache. Dapat menerima parameter opsional province_id untuk cold-cache self-healing (memuat cache kota induk bila belum tersedia, mis. saat membuka layar Edit Alamat).",
+        "operationId": "listSubdistrictsByCity",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "city_id",
+            "in": "query",
+            "required": true,
+            "description": "ID kota/kabupaten resmi RajaOngkir (bilangan bulat positif)",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "example": 101
+            }
+          },
+          {
+            "name": "province_id",
+            "in": "query",
+            "required": false,
+            "description": "ID provinsi induk opsional untuk self-healing cache kota pada cold cache",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "example": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Daftar kecamatan berhasil dimuat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "data",
+                    "links"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Daftar kecamatan berhasil dimuat."
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/RegionItem"
+                      }
+                    },
+                    "links": {
+                      "type": "object",
+                      "properties": {
+                        "self": {
+                          "type": "string",
+                          "example": "/api/v1/regions/subdistricts?city_id=101"
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "status": "success",
+                  "message": "Daftar kecamatan berhasil dimuat.",
+                  "data": [
+                    {
+                      "id": 1001,
+                      "name": "CILACAP SELATAN"
+                    }
+                  ],
+                  "links": {
+                    "self": "/api/v1/regions/subdistricts?city_id=101"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "description": "Cache wilayah terautentikasi",
+                "schema": {
+                  "type": "string",
+                  "example": "private, max-age=3600"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedError"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimitError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailableError"
+          }
+        }
+      }
+    },
+    "/api/v1/addresses": {
+      "get": {
+        "tags": [
+          "Addresses"
+        ],
+        "summary": "Ambil daftar seluruh alamat milik Customer aktif",
+        "description": "Mengembalikan flat list maksimal 10 alamat milik Customer terurut dengan alamat utama di posisi teratas. Dibatasi khusus role customer (Staff/Owner ditolak 403).",
+        "operationId": "listCustomerAddresses",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Daftar alamat berhasil dimuat",
+            "headers": {
+              "Cache-Control": {
+                "description": "Menonaktifkan cache data sensitif pengguna",
+                "schema": {
+                  "type": "string",
+                  "example": "no-store"
+                }
+              },
+              "Pragma": {
+                "description": "Kompatibilitas HTTP/1.0 no-cache",
+                "schema": {
+                  "type": "string",
+                  "example": "no-cache"
+                }
+              },
+              "X-RateLimit-Limit": {
+                "description": "Batas permintaan endpoint alamat per menit",
+                "schema": {
+                  "type": "integer",
+                  "example": 30
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "data",
+                    "links"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Daftar alamat berhasil dimuat."
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/UserAddress"
+                      }
+                    },
+                    "links": {
+                      "type": "object",
+                      "properties": {
+                        "self": {
+                          "type": "string",
+                          "example": "/api/v1/addresses"
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "status": "success",
+                  "message": "Daftar alamat berhasil dimuat.",
+                  "data": [
+                    {
+                      "id": 1,
+                      "label": "Rumah",
+                      "recipient_name": "Dewi Anggrek",
+                      "recipient_phone": "081299990001",
+                      "province_id": 10,
+                      "province_name": "JAWA TENGAH",
+                      "city_id": 101,
+                      "city_name": "KAB. CILACAP",
+                      "subdistrict_id": 1001,
+                      "subdistrict_name": "CILACAP SELATAN",
+                      "postal_code": "53211",
+                      "full_address": "Jl. Anggrek No. 12",
+                      "handling_notes": "Taruh di teras teduh",
+                      "is_default": true,
+                      "created_at": "2026-12-06T10:00:00+07:00",
+                      "updated_at": "2026-12-06T10:00:00+07:00"
+                    }
+                  ],
+                  "links": {
+                    "self": "/api/v1/addresses"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedError"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimitError"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Addresses"
+        ],
+        "summary": "Tambah alamat baru ke Buku Alamat Customer",
+        "description": "Memverifikasi hierarki wilayah terhadap cache RajaOngkir di server, memberlakukan batas maksimal 10 alamat per akun, dan menjaga tepat 1 alamat utama secara atomik (alamat pertama otomatis menjadi utama).",
+        "operationId": "createCustomerAddress",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "Payload alamat pengiriman baru milik Customer",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpsertAddressRequest"
+              },
+              "example": {
+                "label": "Rumah",
+                "recipient_name": "Dewi Anggrek",
+                "recipient_phone": "081299990001",
+                "province_id": 10,
+                "city_id": 101,
+                "subdistrict_id": 1001,
+                "postal_code": "53211",
+                "full_address": "Jl. Anggrek No. 12, RT 02 RW 04",
+                "handling_notes": "Taruh di teras teduh",
+                "is_default": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Alamat baru berhasil ditambahkan",
+            "headers": {
+              "Cache-Control": {
+                "description": "Menonaktifkan cache data sensitif pengguna",
+                "schema": {
+                  "type": "string",
+                  "example": "no-store"
+                }
+              },
+              "Pragma": {
+                "description": "Kompatibilitas HTTP/1.0 no-cache",
+                "schema": {
+                  "type": "string",
+                  "example": "no-cache"
+                }
+              },
+              "X-RateLimit-Limit": {
+                "description": "Batas permintaan endpoint alamat per menit",
+                "schema": {
+                  "type": "integer",
+                  "example": 30
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "data",
+                    "links"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Alamat berhasil ditambahkan."
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/UserAddress"
+                    },
+                    "links": {
+                      "type": "object",
+                      "properties": {
+                        "self": {
+                          "type": "string",
+                          "example": "/api/v1/addresses/1"
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "status": "success",
+                  "message": "Alamat berhasil ditambahkan.",
+                  "data": {
+                    "id": 1,
+                    "label": "Rumah",
+                    "recipient_name": "Dewi Anggrek",
+                    "recipient_phone": "081299990001",
+                    "province_id": 10,
+                    "province_name": "JAWA TENGAH",
+                    "city_id": 101,
+                    "city_name": "KAB. CILACAP",
+                    "subdistrict_id": 1001,
+                    "subdistrict_name": "CILACAP SELATAN",
+                    "postal_code": "53211",
+                    "full_address": "Jl. Anggrek No. 12",
+                    "handling_notes": "Taruh di teras teduh",
+                    "is_default": true,
+                    "created_at": "2026-12-06T10:00:00+07:00",
+                    "updated_at": "2026-12-06T10:00:00+07:00"
+                  },
+                  "links": {
+                    "self": "/api/v1/addresses/1"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequestError"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedError"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenError"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimitError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailableError"
+          }
+        }
+      }
+    },
+    "/api/v1/addresses/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "ID unik alamat milik Customer",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "example": 1
+          }
+        }
+      ],
+      "get": {
+        "tags": [
+          "Addresses"
+        ],
+        "summary": "Ambil detail satu alamat milik Customer",
+        "description": "Mengembalikan detail alamat bila dimiliki oleh Customer aktif; mengembalikan 404 NOT_FOUND seragam bila tidak ditemukan atau milik pengguna lain (anti-IDOR).",
+        "operationId": "getCustomerAddressById",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Detail alamat berhasil dimuat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "data",
+                    "links"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Detail alamat berhasil dimuat."
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/UserAddress"
+                    },
+                    "links": {
+                      "type": "object",
+                      "properties": {
+                        "self": {
+                          "type": "string",
+                          "example": "/api/v1/addresses/1"
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "status": "success",
+                  "message": "Detail alamat berhasil dimuat.",
+                  "data": {
+                    "id": 1,
+                    "label": "Rumah",
+                    "recipient_name": "Dewi Anggrek",
+                    "recipient_phone": "081299990001",
+                    "province_id": 10,
+                    "province_name": "JAWA TENGAH",
+                    "city_id": 101,
+                    "city_name": "KAB. CILACAP",
+                    "subdistrict_id": 1001,
+                    "subdistrict_name": "CILACAP SELATAN",
+                    "postal_code": "53211",
+                    "full_address": "Jl. Anggrek No. 12",
+                    "handling_notes": "Taruh di teras teduh",
+                    "is_default": true,
+                    "created_at": "2026-12-06T10:00:00+07:00",
+                    "updated_at": "2026-12-06T10:00:00+07:00"
+                  },
+                  "links": {
+                    "self": "/api/v1/addresses/1"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "description": "Menonaktifkan cache data sensitif pengguna",
+                "schema": {
+                  "type": "string",
+                  "example": "no-store"
+                }
+              },
+              "Pragma": {
+                "description": "Kompatibilitas HTTP/1.0 no-cache",
+                "schema": {
+                  "type": "string",
+                  "example": "no-cache"
+                }
+              },
+              "X-RateLimit-Limit": {
+                "description": "Batas permintaan endpoint alamat per menit",
+                "schema": {
+                  "type": "integer",
+                  "example": 30
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedError"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenError"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimitError"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Addresses"
+        ],
+        "summary": "Perbarui alamat milik Customer",
+        "description": "Memperbarui rincian alamat dan snapshot wilayah terverifikasi. Menolak 422 bila alamat berstatus utama dikirim is_default: false secara langsung; jika key is_default absen, status lama dipertahankan.",
+        "operationId": "updateCustomerAddress",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "Data pembaruan alamat Customer",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpsertAddressRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Alamat berhasil diperbarui",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "data",
+                    "links"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Alamat berhasil diperbarui."
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/UserAddress"
+                    },
+                    "links": {
+                      "type": "object",
+                      "properties": {
+                        "self": {
+                          "type": "string",
+                          "example": "/api/v1/addresses/1"
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "status": "success",
+                  "message": "Alamat berhasil diperbarui.",
+                  "data": {
+                    "id": 1,
+                    "label": "Rumah",
+                    "recipient_name": "Dewi Anggrek",
+                    "recipient_phone": "081299990001",
+                    "province_id": 10,
+                    "province_name": "JAWA TENGAH",
+                    "city_id": 101,
+                    "city_name": "KAB. CILACAP",
+                    "subdistrict_id": 1001,
+                    "subdistrict_name": "CILACAP SELATAN",
+                    "postal_code": "53211",
+                    "full_address": "Jl. Anggrek No. 12",
+                    "handling_notes": "Taruh di teras teduh",
+                    "is_default": true,
+                    "created_at": "2026-12-06T10:00:00+07:00",
+                    "updated_at": "2026-12-06T10:00:00+07:00"
+                  },
+                  "links": {
+                    "self": "/api/v1/addresses/1"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "description": "Menonaktifkan cache data sensitif pengguna",
+                "schema": {
+                  "type": "string",
+                  "example": "no-store"
+                }
+              },
+              "Pragma": {
+                "description": "Kompatibilitas HTTP/1.0 no-cache",
+                "schema": {
+                  "type": "string",
+                  "example": "no-cache"
+                }
+              },
+              "X-RateLimit-Limit": {
+                "description": "Batas permintaan endpoint alamat per menit",
+                "schema": {
+                  "type": "integer",
+                  "example": 30
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequestError"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedError"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenError"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundError"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimitError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailableError"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Addresses"
+        ],
+        "summary": "Hapus alamat milik Customer",
+        "description": "Menghapus alamat secara permanen (hard delete). Bila alamat yang dihapus adalah alamat utama, sistem otomatis mempromosikan alamat tersisa terbaru menjadi alamat utama secara atomik.",
+        "operationId": "deleteCustomerAddress",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Alamat berhasil dihapus",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "data",
+                    "links"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Alamat berhasil dihapus."
+                    },
+                    "data": {
+                      "type": "object",
+                      "nullable": true,
+                      "example": null
+                    },
+                    "links": {
+                      "type": "object",
+                      "properties": {
+                        "self": {
+                          "type": "string",
+                          "example": "/api/v1/addresses/1"
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "status": "success",
+                  "message": "Alamat berhasil dihapus.",
+                  "data": null,
+                  "links": {
+                    "self": "/api/v1/addresses/1"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "description": "Menonaktifkan cache data sensitif pengguna",
+                "schema": {
+                  "type": "string",
+                  "example": "no-store"
+                }
+              },
+              "Pragma": {
+                "description": "Kompatibilitas HTTP/1.0 no-cache",
+                "schema": {
+                  "type": "string",
+                  "example": "no-cache"
+                }
+              },
+              "X-RateLimit-Limit": {
+                "description": "Batas permintaan endpoint alamat per menit",
+                "schema": {
+                  "type": "integer",
+                  "example": 30
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedError"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenError"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimitError"
+          }
+        }
+      }
+    },
+    "/api/v1/addresses/{id}/default": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "ID alamat yang akan ditetapkan sebagai alamat utama",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "example": 2
+          }
+        }
+      ],
+      "patch": {
+        "tags": [
+          "Addresses"
+        ],
+        "summary": "Tetapkan alamat sebagai Alamat Utama Customer",
+        "description": "Memindahkan status is_default=true ke alamat target dalam satu transaksi atomik sehingga tepat satu alamat utama selalu terjaga.",
+        "operationId": "setDefaultCustomerAddress",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Alamat utama berhasil diperbarui",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "data",
+                    "links"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Alamat utama berhasil diperbarui."
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/UserAddress"
+                    },
+                    "links": {
+                      "type": "object",
+                      "properties": {
+                        "self": {
+                          "type": "string",
+                          "example": "/api/v1/addresses/2"
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "status": "success",
+                  "message": "Alamat utama berhasil diperbarui.",
+                  "data": {
+                    "id": 2,
+                    "label": "Kantor",
+                    "recipient_name": "Dewi Anggrek",
+                    "recipient_phone": "081299990001",
+                    "province_id": 10,
+                    "province_name": "JAWA TENGAH",
+                    "city_id": 101,
+                    "city_name": "KAB. CILACAP",
+                    "subdistrict_id": 1001,
+                    "subdistrict_name": "CILACAP SELATAN",
+                    "postal_code": "53211",
+                    "full_address": "Jl. Melati No. 5",
+                    "handling_notes": null,
+                    "is_default": true,
+                    "created_at": "2026-12-06T10:00:00+07:00",
+                    "updated_at": "2026-12-06T10:05:00+07:00"
+                  },
+                  "links": {
+                    "self": "/api/v1/addresses/2"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "description": "Menonaktifkan cache data sensitif pengguna",
+                "schema": {
+                  "type": "string",
+                  "example": "no-store"
+                }
+              },
+              "Pragma": {
+                "description": "Kompatibilitas HTTP/1.0 no-cache",
+                "schema": {
+                  "type": "string",
+                  "example": "no-cache"
+                }
+              },
+              "X-RateLimit-Limit": {
+                "description": "Batas permintaan endpoint alamat per menit",
+                "schema": {
+                  "type": "integer",
+                  "example": 30
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedError"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenError"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimitError"
+          }
+        }
+      }
+    },
+    "/api/v1/store/help": {
+      "get": {
+        "tags": [
+          "Store"
+        ],
+        "summary": "Ambil informasi kontak bantuan publik toko",
+        "description": "Endpoint publik (dapat diakses Guest & Customer) yang mengembalikan nama toko, nomor WhatsApp ternormalisasi, tautan wa.me, dan alamat gerai fisik tanpa membocorkan konfigurasi operasional internal.",
+        "operationId": "getPublicStoreHelp",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Informasi bantuan toko berhasil dimuat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "data",
+                    "links"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Informasi bantuan toko berhasil dimuat."
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/StoreHelpData"
+                    },
+                    "links": {
+                      "type": "object",
+                      "properties": {
+                        "self": {
+                          "type": "string",
+                          "example": "/api/v1/store/help"
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "status": "success",
+                  "message": "Informasi bantuan toko berhasil dimuat.",
+                  "data": {
+                    "store_name": "Tunas Mekar Jaya",
+                    "whatsapp_number": "6281200000000",
+                    "whatsapp_url": "https://wa.me/6281200000000",
+                    "store_address": "Cilacap, Jawa Tengah"
+                  },
+                  "links": {
+                    "self": "/api/v1/store/help"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "description": "Cache publik singkat info bantuan",
+                "schema": {
+                  "type": "string",
+                  "example": "public, max-age=300"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimitError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailableError"
           }
         }
       }
@@ -1336,7 +3436,11 @@
       "RegisterRequest": {
         "type": "object",
         "description": "Payload pendaftaran akun Customer baru",
-        "required": ["name", "email", "password"],
+        "required": [
+          "name",
+          "email",
+          "password"
+        ],
         "properties": {
           "name": {
             "type": "string",
@@ -1373,7 +3477,10 @@
       "LoginRequest": {
         "type": "object",
         "description": "Payload kredensial login pengguna (Customer, Staff, Owner)",
-        "required": ["email", "password"],
+        "required": [
+          "email",
+          "password"
+        ],
         "properties": {
           "email": {
             "type": "string",
@@ -1396,7 +3503,9 @@
       "RefreshTokenRequest": {
         "type": "object",
         "description": "Payload permintaan rotasi atau pencabutan refresh token",
-        "required": ["refresh_token"],
+        "required": [
+          "refresh_token"
+        ],
         "properties": {
           "refresh_token": {
             "type": "string",
@@ -1412,7 +3521,9 @@
       "ForgotPasswordRequest": {
         "type": "object",
         "description": "Payload permintaan kode OTP reset kata sandi",
-        "required": ["email"],
+        "required": [
+          "email"
+        ],
         "properties": {
           "email": {
             "type": "string",
@@ -1426,7 +3537,11 @@
       "ResetPasswordRequest": {
         "type": "object",
         "description": "Payload verifikasi OTP 6 digit dan penetapan kata sandi baru",
-        "required": ["email", "otp", "new_password"],
+        "required": [
+          "email",
+          "otp",
+          "new_password"
+        ],
         "properties": {
           "email": {
             "type": "string",
@@ -1455,7 +3570,10 @@
       "ChangePasswordRequest": {
         "type": "object",
         "description": "Payload perubahan kata sandi bagi pengguna terautentikasi",
-        "required": ["current_password", "new_password"],
+        "required": [
+          "current_password",
+          "new_password"
+        ],
         "properties": {
           "current_password": {
             "type": "string",
@@ -1480,7 +3598,15 @@
       "UserProfile": {
         "type": "object",
         "description": "Profil pengguna ter-sanitasi (tidak pernah memuat password_hash maupun token_version)",
-        "required": ["id", "name", "email", "phone", "role", "is_active", "created_at"],
+        "required": [
+          "id",
+          "name",
+          "email",
+          "phone",
+          "role",
+          "is_active",
+          "created_at"
+        ],
         "properties": {
           "id": {
             "type": "integer",
@@ -1507,7 +3633,11 @@
           "role": {
             "type": "string",
             "description": "Peran RBAC pengguna (customer | staff | owner)",
-            "enum": ["customer", "staff", "owner"],
+            "enum": [
+              "customer",
+              "staff",
+              "owner"
+            ],
             "example": "customer"
           },
           "is_active": {
@@ -1526,7 +3656,12 @@
       "TokenPairData": {
         "type": "object",
         "description": "Pasangan token autentikasi JWT (password-equivalent secret, wajib disimpan di flutter_secure_storage)",
-        "required": ["access_token", "refresh_token", "token_type", "expires_in"],
+        "required": [
+          "access_token",
+          "refresh_token",
+          "token_type",
+          "expires_in"
+        ],
         "properties": {
           "access_token": {
             "type": "string",
@@ -1543,7 +3678,9 @@
           "token_type": {
             "type": "string",
             "description": "Tipe skema otorisasi HTTP Bearer (password-protected bearer header)",
-            "enum": ["Bearer"],
+            "enum": [
+              "Bearer"
+            ],
             "example": "Bearer"
           },
           "expires_in": {
@@ -1562,7 +3699,9 @@
           },
           {
             "type": "object",
-            "required": ["user"],
+            "required": [
+              "user"
+            ],
             "properties": {
               "user": {
                 "$ref": "#/components/schemas/UserProfile"
@@ -1589,7 +3728,11 @@
       "HealthData": {
         "type": "object",
         "description": "Metadata operasional layanan API",
-        "required": ["service", "version", "timestamp"],
+        "required": [
+          "service",
+          "version",
+          "timestamp"
+        ],
         "properties": {
           "service": {
             "type": "string",
@@ -1612,7 +3755,12 @@
       "HealthResponse": {
         "type": "object",
         "description": "Struktur respons standar untuk pemeriksaan kesehatan layanan",
-        "required": ["status", "message", "data", "links"],
+        "required": [
+          "status",
+          "message",
+          "data",
+          "links"
+        ],
         "properties": {
           "status": {
             "type": "string",
@@ -1643,7 +3791,11 @@
       "ErrorResponse": {
         "type": "object",
         "description": "Struktur respons error standar dengan kode granular dan detail per field",
-        "required": ["status", "code", "message"],
+        "required": [
+          "status",
+          "code",
+          "message"
+        ],
         "properties": {
           "status": {
             "type": "string",
@@ -1690,7 +3842,12 @@
       "PaginationMeta": {
         "type": "object",
         "description": "Metadata paginasi standar untuk seluruh endpoint daftar (katalog, pesanan, ulasan) mulai Epik 1–3",
-        "required": ["page", "perPage", "total", "totalPages"],
+        "required": [
+          "page",
+          "perPage",
+          "total",
+          "totalPages"
+        ],
         "properties": {
           "page": {
             "type": "integer",
@@ -1716,6 +3873,271 @@
             "description": "Total jumlah halaman",
             "minimum": 0,
             "example": 3
+          }
+        }
+      },
+      "UpdateProfileRequest": {
+        "type": "object",
+        "description": "Payload pembaruan biodata profil pengguna aktif",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Nama lengkap pengguna tanpa karakter kontrol",
+            "minLength": 2,
+            "maxLength": 120,
+            "example": "Dewi Anggrek"
+          },
+          "phone": {
+            "type": "string",
+            "description": "Nomor telepon/WhatsApp (opsional; kirim null atau string kosong untuk mengosongkan; bila key absen maka nilai lama dipertahankan)",
+            "minLength": 8,
+            "maxLength": 20,
+            "nullable": true,
+            "example": "6281299990001"
+          }
+        }
+      },
+      "RegionItem": {
+        "type": "object",
+        "description": "Item wilayah administratif resmi Indonesia dari RajaOngkir Komerce V2",
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "ID resmi wilayah RajaOngkir (region_id)",
+            "example": 101
+          },
+          "name": {
+            "type": "string",
+            "description": "Nama wilayah administratif",
+            "example": "KAB. CILACAP"
+          }
+        }
+      },
+      "UpsertAddressRequest": {
+        "type": "object",
+        "description": "Payload tambah atau ubah alamat pada Buku Alamat Customer",
+        "required": [
+          "recipient_name",
+          "recipient_phone",
+          "province_id",
+          "city_id",
+          "subdistrict_id",
+          "full_address"
+        ],
+        "properties": {
+          "label": {
+            "type": "string",
+            "description": "Label lokasi opsional (mis. Rumah, Kantor)",
+            "maxLength": 60,
+            "nullable": true,
+            "example": "Rumah"
+          },
+          "recipient_name": {
+            "type": "string",
+            "description": "Nama lengkap penerima paket",
+            "minLength": 2,
+            "maxLength": 120,
+            "example": "Dewi Anggrek"
+          },
+          "recipient_phone": {
+            "type": "string",
+            "description": "Nomor telepon aktif penerima (minimal 8 digit)",
+            "minLength": 8,
+            "maxLength": 20,
+            "example": "081299990001"
+          },
+          "province_id": {
+            "type": "integer",
+            "description": "ID provinsi resmi RajaOngkir",
+            "minimum": 1,
+            "example": 10
+          },
+          "city_id": {
+            "type": "integer",
+            "description": "ID kota/kabupaten resmi RajaOngkir",
+            "minimum": 1,
+            "example": 101
+          },
+          "subdistrict_id": {
+            "type": "integer",
+            "description": "ID kecamatan resmi RajaOngkir",
+            "minimum": 1,
+            "example": 1001
+          },
+          "postal_code": {
+            "type": "string",
+            "description": "Kode pos 5 digit (opsional)",
+            "pattern": "^\\d{5}$",
+            "nullable": true,
+            "example": "53211"
+          },
+          "full_address": {
+            "type": "string",
+            "description": "Alamat jalan lengkap beserta patokan",
+            "minLength": 5,
+            "maxLength": 1000,
+            "example": "Jl. Anggrek No. 12, RT 02 RW 04"
+          },
+          "handling_notes": {
+            "type": "string",
+            "description": "Catatan penanganan khusus tanaman hidup untuk kurir (opsional)",
+            "maxLength": 255,
+            "nullable": true,
+            "example": "Taruh di tempat teduh"
+          },
+          "is_default": {
+            "type": "boolean",
+            "description": "Penanda alamat utama; wajib boolean asli JSON (opsional pada PUT kecuali alamat utama tidak boleh diset false langsung)",
+            "example": true
+          }
+        }
+      },
+      "UserAddress": {
+        "type": "object",
+        "description": "Objek alamat tersimpan Customer dengan snapshot nama wilayah terverifikasi server",
+        "required": [
+          "id",
+          "label",
+          "recipient_name",
+          "recipient_phone",
+          "province_id",
+          "province_name",
+          "city_id",
+          "city_name",
+          "subdistrict_id",
+          "subdistrict_name",
+          "postal_code",
+          "full_address",
+          "handling_notes",
+          "is_default",
+          "created_at",
+          "updated_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "ID unik alamat",
+            "example": 1
+          },
+          "label": {
+            "type": "string",
+            "nullable": true,
+            "description": "Label singkat lokasi",
+            "example": "Rumah"
+          },
+          "recipient_name": {
+            "type": "string",
+            "description": "Nama penerima",
+            "example": "Dewi Anggrek"
+          },
+          "recipient_phone": {
+            "type": "string",
+            "description": "Nomor telepon penerima",
+            "example": "081299990001"
+          },
+          "province_id": {
+            "type": "integer",
+            "description": "ID provinsi RajaOngkir",
+            "example": 10
+          },
+          "province_name": {
+            "type": "string",
+            "description": "Nama provinsi terverifikasi server",
+            "example": "JAWA TENGAH"
+          },
+          "city_id": {
+            "type": "integer",
+            "description": "ID kota/kabupaten RajaOngkir",
+            "example": 101
+          },
+          "city_name": {
+            "type": "string",
+            "description": "Nama kota/kabupaten terverifikasi server",
+            "example": "KAB. CILACAP"
+          },
+          "subdistrict_id": {
+            "type": "integer",
+            "description": "ID kecamatan RajaOngkir",
+            "example": 1001
+          },
+          "subdistrict_name": {
+            "type": "string",
+            "description": "Nama kecamatan terverifikasi server",
+            "example": "CILACAP SELATAN"
+          },
+          "postal_code": {
+            "type": "string",
+            "nullable": true,
+            "description": "Kode pos 5 digit",
+            "example": "53211"
+          },
+          "full_address": {
+            "type": "string",
+            "description": "Alamat jalan lengkap",
+            "example": "Jl. Anggrek No. 12, RT 02 RW 04"
+          },
+          "handling_notes": {
+            "type": "string",
+            "nullable": true,
+            "description": "Catatan penanganan khusus tanaman",
+            "example": "Taruh di tempat teduh"
+          },
+          "is_default": {
+            "type": "boolean",
+            "description": "Penanda apakah alamat ini adalah alamat utama aktif",
+            "example": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Waktu pembuatan ISO-8601",
+            "example": "2026-12-06T10:00:00+07:00"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Waktu pembaruan terakhir ISO-8601",
+            "example": "2026-12-06T10:00:00+07:00"
+          }
+        }
+      },
+      "StoreHelpData": {
+        "type": "object",
+        "description": "Informasi kontak bantuan resmi toko untuk halaman Pusat Bantuan",
+        "required": [
+          "store_name",
+          "whatsapp_number",
+          "whatsapp_url",
+          "store_address"
+        ],
+        "properties": {
+          "store_name": {
+            "type": "string",
+            "description": "Nama resmi toko",
+            "example": "Tunas Mekar Jaya"
+          },
+          "whatsapp_number": {
+            "type": "string",
+            "description": "Nomor WhatsApp ternormalisasi berawalan 62",
+            "example": "6281200000000"
+          },
+          "whatsapp_url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Tautan langsung wa.me untuk dibuka di aplikasi",
+            "example": "https://wa.me/6281200000000"
+          },
+          "store_address": {
+            "type": "string",
+            "description": "Alamat gerai fisik toko",
+            "example": "Cilacap, Jawa Tengah"
           }
         }
       }
