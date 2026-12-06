@@ -1,44 +1,239 @@
+import 'dart:async';
+
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:tunas_mekar_jaya/core/network/auth_interceptor.dart';
+import 'package:tunas_mekar_jaya/core/network/dio_client.dart';
+import 'package:tunas_mekar_jaya/core/network/session_expiry_notifier.dart';
 import 'package:tunas_mekar_jaya/core/router/app_router.dart';
+import 'package:tunas_mekar_jaya/core/router/go_router_refresh_stream.dart';
+import 'package:tunas_mekar_jaya/core/storage/token_storage.dart';
 import 'package:tunas_mekar_jaya/core/theme/app_theme.dart';
+import 'package:tunas_mekar_jaya/features/auth/data/auth_remote_datasource.dart';
+import 'package:tunas_mekar_jaya/features/auth/data/auth_repository_impl.dart';
+import 'package:tunas_mekar_jaya/features/auth/domain/auth_repository.dart';
+import 'package:tunas_mekar_jaya/features/auth/presentation/cubit/auth_session_cubit.dart';
+import 'package:tunas_mekar_jaya/features/auth/presentation/cubit/auth_session_state.dart';
+import 'package:tunas_mekar_jaya/features/health/data/health_repository_impl.dart';
 import 'package:tunas_mekar_jaya/features/health/domain/health_repository.dart';
 
+/// Wadah DI terpusat untuk `main.dart` & fallback internal `TunasMekarJayaApp`.
+class AppAuthDependencies {
+  AppAuthDependencies._({
+    required this.dioClient,
+    required this.refreshDio,
+    required this.tokenStorage,
+    required this.sessionExpiryNotifier,
+    required this.authRepository,
+    required this.healthRepository,
+    required this.authSessionCubit,
+  });
+
+  final DioClient dioClient;
+  final Dio refreshDio;
+  final TokenStorage tokenStorage;
+  final SessionExpiryNotifier sessionExpiryNotifier;
+  final AuthRepository authRepository;
+  final HealthRepository healthRepository;
+  final AuthSessionCubit authSessionCubit;
+
+  factory AppAuthDependencies.create({
+    TokenStorage? tokenStorage,
+    SessionExpiryNotifier? sessionExpiryNotifier,
+    AuthSessionCubit? authSessionCubit,
+    HealthRepository? healthRepository,
+    Duration minSplashDuration = const Duration(milliseconds: 1200),
+  }) {
+    final resolvedStorage = tokenStorage ?? SecureTokenStorage();
+    final resolvedNotifier =
+        sessionExpiryNotifier ?? SessionExpiryNotifier();
+    final dioClient = DioClient();
+    final refreshDio = dioClient.createRefreshDio();
+
+    AuthSessionCubit? cubitHolder = authSessionCubit;
+    dioClient.dio.interceptors.add(
+      AuthInterceptor(
+        dio: dioClient.dio,
+        refreshDio: refreshDio,
+        tokenStorage: resolvedStorage,
+        sessionExpiryNotifier: resolvedNotifier,
+        shouldAttachAuth: () => cubitHolder?.shouldAttachAuth ?? true,
+      ),
+    );
+
+    final authRepo = AuthRepositoryImpl(
+      remoteDataSource: AuthRemoteDataSource(
+        dio: dioClient.dio,
+        refreshDio: refreshDio,
+      ),
+      tokenStorage: resolvedStorage,
+    );
+    final resolvedCubit = authSessionCubit ??
+        AuthSessionCubit(
+          repository: authRepo,
+          tokenStorage: resolvedStorage,
+          sessionExpiryNotifier: resolvedNotifier,
+          minSplashDuration: minSplashDuration,
+        );
+    cubitHolder = resolvedCubit;
+
+    return AppAuthDependencies._(
+      dioClient: dioClient,
+      refreshDio: refreshDio,
+      tokenStorage: resolvedStorage,
+      sessionExpiryNotifier: resolvedNotifier,
+      authRepository: authRepo,
+      healthRepository: healthRepository ?? HealthRepositoryImpl(dioClient.dio),
+      authSessionCubit: resolvedCubit,
+    );
+  }
+
+  Future<void> dispose({
+    required bool closeSessionCubit,
+    required bool disposeNotifier,
+  }) async {
+    dioClient.dio.close();
+    refreshDio.close();
+    if (closeSessionCubit) {
+      await authSessionCubit.close();
+    }
+    if (disposeNotifier) {
+      await sessionExpiryNotifier.dispose();
+    }
+  }
+}
+
+/// Root aplikasi Flutter terkunci Light Mode dengan DI & global session listener.
 class TunasMekarJayaApp extends StatefulWidget {
   const TunasMekarJayaApp({
     required this.healthRepository,
+    this.authRepository,
+    this.tokenStorage,
+    this.sessionExpiryNotifier,
+    this.authSessionCubit,
+    this.minSplashDuration = const Duration(milliseconds: 1200),
+    this.initialLocation,
     super.key,
   });
 
   final HealthRepository healthRepository;
+  final AuthRepository? authRepository;
+  final TokenStorage? tokenStorage;
+  final SessionExpiryNotifier? sessionExpiryNotifier;
+  final AuthSessionCubit? authSessionCubit;
+  final Duration minSplashDuration;
+  final String? initialLocation;
 
   @override
   State<TunasMekarJayaApp> createState() => _TunasMekarJayaAppState();
 }
 
 class _TunasMekarJayaAppState extends State<TunasMekarJayaApp> {
+  final GlobalKey<ScaffoldMessengerState> _scaffoldMessengerKey =
+      GlobalKey<ScaffoldMessengerState>();
+
+  AppAuthDependencies? _ownedDependencies;
+  SessionExpiryNotifier? _ownedExpiryNotifier;
+  AuthSessionCubit? _ownedSessionCubit;
+  late final AuthRepository _authRepository;
+  late final AuthSessionCubit _sessionCubit;
+  late final GoRouterRefreshStream _refreshStream;
   late final GoRouter _router;
 
   @override
   void initState() {
     super.initState();
-    _router = AppRouter.create(widget.healthRepository);
+
+    if (widget.authRepository == null) {
+      final deps = AppAuthDependencies.create(
+        tokenStorage: widget.tokenStorage,
+        sessionExpiryNotifier: widget.sessionExpiryNotifier,
+        authSessionCubit: widget.authSessionCubit,
+        healthRepository: widget.healthRepository,
+        minSplashDuration: widget.minSplashDuration,
+      );
+      _ownedDependencies = deps;
+      _authRepository = deps.authRepository;
+      _sessionCubit = deps.authSessionCubit;
+    } else {
+      final tokenStorage = widget.tokenStorage ?? SecureTokenStorage();
+      final expiryNotifier = widget.sessionExpiryNotifier ??
+          (_ownedExpiryNotifier = SessionExpiryNotifier());
+      _authRepository = widget.authRepository!;
+      _sessionCubit = widget.authSessionCubit ??
+          (_ownedSessionCubit = AuthSessionCubit(
+            repository: _authRepository,
+            tokenStorage: tokenStorage,
+            sessionExpiryNotifier: expiryNotifier,
+            minSplashDuration: widget.minSplashDuration,
+          ));
+    }
+
+    _refreshStream = GoRouterRefreshStream(_sessionCubit.stream);
+    _router = AppRouter.create(
+      authSessionCubit: _sessionCubit,
+      authRepository: _authRepository,
+      healthRepository: widget.healthRepository,
+      refreshListenable: _refreshStream,
+      scaffoldMessengerKey: _scaffoldMessengerKey,
+      initialLocation: widget.initialLocation,
+    );
+
+    if (_sessionCubit.state is AuthSessionBootstrapping) {
+      unawaited(_sessionCubit.bootstrap());
+    }
   }
 
   @override
   void dispose() {
     _router.dispose();
+    _refreshStream.dispose();
+    if (_ownedDependencies != null) {
+      unawaited(
+        _ownedDependencies!.dispose(
+          closeSessionCubit: widget.authSessionCubit == null,
+          disposeNotifier: widget.sessionExpiryNotifier == null,
+        ),
+      );
+    } else {
+      if (_ownedSessionCubit != null) {
+        unawaited(_ownedSessionCubit!.close());
+      }
+      if (_ownedExpiryNotifier != null) {
+        unawaited(_ownedExpiryNotifier!.dispose());
+      }
+    }
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp.router(
-      title: 'Tunas Mekar Jaya',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
-      themeMode: ThemeMode.light,
-      routerConfig: _router,
+    return BlocProvider<AuthSessionCubit>.value(
+      value: _sessionCubit,
+      child: BlocListener<AuthSessionCubit, AuthSessionState>(
+        listenWhen: (_, current) =>
+            current is AuthSessionGuest &&
+            current.notice != null &&
+            current.notice!.trim().isNotEmpty,
+        listener: (_, state) {
+          if (state is AuthSessionGuest && state.notice != null) {
+            _scaffoldMessengerKey.currentState?.showSnackBar(
+              SnackBar(content: Text(state.notice!)),
+            );
+            _sessionCubit.clearNotice();
+          }
+        },
+        child: MaterialApp.router(
+          title: 'Tunas Mekar Jaya',
+          debugShowCheckedModeBanner: false,
+          scaffoldMessengerKey: _scaffoldMessengerKey,
+          theme: AppTheme.light,
+          themeMode: ThemeMode.light,
+          routerConfig: _router,
+        ),
+      ),
     );
   }
 }

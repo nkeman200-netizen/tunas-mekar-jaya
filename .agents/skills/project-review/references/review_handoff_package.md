@@ -7,7 +7,10 @@
 
 DILARANG menutup respons audit dengan salam santai atau kalimat umum seperti "silakan buat PR dan kabari tech lead". AI WAJIB menyajikan seluruh komponen Handoff Package berikut secara utuh:
 
-* *Sinkronisasi Dokumen Roadmap (Roadmap Alignment Gate):* AI **WAJIB** secara otomatis memperbarui file `ROADMAP.md` di root proyek dengan mencentang item checklist (`- [x]`) yang berhasil diselesaikan oleh tiket ini. Dokumen roadmap adalah *North Star* proyek yang wajib selalu mencerminkan progres nyata di lapangan sebelum penyerahan PR.
+* *Sinkronisasi Dokumen Roadmap & Prasasti Epik (Roadmap Alignment Gate + Anti-Premature Parent Check):*
+  - AI **WAJIB** secara otomatis memperbarui `ROADMAP.md` di root proyek dengan mencentang item checklist (`- [x]`) yang berhasil diselesaikan oleh tiket ini.
+  - **Hukum Anti-Premature Parent Check (Khusus *Split-Story*):** Jika tiket ini adalah sub-bagian dari story yang dipecah (mis. `E1-S2a` dari induk `E1-S2`), AI **HANYA BOLEH** mencentang `- [x]` pada sub-bullet tiket ini (`E1-S2a`). AI **DILARANG KERAS** mencentang `- [x]` pada baris induk (`E1-S2`) sebelum **100% seluruh sub-bullet anaknya** berstatus `[x]`!
+  - **Sinkronisasi Prasasti Epik (`docs/epics/*.md` — WAJIB bila tiket terkait epik multi-fase):** Periksa direktori `docs/epics/`; jika tiket ini tercatat di berkas epik aktif, perbarui baris fasenya menjadi `- [x] **Fase N:** ... — Status: Selesai (Issue #[Nomor])`, tambahkan 1 baris ringkasan *handoff*/catatan fase berikutnya di `Log Perjalanan`, dan ubah frontmatter `status: "COMPLETED"` **hanya jika 100% seluruh fase di checklist sudah `[x]`**.
 * *Ringkasan Handoff Sesi Padat (Anti-Context Drift Antar-Tiket):* Sebelum draf PR, cantumkan tepat 3 butir padat (~5–8 baris, tanpa menyalin isi kode) agar sesi atau anggota tim berikutnya dapat melanjutkan tanpa membaca ulang obrolan panjang:
   1. **Keputusan Terkunci (*Decisions Made*):** 1–3 keputusan arsitektur/trade-off kunci yang disahkan pada tiket ini.
   2. **Artefak Fisik (*Artifact Paths*):** Daftar jalur file utama yang dibuat/diubah + path `docs/specs/issue-XX-...md`.
