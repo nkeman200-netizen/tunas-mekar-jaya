@@ -11,6 +11,7 @@ void main() {
       healthRepository: deps.healthRepository,
       authRepository: deps.authRepository,
       adminOpsRepository: deps.adminOpsRepository,
+      storefrontRepository: deps.storefrontRepository,
       tokenStorage: deps.tokenStorage,
       sessionExpiryNotifier: deps.sessionExpiryNotifier,
       authSessionCubit: deps.authSessionCubit,

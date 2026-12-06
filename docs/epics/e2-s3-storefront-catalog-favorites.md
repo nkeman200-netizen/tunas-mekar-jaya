@@ -1,7 +1,7 @@
 ---
 epic_name: "e2-s3-storefront-catalog-favorites"
 created_at: "2026-12-07"
-status: "IN_PROGRESS"
+status: "COMPLETED"
 milestone: "Epik 2: Dapur Operasional & Mesin Transaksi Inti"
 ---
 
@@ -29,8 +29,9 @@ Dipecah menjadi **2 fase atomik *Contract-First***:
 
 ## 3. Master Checklist Pelaksanaan
 - [x] **Fase 1 (`E2-S3a`):** Backend REST API Etalase Publik, Pencarian/Filter/Urutkan, Detail Produk, & Favorit + Migrasi `favorites` + kontrak `docs/api/openapi.json` — Status: Selesai (Issue #18)
-- [ ] **Fase 2 (`E2-S3b`):** Mobile Flutter Beranda Nyata, Eksplorasi Terpadu, Detail Produk, & Tab Favorit — Status: Menunggu Fase 1
+- [x] **Fase 2 (`E2-S3b`):** Mobile Flutter Beranda Nyata, Eksplorasi Terpadu, Detail Produk, & Tab Favorit — Status: Selesai (Issue #19)
 
 ## 4. Log Perjalanan, Utang Teknis, & Keputusan Penting
 - 2026-12-07: Sesi `/feature-spec` menerbitkan GitHub Issue #18 (`E2-S3a`) dari `main` (`6bc9984`) dengan 1 migrasi baru `CreateFavoritesTable`.
 - 2026-12-07 (/review PASS Issue #18 — `E2-S3a`): 0 `[CRITICAL]` & 3 `[WARNING]` diperbaiki (`Vary: Authorization`, optional `bearerAuth` OpenAPI, batas panjang `search <= 120`, & cleanup dead select). Seluruh 72 tes PHPUnit (798 assertions), `php -l` 0 error, `api_linter.py` (0 Errors, 90.5/100), dan `breaking_change_detector.py` (0 Breaking Changes) lulus 100%. Siap handoff ke Fase 2 (`E2-S3b`).
+- 2026-12-07 (/review PASS Issue #19 — `E2-S3b`): Beranda nyata, Eksplorasi/Pencarian Terpadu (Riwayat/Populer/Bar Urutkan/Bottom Sheet Filter), Detail Produk (Spesifikasi Biologis, Panduan Perawatan, Produk Terkait, Toggle Favorit & Auth Guard Guest), serta Tab Favorit nyata lulus Final Quality Gate Fresh (`flutter analyze` 0 issues, `flutter test` **175/175 lulus 100%** termasuk 3 Golden Tests `402×874 px` Light Mode terinspeksi fisik, `flutter build bundle` exit 0, semua 7 berkas UI `< 247` baris & `0` hardcoded `Color(0x...)`). Epik `E2-S3` tuntas 100%.

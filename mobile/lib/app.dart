@@ -26,6 +26,9 @@ import 'package:tunas_mekar_jaya/features/auth/presentation/cubit/auth_session_c
 import 'package:tunas_mekar_jaya/features/auth/presentation/cubit/auth_session_state.dart';
 import 'package:tunas_mekar_jaya/features/health/data/health_repository_impl.dart';
 import 'package:tunas_mekar_jaya/features/health/domain/health_repository.dart';
+import 'package:tunas_mekar_jaya/features/storefront/data/storefront_remote_datasource.dart';
+import 'package:tunas_mekar_jaya/features/storefront/data/storefront_repository_impl.dart';
+import 'package:tunas_mekar_jaya/features/storefront/domain/storefront_repository.dart';
 
 /// Wadah DI terpusat untuk `main.dart` & fallback internal `TunasMekarJayaApp`.
 class AppAuthDependencies {
@@ -38,6 +41,7 @@ class AppAuthDependencies {
     required this.healthRepository,
     required this.adminCatalogRepository,
     required this.adminOpsRepository,
+    required this.storefrontRepository,
     required this.authSessionCubit,
   });
 
@@ -49,6 +53,7 @@ class AppAuthDependencies {
   final HealthRepository healthRepository;
   final AdminCatalogRepository adminCatalogRepository;
   final AdminOpsRepository adminOpsRepository;
+  final StorefrontRepository storefrontRepository;
   final AuthSessionCubit authSessionCubit;
 
   static ({DioClient dioClient, Dio refreshDio}) createAuthenticatedDio({
@@ -123,6 +128,9 @@ class AppAuthDependencies {
       adminOpsRepository: AdminOpsRepositoryImpl(
         AdminOpsRemoteDatasource(dioClient.dio),
       ),
+      storefrontRepository: StorefrontRepositoryImpl(
+        StorefrontRemoteDatasource(dioClient.dio),
+      ),
       authSessionCubit: resolvedCubit,
     );
   }
@@ -148,6 +156,7 @@ class TunasMekarJayaApp extends StatefulWidget {
     required this.healthRepository,
     this.authRepository,
     this.adminOpsRepository,
+    this.storefrontRepository,
     this.tokenStorage,
     this.sessionExpiryNotifier,
     this.authSessionCubit,
@@ -161,6 +170,7 @@ class TunasMekarJayaApp extends StatefulWidget {
   final HealthRepository healthRepository;
   final AuthRepository? authRepository;
   final AdminOpsRepository? adminOpsRepository;
+  final StorefrontRepository? storefrontRepository;
   final TokenStorage? tokenStorage;
   final SessionExpiryNotifier? sessionExpiryNotifier;
   final AuthSessionCubit? authSessionCubit;
@@ -184,6 +194,7 @@ class _TunasMekarJayaAppState extends State<TunasMekarJayaApp> {
   AuthSessionCubit? _ownedSessionCubit;
   late final AuthRepository _authRepository;
   late final AdminOpsRepository? _adminOpsRepository;
+  late final StorefrontRepository? _storefrontRepository;
   late final AuthSessionCubit _sessionCubit;
   late final AdminCatalogRepository _adminCatalogRepository;
   late final ProductImagePickerService _imagePickerService;
@@ -207,6 +218,8 @@ class _TunasMekarJayaAppState extends State<TunasMekarJayaApp> {
       _ownedDependencies = deps;
       _authRepository = deps.authRepository;
       _adminOpsRepository = widget.adminOpsRepository ?? deps.adminOpsRepository;
+      _storefrontRepository =
+          widget.storefrontRepository ?? deps.storefrontRepository;
       _sessionCubit = deps.authSessionCubit;
       _adminCatalogRepository =
           widget.adminCatalogRepository ?? deps.adminCatalogRepository;
@@ -216,6 +229,7 @@ class _TunasMekarJayaAppState extends State<TunasMekarJayaApp> {
           (_ownedExpiryNotifier = SessionExpiryNotifier());
       _authRepository = widget.authRepository!;
       _adminOpsRepository = widget.adminOpsRepository;
+      _storefrontRepository = widget.storefrontRepository;
       _sessionCubit = widget.authSessionCubit ??
           (_ownedSessionCubit = AuthSessionCubit(
             repository: _authRepository,
@@ -247,6 +261,7 @@ class _TunasMekarJayaAppState extends State<TunasMekarJayaApp> {
       adminCatalogRepository: _adminCatalogRepository,
       productImagePickerService: _imagePickerService,
       adminOpsRepository: _adminOpsRepository,
+      storefrontRepository: _storefrontRepository,
       refreshListenable: _refreshStream,
       scaffoldMessengerKey: _scaffoldMessengerKey,
       initialLocation: widget.initialLocation,
