@@ -124,7 +124,7 @@ final class AdminOpsSettingsStaffTest extends CIUnitTestCase
         $this->assertSame(3, $data['low_stock_products_count']);
         $this->assertSame(1, $data['archived_products_count']);
         $this->assertSame(1, $data['active_staff_count']);
-        $this->assertFalse($data['orders_module_ready']);
+        $this->assertTrue($data['orders_module_ready']);
         $this->assertSame(0, $data['today_orders_count']);
         $this->assertSame(0, $data['pending_process_orders_count']);
         $this->assertSame(0, $data['pending_cancellation_requests_count']);
