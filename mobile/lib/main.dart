@@ -12,6 +12,7 @@ void main() {
       authRepository: deps.authRepository,
       adminOpsRepository: deps.adminOpsRepository,
       storefrontRepository: deps.storefrontRepository,
+      cartCheckoutRepository: deps.cartCheckoutRepository,
       tokenStorage: deps.tokenStorage,
       sessionExpiryNotifier: deps.sessionExpiryNotifier,
       authSessionCubit: deps.authSessionCubit,

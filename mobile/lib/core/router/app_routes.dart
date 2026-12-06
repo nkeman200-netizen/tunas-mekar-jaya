@@ -30,6 +30,8 @@ class AppRoutes {
 
   static const String help = '/help';
   static const String cart = '/cart';
+  static const String checkout = '/checkout';
+  static const String orderCreated = '/checkout/success';
   static const String notifications = '/notifications';
   static const String diagnosticsHealth = '/diagnostics/health';
 

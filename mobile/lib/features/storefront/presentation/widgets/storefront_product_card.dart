@@ -2,19 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:tunas_mekar_jaya/core/theme/app_colors.dart';
 import 'package:tunas_mekar_jaya/core/theme/app_spacing.dart';
 import 'package:tunas_mekar_jaya/core/theme/app_typography.dart';
+import 'package:tunas_mekar_jaya/core/utils/currency_formatter.dart';
 import 'package:tunas_mekar_jaya/features/storefront/domain/storefront_entities.dart';
 
-String formatRupiah(int amount) {
-  final str = amount.toString();
-  final buf = StringBuffer('Rp');
-  for (var i = 0; i < str.length; i++) {
-    if (i > 0 && (str.length - i) % 3 == 0) {
-      buf.write('.');
-    }
-    buf.write(str[i]);
-  }
-  return buf.toString();
-}
+export 'package:tunas_mekar_jaya/core/utils/currency_formatter.dart';
 
 class StorefrontProductCard extends StatelessWidget {
   const StorefrontProductCard({

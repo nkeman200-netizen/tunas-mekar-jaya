@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:tunas_mekar_jaya/core/theme/app_colors.dart';
@@ -7,7 +9,7 @@ import 'package:tunas_mekar_jaya/features/storefront/domain/storefront_entities.
 import 'package:tunas_mekar_jaya/features/storefront/presentation/cubit/storefront_detail_cubit.dart';
 import 'package:tunas_mekar_jaya/features/storefront/presentation/widgets/storefront_product_detail_content.dart';
 
-class StorefrontProductDetailPage extends StatelessWidget {
+class StorefrontProductDetailPage extends StatefulWidget {
   const StorefrontProductDetailPage({
     required this.idOrSlug,
     required this.isAuthenticatedCustomer,
@@ -23,9 +25,36 @@ class StorefrontProductDetailPage extends StatelessWidget {
   final bool isAuthenticatedCustomer;
   final VoidCallback onRequireLogin;
   final ValueChanged<StorefrontProduct> onOpenProduct;
-  final ValueChanged<StorefrontProduct>? onAddToCart;
+  final FutureOr<void> Function(StorefrontProduct)? onAddToCart;
   final ValueChanged<StorefrontProduct>? onBuyNow;
   final VoidCallback? onBack;
+
+  @override
+  State<StorefrontProductDetailPage> createState() =>
+      _StorefrontProductDetailPageState();
+}
+
+class _StorefrontProductDetailPageState
+    extends State<StorefrontProductDetailPage> {
+  bool _isAddingToCart = false;
+
+  Future<void> _handleAddToCart(StorefrontProduct product) async {
+    if (!widget.isAuthenticatedCustomer) {
+      widget.onRequireLogin();
+      return;
+    }
+    if (_isAddingToCart || widget.onAddToCart == null) {
+      return;
+    }
+    setState(() => _isAddingToCart = true);
+    try {
+      await widget.onAddToCart!(product);
+    } finally {
+      if (mounted) {
+        setState(() => _isAddingToCart = false);
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -46,7 +75,7 @@ class StorefrontProductDetailPage extends StatelessWidget {
           appBar: AppBar(
             leading: IconButton(
               tooltip: 'Kembali',
-              onPressed: onBack ?? () => Navigator.of(context).maybePop(),
+              onPressed: widget.onBack ?? () => Navigator.of(context).maybePop(),
               icon: const Icon(Icons.arrow_back),
             ),
             title: const Text('Detail Produk'),
@@ -58,8 +87,8 @@ class StorefrontProductDetailPage extends StatelessWidget {
                   onPressed: state.isTogglingFavorite
                       ? null
                       : () {
-                          if (!isAuthenticatedCustomer) {
-                            onRequireLogin();
+                          if (!widget.isAuthenticatedCustomer) {
+                            widget.onRequireLogin();
                             return;
                           }
                           context.read<StorefrontDetailCubit>().toggleFavorite();
@@ -92,16 +121,10 @@ class StorefrontProductDetailPage extends StatelessWidget {
                         Expanded(
                           child: OutlinedButton(
                             key: const Key('product_detail_add_cart_btn'),
-                            onPressed: product.isOutOfStock
+                            onPressed: product.isOutOfStock || _isAddingToCart
                                 ? null
-                                : () {
-                                    if (!isAuthenticatedCustomer) {
-                                      onRequireLogin();
-                                      return;
-                                    }
-                                    onAddToCart?.call(product);
-                                  },
-                            child: const Text('+ Keranjang'),
+                                : () => _handleAddToCart(product),
+                            child: Text(_isAddingToCart ? 'Menyimpan...' : '+ Keranjang'),
                           ),
                         ),
                         const SizedBox(width: AppSpacing.smMd),
@@ -111,11 +134,11 @@ class StorefrontProductDetailPage extends StatelessWidget {
                             onPressed: product.isOutOfStock
                                 ? null
                                 : () {
-                                    if (!isAuthenticatedCustomer) {
-                                      onRequireLogin();
+                                    if (!widget.isAuthenticatedCustomer) {
+                                      widget.onRequireLogin();
                                       return;
                                     }
-                                    onBuyNow?.call(product);
+                                    widget.onBuyNow?.call(product);
                                   },
                             child: const Text('Beli Sekarang'),
                           ),
@@ -148,7 +171,7 @@ class StorefrontProductDetailPage extends StatelessWidget {
               const SizedBox(height: AppSpacing.md),
               OutlinedButton(
                 onPressed: () =>
-                    context.read<StorefrontDetailCubit>().loadDetail(idOrSlug),
+                    context.read<StorefrontDetailCubit>().loadDetail(widget.idOrSlug),
                 child: const Text('Coba Lagi'),
               ),
             ],
@@ -159,7 +182,7 @@ class StorefrontProductDetailPage extends StatelessWidget {
 
     return StorefrontProductDetailContent(
       detail: state.detail!,
-      onOpenProduct: onOpenProduct,
+      onOpenProduct: widget.onOpenProduct,
     );
   }
 }
