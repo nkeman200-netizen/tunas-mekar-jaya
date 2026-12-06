@@ -2,7 +2,10 @@
 
 declare(strict_types=1);
 
+use App\Controllers\Api\V1\AdminCategoryController;
 use App\Controllers\Api\V1\AdminDashboardController;
+use App\Controllers\Api\V1\AdminProductController;
+use App\Controllers\Api\V1\AdminProductImageController;
 use App\Controllers\Api\V1\AdminStaffController;
 use App\Controllers\Api\V1\AdminStoreSettingsController;
 use App\Controllers\Api\V1\AuthController;
@@ -28,7 +31,12 @@ $routes->group('api/v1', static function (RouteCollection $routes): void {
     });
 
     $routes->group('admin', static function (RouteCollection $routes): void {
-        $routes->get('dashboard', [AdminDashboardController::class, 'index'], ['filter' => ['auth', 'role:staff,owner']]);
+        $staffOrOwner = ['auth', 'role:staff,owner'];
+        $adminWrite   = ['auth', 'role:staff,owner', 'ratelimit:30,60,admin_catalog_write'];
+        $adminUpload  = ['auth', 'role:staff,owner', 'ratelimit:20,60,admin_catalog_upload'];
+
+        // Dashboard Operasional, Pengaturan Toko & Akun Staff (E2-S2a)
+        $routes->get('dashboard', [AdminDashboardController::class, 'index'], ['filter' => $staffOrOwner]);
 
         $routes->get('store-settings', [AdminStoreSettingsController::class, 'show'], ['filter' => ['auth', 'role:owner']]);
         $routes->put('store-settings', [AdminStoreSettingsController::class, 'update'], ['filter' => ['auth', 'role:owner', 'ratelimit:20,60,admin_store_settings_write']]);
@@ -37,6 +45,26 @@ $routes->group('api/v1', static function (RouteCollection $routes): void {
         $routes->post('staff', [AdminStaffController::class, 'create'], ['filter' => ['auth', 'role:owner', 'ratelimit:20,60,admin_staff_create']]);
         $routes->put('staff/(:num)', [AdminStaffController::class, 'update/$1'], ['filter' => ['auth', 'role:owner', 'ratelimit:30,60,admin_staff_update']]);
         $routes->patch('staff/(:num)/status', [AdminStaffController::class, 'updateStatus/$1'], ['filter' => ['auth', 'role:owner', 'ratelimit:30,60,admin_staff_update']]);
+
+        // Kategori Katalog Admin
+        $routes->get('categories', [AdminCategoryController::class, 'index'], ['filter' => $staffOrOwner]);
+        $routes->post('categories', [AdminCategoryController::class, 'create'], ['filter' => $adminWrite]);
+        $routes->put('categories/(:segment)', [AdminCategoryController::class, 'update/$1'], ['filter' => $adminWrite]);
+        $routes->delete('categories/(:segment)', [AdminCategoryController::class, 'delete/$1'], ['filter' => $adminWrite]);
+
+        // Produk & Stok Katalog Admin (Soft Delete + Restore)
+        $routes->get('products', [AdminProductController::class, 'index'], ['filter' => $staffOrOwner]);
+        $routes->get('products/(:segment)', [AdminProductController::class, 'show/$1'], ['filter' => $staffOrOwner]);
+        $routes->post('products', [AdminProductController::class, 'create'], ['filter' => $adminWrite]);
+        $routes->put('products/(:segment)', [AdminProductController::class, 'update/$1'], ['filter' => $adminWrite]);
+        $routes->patch('products/(:segment)/stock', [AdminProductController::class, 'updateStock/$1'], ['filter' => $adminWrite]);
+        $routes->delete('products/(:segment)', [AdminProductController::class, 'delete/$1'], ['filter' => $adminWrite]);
+        $routes->post('products/(:segment)/restore', [AdminProductController::class, 'restore/$1'], ['filter' => $adminWrite]);
+
+        // Galeri Foto Produk Admin
+        $routes->post('products/(:segment)/images', [AdminProductImageController::class, 'upload/$1'], ['filter' => $adminUpload]);
+        $routes->patch('products/(:segment)/images/(:segment)/primary', [AdminProductImageController::class, 'setPrimary/$1/$2'], ['filter' => $adminWrite]);
+        $routes->delete('products/(:segment)/images/(:segment)', [AdminProductImageController::class, 'delete/$1/$2'], ['filter' => $adminWrite]);
     });
 
     $routes->options('(:any)', static fn () => service('response')->setStatusCode(204));
