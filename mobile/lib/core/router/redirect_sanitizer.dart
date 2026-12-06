@@ -6,14 +6,20 @@ const Set<String> _allowedCustomerRedirects = {
   AppRoutes.favorites,
   AppRoutes.orders,
   AppRoutes.account,
+  AppRoutes.accountEditProfile,
+  AppRoutes.accountAddresses,
+  AppRoutes.accountAddressesNew,
+  AppRoutes.accountChangePassword,
+  AppRoutes.help,
   AppRoutes.cart,
   AppRoutes.notifications,
 };
 
+final RegExp _addressEditPathPattern = RegExp(r'^/account/addresses/[1-9]\d*/edit$');
 final RegExp _productDetailRedirectRegex = RegExp(r'^/products/[a-zA-Z0-9_-]+$');
 
-/// Membersihkan parameter `?redirect=...` dengan whitelist eksak Etalase Customer (2A).
-/// Menolak open-redirect (`https://`, `//`, `\\`), rute Admin, maupun rute Auth.
+/// Membersihkan parameter `?redirect=...` dengan whitelist eksak Etalase Customer (2A & Opsi A #9).
+/// Menolak open-redirect (`https://`, `//`, `\\`), ID non-positif, rute Admin, maupun rute Auth.
 String sanitizeCustomerRedirect(String? raw) {
   if (raw == null) {
     return AppRoutes.home;
@@ -30,6 +36,7 @@ String sanitizeCustomerRedirect(String? raw) {
   }
 
   if (_allowedCustomerRedirects.contains(trimmed) ||
+      _addressEditPathPattern.hasMatch(trimmed) ||
       _productDetailRedirectRegex.hasMatch(trimmed)) {
     return trimmed;
   }

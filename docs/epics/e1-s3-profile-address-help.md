@@ -1,7 +1,7 @@
 ---
 epic_name: "e1-s3-profile-address-help"
 created_at: "2026-12-06"
-status: "IN_PROGRESS"
+status: "COMPLETED"
 milestone: "Epik 1: Fondasi Aplikasi & MVP Inti"
 ---
 
@@ -24,10 +24,12 @@ Karena cakupan `E1-S3` melintasi dua layer besar monorepo (`backend/` CI4 + MySQ
 
 ## 3. Master Checklist Pelaksanaan
 - [x] **Fase 1 (`E1-S3a`):** Backend REST API Profil, *Cache* Wilayah RajaOngkir V2 (`region_cache`), Buku Alamat (`user_addresses`), Info Bantuan Publik (`/store/help`), & Kontrak `docs/api/openapi.json` (Target Modul: `backend/` & `docs/api/openapi.json`) — Status: Selesai (Issue #8)
-- [ ] **Fase 2 (`E1-S3b`):** Mobile Flutter UI & BLoC/Cubit untuk Edit Profil, Buku Alamat + Cascading Picker Wilayah + *Handling Notes*, serta Halaman Bantuan FAQ Statis + WhatsApp (`url_launcher`) (Target Modul: `mobile/`) — Status: Backlog
+- [x] **Fase 2 (`E1-S3b`):** Mobile Flutter UI & BLoC/Cubit untuk Edit Profil, Buku Alamat + Cascading Picker Wilayah + *Handling Notes*, serta Halaman Bantuan FAQ Statis + WhatsApp (`url_launcher`) (Target Modul: `mobile/`) — Status: Selesai (Issue #9)
 
 ## 4. Log Perjalanan, Utang Teknis, & Keputusan Penting
 - 2026-12-06: Sesi `/feature-spec` untuk `E1-S3` menyepakati pemecahan menjadi `E1-S3a` (Backend + OpenAPI, Issue #8) dan `E1-S3b` (Mobile Flutter, Backlog). Handoff ke Fase 2 (`E1-S3b`): pastikan `url_launcher` ditambahkan ke `mobile/pubspec.yaml`, sediakan *graceful fallback* salin nomor jika perangkat tidak memiliki WhatsApp, siapkan pintu masuk Pusat Bantuan di Tab Akun untuk mode `Guest` maupun `Customer`, serta kunci toggle `is_default` saat mengedit alamat yang sudah utama (`PUT` menolak `422` bila dimatikan langsung) dan tangani pesan batas maksimal 10 alamat.
 - 2026-12-06 (Design Review & Plan Audit #8): Disahkan *hard limit* 10 alamat/akun dengan *Flat List* `GET /api/v1/addresses`, *Hard Delete* `user_addresses` (mewajibkan snapshot alamat pada `orders` di `E2-S4`), serta akses `/api/v1/profile` untuk seluruh role terautentikasi (`Customer`, `Staff`, `Owner`).
 - 2026-12-06 (Adversarial Plan Review #8): Dipisahkan pemanggilan `RegionService::verifyHierarchy()` keluar dari lock transaksi `FOR UPDATE`; dikunci kontrak serializer DTO ketat (`numberNative = false` pada MySQLi); ditambahkan parameter query opsional `province_id` pada `GET /api/v1/regions/subdistricts` untuk *cold-cache self-healing* saat layar Edit Alamat `E1-S3b` dibuka.
 - 2026-12-06 (/review PASS Issue #8 — `E1-S3a`): Seluruh 82 tes PHPUnit (854 assertions) dan `php -l` 0 error lulus 100% setelah perbaikan *Adversarial Code Review* (`JsonRequestValidationTrait` strict key whitelist, `RajaOngkirRegionGatewayTest`, `RegionService` stale-log + in-memory sort, batas `INT UNSIGNED`, dan sinkronisasi header OpenAPI). Handoff ke Fase 2 (`E1-S3b`): gunakan parameter opsional `province_id` saat memuat kecamatan pada layar Edit Alamat.
+- 2026-12-06 (Adversarial Plan Review #9 — `E1-S3b`): Ditutup celah guard rute dinamis `:id` di `AppRouter` + diperluas whitelist `sanitizeCustomerRedirect()` (Opsi A), ditambah monotonic sequence counter pada `AddressFormCubit` anti *stale overwrite* + fallback `GET /api/v1/addresses/{id}`, didaftarkan `/store/help` ke `AuthInterceptor._publicPaths`, serta dipilih `ServerFailure(statusCode: 404)` (Opsi B) untuk menjaga stabilitas `AuthSessionCubit`.
+- 2026-12-06 (/review PASS Issue #9 — `E1-S3b`): Lulus Quality Gate Tier 1–4 (`flutter analyze` 0 issues, `flutter test` 176/176 passed termasuk 5 Golden PNG `402×874` Light Mode, dan `flutter build bundle` exit code 0) setelah perbaikan *Adversarial Code Review* 3-Lensa (`main.dart`/`app.dart` wiring `AuthInterceptor` & cleanup `DioClient`, guard `selectProvince`/`selectCity` Mode Edit + `isClosed`, pemecahan `AddressFormPage` `< 250` baris ke `AddressFormFields`, tombol `Coba Lagi` initial load error, empty state CTA `AddressListPage`, serta test regresi penuh). Epik `E1-S3` dinyatakan tuntas 100% secara lokal (`status: "COMPLETED"`).

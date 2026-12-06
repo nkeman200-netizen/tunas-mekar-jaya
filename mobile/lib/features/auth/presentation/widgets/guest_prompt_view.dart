@@ -11,6 +11,8 @@ class GuestPromptView extends StatelessWidget {
     required this.subtitle,
     required this.onLogin,
     required this.onRegister,
+    this.secondaryActionLabel,
+    this.onSecondaryAction,
     super.key,
   });
 
@@ -19,6 +21,8 @@ class GuestPromptView extends StatelessWidget {
   final String subtitle;
   final VoidCallback onLogin;
   final VoidCallback onRegister;
+  final String? secondaryActionLabel;
+  final VoidCallback? onSecondaryAction;
 
   @override
   Widget build(BuildContext context) {
@@ -77,6 +81,15 @@ class GuestPromptView extends StatelessWidget {
                   child: const Text('Daftar Akun'),
                 ),
               ),
+              if (secondaryActionLabel != null && onSecondaryAction != null) ...[
+                const SizedBox(height: AppSpacing.sm),
+                TextButton.icon(
+                  onPressed: onSecondaryAction,
+                  style: TextButton.styleFrom(minimumSize: const Size(44, 44)),
+                  icon: const Icon(Icons.help_outline, size: 18),
+                  label: Text(secondaryActionLabel!),
+                ),
+              ],
             ],
           ),
         ),

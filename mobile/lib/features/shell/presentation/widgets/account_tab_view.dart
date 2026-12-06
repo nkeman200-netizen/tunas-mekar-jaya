@@ -10,12 +10,18 @@ class AccountTabView extends StatelessWidget {
     required this.user,
     required this.onChangePassword,
     required this.onLogout,
+    this.onEditProfile,
+    this.onAddresses,
+    this.onHelp,
     super.key,
   });
 
   final AuthUser user;
   final VoidCallback onChangePassword;
   final VoidCallback onLogout;
+  final VoidCallback? onEditProfile;
+  final VoidCallback? onAddresses;
+  final VoidCallback? onHelp;
 
   String _initials(String name) {
     final parts = name.trim().split(RegExp(r'\s+')).where((e) => e.isNotEmpty).toList();
@@ -80,7 +86,7 @@ class AccountTabView extends StatelessWidget {
           ),
         ),
         const SizedBox(height: AppSpacing.md),
-        const Text('Keamanan Akun', style: AppTypography.cardTitle),
+        const Text('Akun & Bantuan', style: AppTypography.cardTitle),
         const SizedBox(height: AppSpacing.sm),
         Material(
           color: AppColors.surfaceCard,
@@ -89,30 +95,38 @@ class AccountTabView extends StatelessWidget {
             side: const BorderSide(color: AppColors.borderSubtle),
           ),
           clipBehavior: Clip.antiAlias,
-          child: ListTile(
-            minTileHeight: AppSpacing.minTapTarget,
-            leading: const Icon(Icons.lock_outline, color: AppColors.inkPrimary),
-            title: const Text('Ubah Kata Sandi', style: AppTypography.body),
-            trailing: const Icon(Icons.chevron_right, color: AppColors.inkSecondary),
-            onTap: onChangePassword,
-          ),
-        ),
-        const SizedBox(height: AppSpacing.md),
-        Container(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          decoration: BoxDecoration(
-            color: AppColors.surfaceWarmPaper,
-            borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
-            border: Border.all(color: AppColors.borderSubtle),
-          ),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Profil & Buku Alamat', style: AppTypography.cardTitle),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                'Menu ubah profil, buku alamat pengiriman, dan pusat bantuan akan aktif pada tahap berikutnya.',
-                style: AppTypography.caption.copyWith(color: AppColors.inkSecondary),
+              ListTile(
+                minTileHeight: AppSpacing.minTapTarget,
+                leading: const Icon(Icons.person_outline, color: AppColors.inkPrimary),
+                title: const Text('Edit Profil', style: AppTypography.body),
+                trailing: const Icon(Icons.chevron_right, color: AppColors.inkSecondary),
+                onTap: onEditProfile,
+              ),
+              const Divider(height: 1, color: AppColors.borderSubtle),
+              ListTile(
+                minTileHeight: AppSpacing.minTapTarget,
+                leading: const Icon(Icons.location_on_outlined, color: AppColors.inkPrimary),
+                title: const Text('Buku Alamat', style: AppTypography.body),
+                trailing: const Icon(Icons.chevron_right, color: AppColors.inkSecondary),
+                onTap: onAddresses,
+              ),
+              const Divider(height: 1, color: AppColors.borderSubtle),
+              ListTile(
+                minTileHeight: AppSpacing.minTapTarget,
+                leading: const Icon(Icons.lock_outline, color: AppColors.inkPrimary),
+                title: const Text('Ubah Kata Sandi', style: AppTypography.body),
+                trailing: const Icon(Icons.chevron_right, color: AppColors.inkSecondary),
+                onTap: onChangePassword,
+              ),
+              const Divider(height: 1, color: AppColors.borderSubtle),
+              ListTile(
+                minTileHeight: AppSpacing.minTapTarget,
+                leading: const Icon(Icons.help_outline, color: AppColors.inkPrimary),
+                title: const Text('Pusat Bantuan (FAQ & WhatsApp)', style: AppTypography.body),
+                trailing: const Icon(Icons.chevron_right, color: AppColors.inkSecondary),
+                onTap: onHelp,
               ),
             ],
           ),

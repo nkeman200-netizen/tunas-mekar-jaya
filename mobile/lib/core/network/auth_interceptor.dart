@@ -17,6 +17,7 @@ class AuthInterceptor extends Interceptor {
 
   static const Set<String> _publicPaths = {
     '/health',
+    '/store/help',
     '/auth/register',
     '/auth/login',
     '/auth/refresh',

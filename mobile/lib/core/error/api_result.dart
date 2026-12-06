@@ -26,6 +26,7 @@ final class ApiError<T> extends ApiResult<T> {
   List<Object?> get props => [failure];
 }
 
+/// Helper terpusat pemetaan DioException, AppFailure, FormatException, dan error tak terduga menjadi ApiResult.
 Future<ApiResult<T>> guardApiCall<T>(Future<T> Function() action) async {
   try {
     return ApiSuccess<T>(await action());

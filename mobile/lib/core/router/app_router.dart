@@ -5,6 +5,12 @@ import 'package:tunas_mekar_jaya/core/router/app_routes.dart';
 import 'package:tunas_mekar_jaya/core/router/go_router_refresh_stream.dart';
 import 'package:tunas_mekar_jaya/core/router/redirect_sanitizer.dart';
 import 'package:tunas_mekar_jaya/core/theme/app_colors.dart';
+import 'package:tunas_mekar_jaya/features/addresses/domain/address_repository.dart';
+import 'package:tunas_mekar_jaya/features/addresses/domain/user_address.dart';
+import 'package:tunas_mekar_jaya/features/addresses/presentation/cubit/address_form_cubit.dart';
+import 'package:tunas_mekar_jaya/features/addresses/presentation/cubit/address_list_cubit.dart';
+import 'package:tunas_mekar_jaya/features/addresses/presentation/pages/address_form_page.dart';
+import 'package:tunas_mekar_jaya/features/addresses/presentation/pages/address_list_page.dart';
 import 'package:tunas_mekar_jaya/features/admin_catalog/domain/admin_catalog_repository.dart';
 import 'package:tunas_mekar_jaya/features/admin_catalog/domain/product_image_picker_service.dart';
 import 'package:tunas_mekar_jaya/features/admin_catalog/presentation/cubit/admin_catalog_list_cubit.dart';
@@ -38,6 +44,13 @@ import 'package:tunas_mekar_jaya/features/auth/presentation/pages/splash_page.da
 import 'package:tunas_mekar_jaya/features/health/domain/health_repository.dart';
 import 'package:tunas_mekar_jaya/features/health/presentation/cubit/health_check_cubit.dart';
 import 'package:tunas_mekar_jaya/features/health/presentation/pages/health_check_page.dart';
+import 'package:tunas_mekar_jaya/features/help/domain/help_repository.dart';
+import 'package:tunas_mekar_jaya/features/help/domain/url_launcher_service.dart';
+import 'package:tunas_mekar_jaya/features/help/presentation/cubit/help_cubit.dart';
+import 'package:tunas_mekar_jaya/features/help/presentation/pages/help_center_page.dart';
+import 'package:tunas_mekar_jaya/features/profile/domain/profile_repository.dart';
+import 'package:tunas_mekar_jaya/features/profile/presentation/cubit/edit_profile_cubit.dart';
+import 'package:tunas_mekar_jaya/features/profile/presentation/pages/edit_profile_page.dart';
 import 'package:tunas_mekar_jaya/features/shell/presentation/pages/admin_shell_page.dart';
 import 'package:tunas_mekar_jaya/features/shell/presentation/pages/customer_shell_page.dart';
 import 'package:tunas_mekar_jaya/features/shell/presentation/widgets/account_tab_view.dart';
@@ -64,16 +77,20 @@ class AppRouter {
     AppRoutes.resetPassword,
   };
 
-  static const Set<String> _customerProtectedPaths = {
-    AppRoutes.cart,
-    AppRoutes.notifications,
-    AppRoutes.accountChangePassword,
-  };
+  static bool _isCustomerProtectedPath(String location) {
+    return location == AppRoutes.cart ||
+        location == AppRoutes.notifications ||
+        location.startsWith('${AppRoutes.account}/');
+  }
 
   static GoRouter create({
     required AuthSessionCubit authSessionCubit,
     required AuthRepository authRepository,
     required HealthRepository healthRepository,
+    required ProfileRepository profileRepository,
+    required AddressRepository addressRepository,
+    required HelpRepository helpRepository,
+    required UrlLauncherService urlLauncherService,
     required AdminCatalogRepository adminCatalogRepository,
     required ProductImagePickerService productImagePickerService,
     required GoRouterRefreshStream refreshListenable,
@@ -116,6 +133,14 @@ class AppRouter {
         _buildCustomerShellRoute(
           authSessionCubit,
           storefrontRepository: storefrontRepository,
+        ),
+        ..._buildProfileAddressHelpRoutes(
+          authSessionCubit: authSessionCubit,
+          profileRepository: profileRepository,
+          addressRepository: addressRepository,
+          helpRepository: helpRepository,
+          urlLauncherService: urlLauncherService,
+          scaffoldMessengerKey: scaffoldMessengerKey,
         ),
         if (storefrontRepository != null) ...[
           GoRoute(
@@ -229,7 +254,10 @@ class AppRouter {
     required AuthSessionState sessionState,
     required GoRouterState state,
   }) {
-    final location = state.matchedLocation;
+    final rawLocation = state.matchedLocation;
+    final location = rawLocation.length > 1 && rawLocation.endsWith('/')
+        ? rawLocation.substring(0, rawLocation.length - 1)
+        : rawLocation;
     if (state.error != null || location == AppRoutes.diagnosticsHealth) {
       return null;
     }
@@ -247,7 +275,7 @@ class AppRouter {
       if (location == AppRoutes.splash) {
         return sanitizeCustomerRedirect(state.uri.queryParameters['redirect']);
       }
-      if (_customerProtectedPaths.contains(location)) {
+      if (_isCustomerProtectedPath(location)) {
         return AppRoutes.loginWithRedirect(location);
       }
       if (_isAdminPath(location)) {
@@ -278,6 +306,150 @@ class AppRouter {
     }
 
     return null;
+  }
+
+  static List<RouteBase> _buildProfileAddressHelpRoutes({
+    required AuthSessionCubit authSessionCubit,
+    required ProfileRepository profileRepository,
+    required AddressRepository addressRepository,
+    required HelpRepository helpRepository,
+    required UrlLauncherService urlLauncherService,
+    GlobalKey<ScaffoldMessengerState>? scaffoldMessengerKey,
+  }) {
+    return [
+      GoRoute(
+        path: AppRoutes.help,
+        builder: (context, _) => BlocProvider<HelpCubit>(
+          create: (_) => HelpCubit(helpRepository)..loadStoreHelp(),
+          child: HelpCenterPage(
+            urlLauncherService: urlLauncherService,
+            onBack: () =>
+                context.canPop() ? context.pop() : context.go(AppRoutes.home),
+          ),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.accountEditProfile,
+        builder: (context, _) {
+          final session = context.read<AuthSessionCubit>().state;
+          if (session is! AuthSessionAuthenticated) {
+            return const SizedBox.shrink();
+          }
+          return BlocProvider<EditProfileCubit>(
+            create: (_) => EditProfileCubit(profileRepository),
+            child: EditProfilePage(
+              initialUser: session.user,
+              onBack: () => context.canPop()
+                  ? context.pop()
+                  : context.go(AppRoutes.account),
+              onSuccess: (updatedUser) {
+                authSessionCubit.updateAuthenticatedUser(updatedUser);
+                scaffoldMessengerKey?.currentState?.showSnackBar(
+                  const SnackBar(
+                    content: Text('Profil berhasil diperbarui.'),
+                  ),
+                );
+                if (context.canPop()) {
+                  context.pop();
+                } else {
+                  context.go(AppRoutes.account);
+                }
+              },
+            ),
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.accountAddresses,
+        builder: (_, _) => BlocProvider<AddressListCubit>(
+          create: (_) => AddressListCubit(addressRepository)..loadAddresses(),
+          child: Builder(
+            builder: (innerContext) => AddressListPage(
+              onBack: () => innerContext.canPop()
+                  ? innerContext.pop()
+                  : innerContext.go(AppRoutes.account),
+              onAddAddress: () async {
+                final changed = await innerContext.push<bool>(
+                  AppRoutes.accountAddressesNew,
+                );
+                if (changed == true && innerContext.mounted) {
+                  await innerContext.read<AddressListCubit>().loadAddresses();
+                }
+              },
+              onEditAddress: (address) async {
+                final changed = await innerContext.push<bool>(
+                  AppRoutes.accountAddressEditPath(address.id),
+                  extra: address,
+                );
+                if (changed == true && innerContext.mounted) {
+                  await innerContext.read<AddressListCubit>().loadAddresses();
+                }
+              },
+            ),
+          ),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.accountAddressesNew,
+        builder: (context, _) => BlocProvider<AddressFormCubit>(
+          create: (_) =>
+              AddressFormCubit(addressRepository)..initializeCreate(),
+          child: AddressFormPage(
+            isEditMode: false,
+            onBack: () => context.canPop()
+                ? context.pop(false)
+                : context.go(AppRoutes.accountAddresses),
+            onSaved: () {
+              scaffoldMessengerKey?.currentState?.showSnackBar(
+                const SnackBar(content: Text('Alamat berhasil disimpan.')),
+              );
+              if (context.canPop()) {
+                context.pop(true);
+              } else {
+                context.go(AppRoutes.accountAddresses);
+              }
+            },
+          ),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.accountAddressEdit,
+        builder: (context, state) {
+          final addressId = int.tryParse(state.pathParameters['id'] ?? '');
+          if (addressId == null || addressId <= 0) {
+            return _NotFoundPage(
+              onBackHome: () => context.go(AppRoutes.accountAddresses),
+            );
+          }
+          final initialAddress =
+              state.extra is UserAddress ? state.extra! as UserAddress : null;
+          return BlocProvider<AddressFormCubit>(
+            create: (_) => AddressFormCubit(addressRepository)
+              ..initializeEdit(
+                addressId: addressId,
+                initialAddress: initialAddress,
+              ),
+            child: AddressFormPage(
+              isEditMode: true,
+              editAddressId: addressId,
+              onBack: () => context.canPop()
+                  ? context.pop(false)
+                  : context.go(AppRoutes.accountAddresses),
+              onSaved: () {
+                scaffoldMessengerKey?.currentState?.showSnackBar(
+                  const SnackBar(content: Text('Alamat berhasil diperbarui.')),
+                );
+                if (context.canPop()) {
+                  context.pop(true);
+                } else {
+                  context.go(AppRoutes.accountAddresses);
+                }
+              },
+            ),
+          );
+        },
+      ),
+    ];
   }
 
   static List<RouteBase> _buildAuthRoutes({
@@ -393,6 +565,7 @@ class AppRouter {
         onRegister: (fromPath) =>
             context.go(AppRoutes.registerWithRedirect(fromPath)),
         onChangePassword: () => context.push(AppRoutes.accountChangePassword),
+        onOpenHelp: () => context.push(AppRoutes.help),
         child: navigationShell,
       ),
       branches: [
@@ -476,6 +649,10 @@ class AppRouter {
                 if (session is AuthSessionAuthenticated) {
                   return AccountTabView(
                     user: session.user,
+                    onEditProfile: () =>
+                        context.push(AppRoutes.accountEditProfile),
+                    onAddresses: () => context.push(AppRoutes.accountAddresses),
+                    onHelp: () => context.push(AppRoutes.help),
                     onChangePassword: () =>
                         context.push(AppRoutes.accountChangePassword),
                     onLogout: authSessionCubit.logout,
