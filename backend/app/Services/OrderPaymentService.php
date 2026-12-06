@@ -14,7 +14,7 @@ use DateTimeImmutable;
 use DateTimeZone;
 use Throwable;
 
-final class OrderPaymentService
+class OrderPaymentService
 {
     private const MAX_SNAP_ITEM_NAME_LENGTH = 50;
     private const MAX_EXPIRY_MINUTES        = 60;
@@ -338,8 +338,11 @@ final class OrderPaymentService
             $isFinalPaidState = in_array($currentStatus, ['processing', 'shipped', 'ready_for_pickup', 'completed'], true)
                 || $currentPay === 'paid';
 
-            // Abaikan notifikasi non-sukses dari percobaan attempt lama yang sudah digantikan (kecuali refund atas pembayaran sah)
-            if ($payloadOid !== '' && $payloadOid !== $activeMidtransOrderId && ! $isSuccessPayload && ! ($isRefundPayload && $isFinalPaidState)) {
+            // Abaikan notifikasi non-sukses dari percobaan attempt lama yang sudah digantikan
+            if ($payloadOid !== '' && $payloadOid !== $activeMidtransOrderId && ! $isSuccessPayload) {
+                if ($isRefundPayload && $isFinalPaidState) {
+                    log_message('warning', "Midtrans {$txStatus} untuk attempt lama {$payloadOid} diabaikan; transaksi aktif order #{$order['order_code']} memakai {$activeMidtransOrderId}.");
+                }
                 $this->db->transCommit();
 
                 return $this->hydrateOrderDto($order);
@@ -347,7 +350,9 @@ final class OrderPaymentService
 
             // 1. Monotonic State Guard: Pesanan sudah dibayar/diproses
             if ($isFinalPaidState) {
-                if ($isRefundPayload) {
+                if ($isSuccessPayload && $payloadOid !== '' && $payloadOid !== $activeMidtransOrderId) {
+                    log_message('critical', "Double payment terdeteksi pada attempt {$payloadOid} sedangkan order #{$order['order_code']} sudah lunas pada {$activeMidtransOrderId}.");
+                } elseif ($isRefundPayload) {
                     $this->db->table('orders')->where('id', $orderId)->update([
                         'refund_status'           => 'completed',
                         'midtrans_transaction_id' => $txId ?: ($order['midtrans_transaction_id'] ?? null),
@@ -478,9 +483,20 @@ final class OrderPaymentService
      *
      * @return array<string, mixed>
      */
-    public function expireUnpaidOrderAtomically(int $orderId): array
+    public function expireUnpaidOrderAtomically(int $orderId, ?DateTimeImmutable $nowUtc = null): array
     {
-        $nowSql = $this->utcNowSql();
+        return $this->expireUnpaidOrderWithOutcome($orderId, $nowUtc)['order'];
+    }
+
+    /**
+     * Membatalkan pesanan kedaluwarsa sekaligus melaporkan apakah perubahan terjadi pada eksekusi ini (`expired_now`).
+     *
+     * @return array{order: array<string, mixed>, expired_now: bool}
+     */
+    public function expireUnpaidOrderWithOutcome(int $orderId, ?DateTimeImmutable $nowUtc = null): array
+    {
+        $resolvedNow = $this->resolveUtcNow($nowUtc);
+        $nowSql      = $this->utcNowSql($resolvedNow);
         $this->db->resetTransStatus();
         $this->db->transBegin();
 
@@ -490,8 +506,10 @@ final class OrderPaymentService
                 throw new ApiDomainException('ORDER_NOT_FOUND', 'Pesanan tidak ditemukan.', 404);
             }
 
-            if ($locked['status'] === 'pending_payment' && $this->isExpired($locked)) {
+            $expiredNow = false;
+            if ($locked['status'] === 'pending_payment' && $this->isExpired($locked, $resolvedNow)) {
                 $this->expireLockedOrderRow($locked, $nowSql);
+                $expiredNow = true;
             }
 
             if ($this->db->transStatus() === false) {
@@ -503,7 +521,10 @@ final class OrderPaymentService
             $updated = $this->findOrderByIdOrFail($orderId);
             $this->db->transCommit();
 
-            return $this->hydrateOrderDto($updated);
+            return [
+                'order'       => $this->hydrateOrderDto($updated),
+                'expired_now' => $expiredNow,
+            ];
         } catch (Throwable $e) {
             $this->db->transRollback();
 
@@ -798,16 +819,16 @@ final class OrderPaymentService
     /**
      * @param array<string, mixed> $order
      */
-    private function isExpired(array $order): bool
+    private function isExpired(array $order, ?DateTimeImmutable $nowUtc = null): bool
     {
         $expiresAt = $this->parseUtc($order['expires_at'] ?? null);
         if ($expiresAt === null) {
             return false;
         }
 
-        $nowUtc = new DateTimeImmutable('now', new DateTimeZone('UTC'));
+        $resolvedNow = $this->resolveUtcNow($nowUtc);
 
-        return $expiresAt->getTimestamp() <= $nowUtc->getTimestamp();
+        return $expiresAt->getTimestamp() <= $resolvedNow->getTimestamp();
     }
 
     private function parseUtc(mixed $value): ?DateTimeImmutable
@@ -823,8 +844,17 @@ final class OrderPaymentService
         }
     }
 
-    private function utcNowSql(): string
+    private function resolveUtcNow(?DateTimeImmutable $nowUtc = null): DateTimeImmutable
     {
-        return (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('Y-m-d H:i:s');
+        $utc = new DateTimeZone('UTC');
+
+        return $nowUtc !== null
+            ? $nowUtc->setTimezone($utc)
+            : new DateTimeImmutable('now', $utc);
+    }
+
+    private function utcNowSql(?DateTimeImmutable $nowUtc = null): string
+    {
+        return $this->resolveUtcNow($nowUtc)->format('Y-m-d H:i:s');
     }
 }

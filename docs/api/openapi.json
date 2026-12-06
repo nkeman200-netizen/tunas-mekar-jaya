@@ -7696,6 +7696,105 @@
           }
         }
       }
+    },
+    "/api/v1/webhooks/midtrans": {
+      "post": {
+        "tags": [
+          "Order Payment"
+        ],
+        "summary": "Terima notifikasi HTTP Webhook Midtrans Sandbox/Production",
+        "description": "Endpoint publik server-to-server untuk menerima notifikasi perubahan status transaksi Midtrans dengan verifikasi SHA-512 signature_key constant-time, pengecekan kecocokan gross_amount, lookup order 3-tahap, serta transisi atomik idempoten.",
+        "operationId": "handleMidtransWebhook",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MidtransWebhookRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Notifikasi webhook diproses atau diabaikan secara idempoten (replay / attempt lama / late payment / unknown status)",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "example": "no-store"
+                }
+              },
+              "X-RateLimit-Limit": {
+                "schema": {
+                  "type": "integer",
+                  "example": 120
+                }
+              },
+              "X-RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer",
+                  "example": 119
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "data",
+                    "links"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Notifikasi webhook Midtrans berhasil diproses."
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/OrderDto"
+                    },
+                    "links": {
+                      "type": "object",
+                      "properties": {
+                        "self": {
+                          "type": "string",
+                          "example": "/api/v1/webhooks/midtrans"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequestError"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedError"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundError"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequestsError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailableError"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -10030,6 +10129,55 @@
           }
         },
         "description": "Snapshot lengkap pesanan hasil checkout."
+      },
+      "MidtransWebhookRequest": {
+        "type": "object",
+        "description": "Payload HTTP notification webhook resmi dari server Midtrans.",
+        "required": [
+          "order_id",
+          "status_code",
+          "gross_amount",
+          "signature_key",
+          "transaction_status"
+        ],
+        "properties": {
+          "order_id": {
+            "type": "string",
+            "maxLength": 100,
+            "example": "TMJ-20261207-ABCD1234"
+          },
+          "status_code": {
+            "type": "string",
+            "example": "200"
+          },
+          "gross_amount": {
+            "type": "string",
+            "example": "173000.00"
+          },
+          "signature_key": {
+            "type": "string",
+            "example": "a1b2c3d4"
+          },
+          "transaction_status": {
+            "type": "string",
+            "example": "settlement"
+          },
+          "transaction_id": {
+            "type": "string",
+            "nullable": true,
+            "example": "9c2e1234-5678-90ab-cdef"
+          },
+          "payment_type": {
+            "type": "string",
+            "nullable": true,
+            "example": "qris"
+          },
+          "fraud_status": {
+            "type": "string",
+            "nullable": true,
+            "example": "accept"
+          }
+        }
       }
     }
   }
