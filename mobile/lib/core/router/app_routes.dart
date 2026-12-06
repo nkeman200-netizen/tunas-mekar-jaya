@@ -21,6 +21,8 @@ class AppRoutes {
   static String exploreCategoryPath(int categoryId) =>
       '$explore?category_id=$categoryId';
   static const String orders = '/orders';
+  static const String customerOrderDetail = '/orders/:id';
+  static String customerOrderDetailPath(int id) => '/orders/$id';
   static const String account = '/account';
   static const String accountEditProfile = '/account/edit-profile';
   static const String accountAddresses = '/account/addresses';
@@ -45,6 +47,8 @@ class AppRoutes {
   static const String adminCatalogNew = '/admin/catalog/new';
   static const String adminCatalogEdit = '/admin/catalog/:id/edit';
   static const String adminOrders = '/admin/orders';
+  static const String adminOrderDetail = '/admin/orders/:id';
+  static String adminOrderDetailPath(int id) => '/admin/orders/$id';
 
   static String adminCatalogEditPath(int id) => '/admin/catalog/$id/edit';
   static const String adminReviews = '/admin/reviews';

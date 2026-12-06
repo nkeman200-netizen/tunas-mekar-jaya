@@ -55,6 +55,15 @@ import 'package:tunas_mekar_jaya/features/help/domain/help_repository.dart';
 import 'package:tunas_mekar_jaya/features/help/domain/url_launcher_service.dart';
 import 'package:tunas_mekar_jaya/features/help/presentation/cubit/help_cubit.dart';
 import 'package:tunas_mekar_jaya/features/help/presentation/pages/help_center_page.dart';
+import 'package:tunas_mekar_jaya/features/orders/domain/orders_repository.dart';
+import 'package:tunas_mekar_jaya/features/orders/presentation/cubit/admin_order_detail_cubit.dart';
+import 'package:tunas_mekar_jaya/features/orders/presentation/cubit/admin_orders_cubit.dart';
+import 'package:tunas_mekar_jaya/features/orders/presentation/cubit/customer_order_detail_cubit.dart';
+import 'package:tunas_mekar_jaya/features/orders/presentation/cubit/customer_orders_cubit.dart';
+import 'package:tunas_mekar_jaya/features/orders/presentation/pages/admin_order_detail_page.dart';
+import 'package:tunas_mekar_jaya/features/orders/presentation/pages/admin_orders_page.dart';
+import 'package:tunas_mekar_jaya/features/orders/presentation/pages/customer_order_detail_page.dart';
+import 'package:tunas_mekar_jaya/features/orders/presentation/pages/customer_orders_page.dart';
 import 'package:tunas_mekar_jaya/features/payment/domain/payment_entities.dart';
 import 'package:tunas_mekar_jaya/features/payment/domain/payment_repository.dart';
 import 'package:tunas_mekar_jaya/features/payment/presentation/cubit/payment_status_cubit.dart';
@@ -115,6 +124,9 @@ class AppRouter {
     CartCubit? cartCubit,
     PaymentRepository? paymentRepository,
     SnapWebViewWidgetBuilder? snapWebViewBuilder,
+    OrdersRepository? ordersRepository,
+    ValueNotifier<int>? customerOrdersRefreshSignal,
+    ValueNotifier<int>? adminOrdersRefreshSignal,
     GlobalKey<ScaffoldMessengerState>? scaffoldMessengerKey,
     String? initialLocation,
   }) {
@@ -152,6 +164,9 @@ class AppRouter {
         _buildCustomerShellRoute(
           authSessionCubit,
           storefrontRepository: storefrontRepository,
+          ordersRepository: ordersRepository,
+          cartCubit: cartCubit,
+          customerOrdersRefreshSignal: customerOrdersRefreshSignal,
         ),
         ..._buildProfileAddressHelpRoutes(
           authSessionCubit: authSessionCubit,
@@ -343,7 +358,10 @@ class AppRouter {
             final order = state.extra! as OrderSummary;
             return OrderCreatedPage(
               order: order,
-              onViewOrders: () => context.go(AppRoutes.orders),
+              onViewOrders: () {
+                customerOrdersRefreshSignal?.value++;
+                context.go(AppRoutes.orders);
+              },
               onBackHome: () => context.go(AppRoutes.home),
             );
           },
@@ -398,9 +416,75 @@ class AppRouter {
                   );
                   return result ?? true;
                 },
-                onViewOrders: () => context.go(AppRoutes.orders),
-                onBackHome: () => context.go(AppRoutes.home),
+                onViewOrders: () {
+                  customerOrdersRefreshSignal?.value++;
+                  context.go(AppRoutes.orders);
+                },
+                onBackHome: () {
+                  if (context.canPop()) {
+                    context.pop(true);
+                  } else {
+                    customerOrdersRefreshSignal?.value++;
+                    context.go(AppRoutes.home);
+                  }
+                },
                 onExplore: () => context.go(AppRoutes.explore),
+              ),
+            );
+          },
+        ),
+        GoRoute(
+          path: AppRoutes.customerOrderDetail,
+          builder: (context, state) {
+            final orderId = int.tryParse(state.pathParameters['id'] ?? '');
+            if (orderId == null || orderId <= 0) {
+              return _NotFoundPage(
+                onBackHome: () => context.go(AppRoutes.orders),
+              );
+            }
+            if (ordersRepository == null) {
+              return _SecondaryCustomerPage(
+                title: 'Detail Pesanan',
+                icon: Icons.receipt_long_outlined,
+                heading: 'Layanan Pesanan Tidak Tersedia',
+                subtitle: 'Modul pelacakan pesanan belum diinisialisasi.',
+                onBack: () =>
+                    context.canPop() ? context.pop() : context.go(AppRoutes.orders),
+              );
+            }
+
+            return BlocProvider<CustomerOrderDetailCubit>(
+              create: (_) => CustomerOrderDetailCubit(
+                orderId: orderId,
+                repository: ordersRepository,
+              )..loadDetail(),
+              child: Builder(
+                builder: (innerContext) => CustomerOrderDetailPage(
+                  onBack: () => innerContext.canPop()
+                      ? innerContext.pop()
+                      : innerContext.go(AppRoutes.orders),
+                  onPayOrder: (order) async {
+                    await innerContext.push<bool>(
+                      AppRoutes.orderPaymentPath(order.id),
+                      extra: OrderPaymentArgs(
+                        initialOrder: order,
+                        autoOpenSnap: false,
+                      ),
+                    );
+                    if (innerContext.mounted) {
+                      await innerContext
+                          .read<CustomerOrderDetailCubit>()
+                          .loadDetail(showLoading: false);
+                    }
+                  },
+                  onBuyAgainSuccess: (res) {
+                    cartCubit?.replaceCartSummary(
+                      res.cart,
+                      selectProductIds: res.addedItems.map((e) => e.productId),
+                    );
+                  },
+                  onOrderUpdated: null,
+                ),
               ),
             );
           },
@@ -421,6 +505,8 @@ class AppRouter {
           adminCatalogRepository: adminCatalogRepository,
           productImagePickerService: productImagePickerService,
           adminOpsRepository: adminOpsRepository,
+          ordersRepository: ordersRepository,
+          adminOrdersRefreshSignal: adminOrdersRefreshSignal,
           scaffoldMessengerKey: scaffoldMessengerKey,
         ),
       ],
@@ -732,6 +818,9 @@ class AppRouter {
   static StatefulShellRoute _buildCustomerShellRoute(
     AuthSessionCubit authSessionCubit, {
     StorefrontRepository? storefrontRepository,
+    OrdersRepository? ordersRepository,
+    CartCubit? cartCubit,
+    ValueNotifier<int>? customerOrdersRefreshSignal,
   }) {
     return StatefulShellRoute.indexedStack(
       builder: (context, _, navigationShell) => CustomerShellPage(
@@ -811,14 +900,70 @@ class AppRouter {
           routes: [
             GoRoute(
               path: AppRoutes.orders,
-              builder: (context, _) => ShellPlaceholderView(
-                icon: Icons.receipt_long_outlined,
-                title: 'Belum Ada Pesanan Aktif',
-                subtitle:
-                    'Riwayat transaksi dan pelacakan pengiriman akan tampil di sini setelah kamu berbelanja.',
-                actionLabel: 'Jelajahi Beranda',
-                onAction: () => context.go(AppRoutes.home),
-              ),
+              builder: (context, _) {
+                if (ordersRepository == null) {
+                  return ShellPlaceholderView(
+                    icon: Icons.receipt_long_outlined,
+                    title: 'Belum Ada Pesanan Aktif',
+                    subtitle:
+                        'Riwayat transaksi dan pelacakan pengiriman akan tampil di sini setelah kamu berbelanja.',
+                    actionLabel: 'Jelajahi Beranda',
+                    onAction: () => context.go(AppRoutes.home),
+                  );
+                }
+                final session = context.watch<AuthSessionCubit>().state;
+                if (session is! AuthSessionAuthenticated) {
+                  return const SizedBox.shrink();
+                }
+                return KeyedSubtree(
+                  key: ValueKey('orders_tab_${session.user.id}'),
+                  child: BlocProvider<CustomerOrdersCubit>(
+                    create: (_) =>
+                        CustomerOrdersCubit(ordersRepository)..loadOrders(),
+                    child: Builder(
+                      builder: (innerContext) => CustomerOrdersPage(
+                        refreshSignal: customerOrdersRefreshSignal,
+                        onExploreCatalog: () => innerContext.go(
+                          storefrontRepository != null
+                              ? AppRoutes.explore
+                              : AppRoutes.home,
+                        ),
+                        onOpenDetail: (order) async {
+                          await innerContext.push(
+                            AppRoutes.customerOrderDetailPath(order.id),
+                          );
+                          if (innerContext.mounted) {
+                            await innerContext
+                                .read<CustomerOrdersCubit>()
+                                .refresh();
+                          }
+                        },
+                        onPayOrder: (order) async {
+                          await innerContext.push<bool>(
+                            AppRoutes.orderPaymentPath(order.id),
+                            extra: OrderPaymentArgs(
+                              initialOrder: order,
+                              autoOpenSnap: false,
+                            ),
+                          );
+                          if (innerContext.mounted) {
+                            await innerContext
+                                .read<CustomerOrdersCubit>()
+                                .refresh();
+                          }
+                        },
+                        onBuyAgainSuccess: (res) {
+                          cartCubit?.replaceCartSummary(
+                            res.cart,
+                            selectProductIds:
+                                res.addedItems.map((e) => e.productId),
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+                );
+              },
             ),
           ],
         ),
@@ -855,11 +1000,13 @@ class AppRouter {
     required AdminCatalogRepository adminCatalogRepository,
     required ProductImagePickerService productImagePickerService,
     AdminOpsRepository? adminOpsRepository,
+    OrdersRepository? ordersRepository,
+    ValueNotifier<int>? adminOrdersRefreshSignal,
     GlobalKey<ScaffoldMessengerState>? scaffoldMessengerKey,
   }) {
     final shellPaths = [
       AppRoutes.admin,
-      AppRoutes.adminOrders,
+      if (ordersRepository == null) AppRoutes.adminOrders,
       AppRoutes.adminReviews,
       AppRoutes.adminOwnerCancellations,
       AppRoutes.adminOwnerVouchers,
@@ -920,6 +1067,64 @@ class AppRouter {
                   ? context.pop()
                   : context.go(AppRoutes.admin),
             ),
+          ),
+        ),
+      ],
+      if (ordersRepository != null) ...[
+        GoRoute(
+          path: AppRoutes.adminOrders,
+          builder: (_, _) => BlocProvider<AdminOrdersCubit>(
+            create: (_) => AdminOrdersCubit(ordersRepository)..loadOrders(),
+            child: Builder(
+              builder: (innerContext) => AdminOrdersPage(
+                refreshSignal: adminOrdersRefreshSignal,
+                onBack: () => innerContext.canPop()
+                    ? innerContext.pop()
+                    : innerContext.go(AppRoutes.admin),
+                onOpenDetail: (order) async {
+                  await innerContext.push(
+                    AppRoutes.adminOrderDetailPath(order.id),
+                  );
+                  if (innerContext.mounted) {
+                    await innerContext.read<AdminOrdersCubit>().refresh();
+                  }
+                },
+              ),
+            ),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.adminOrderDetail,
+          builder: (context, state) {
+            final orderId = int.tryParse(state.pathParameters['id'] ?? '');
+            if (orderId == null || orderId <= 0) {
+              return _NotFoundPage(
+                onBackHome: () => context.go(AppRoutes.adminOrders),
+              );
+            }
+            return BlocProvider<AdminOrderDetailCubit>(
+              create: (_) => AdminOrderDetailCubit(
+                orderId: orderId,
+                repository: ordersRepository,
+              )..loadDetail(),
+              child: AdminOrderDetailPage(
+                onBack: () => context.canPop()
+                    ? context.pop()
+                    : context.go(AppRoutes.adminOrders),
+                onOrderUpdated: () => adminOrdersRefreshSignal?.value++,
+              ),
+            );
+          },
+        ),
+      ] else ...[
+        GoRoute(
+          path: AppRoutes.adminOrderDetail,
+          builder: (context, _) => _SecondaryCustomerPage(
+            title: 'Detail Pesanan Admin',
+            icon: Icons.inventory_2_outlined,
+            heading: 'Layanan Pesanan Belum Aktif',
+            subtitle: 'Modul kelola pesanan admin belum diinisialisasi.',
+            onBack: () => context.go(AppRoutes.admin),
           ),
         ),
       ],
