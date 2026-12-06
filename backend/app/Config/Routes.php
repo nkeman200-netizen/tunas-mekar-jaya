@@ -9,7 +9,9 @@ use App\Controllers\Api\V1\AdminProductImageController;
 use App\Controllers\Api\V1\AdminStaffController;
 use App\Controllers\Api\V1\AdminStoreSettingsController;
 use App\Controllers\Api\V1\AuthController;
+use App\Controllers\Api\V1\CustomerFavoriteController;
 use App\Controllers\Api\V1\HealthController;
+use App\Controllers\Api\V1\StorefrontCatalogController;
 use CodeIgniter\Router\RouteCollection;
 
 /** @var RouteCollection $routes */
@@ -17,6 +19,17 @@ $routes->get('/', 'Home::index');
 
 $routes->group('api/v1', static function (RouteCollection $routes): void {
     $routes->get('health', [HealthController::class, 'index']);
+
+    // Etalase Publik (Guest & Customer)
+    $routes->get('categories', [StorefrontCatalogController::class, 'categories']);
+    $routes->get('products/highlights', [StorefrontCatalogController::class, 'highlights']);
+    $routes->get('products', [StorefrontCatalogController::class, 'products']);
+    $routes->get('products/(:segment)', [StorefrontCatalogController::class, 'show/$1']);
+
+    // Favorit / Wishlist (Eksklusif Customer)
+    $routes->get('favorites', [CustomerFavoriteController::class, 'index'], ['filter' => ['auth', 'role:customer']]);
+    $routes->post('favorites/(:num)', [CustomerFavoriteController::class, 'add/$1'], ['filter' => ['auth', 'role:customer', 'ratelimit:60,60,favorites_write']]);
+    $routes->delete('favorites/(:num)', [CustomerFavoriteController::class, 'remove/$1'], ['filter' => ['auth', 'role:customer', 'ratelimit:60,60,favorites_write']]);
 
     $routes->group('auth', static function (RouteCollection $routes): void {
         $routes->post('register', [AuthController::class, 'register'], ['filter' => 'ratelimit:10,60,auth_register']);

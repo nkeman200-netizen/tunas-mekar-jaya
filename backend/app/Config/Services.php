@@ -19,6 +19,8 @@ use App\Services\Mail\LogOtpMailer;
 use App\Services\Mail\OtpMailerInterface;
 use App\Services\Mail\SmtpOtpMailer;
 use App\Services\PasswordResetService;
+use App\Services\Storefront\CustomerFavoriteService;
+use App\Services\Storefront\StorefrontCatalogService;
 use CodeIgniter\Config\BaseService;
 use RuntimeException;
 
@@ -154,5 +156,23 @@ class Services extends BaseService
         }
 
         return new AdminProductImageService(static::productImageStorage());
+    }
+
+    public static function storefrontCatalogService(bool $getShared = true): StorefrontCatalogService
+    {
+        if ($getShared) {
+            return static::getSharedInstance('storefrontCatalogService');
+        }
+
+        return new StorefrontCatalogService();
+    }
+
+    public static function customerFavoriteService(bool $getShared = true): CustomerFavoriteService
+    {
+        if ($getShared) {
+            return static::getSharedInstance('customerFavoriteService');
+        }
+
+        return new CustomerFavoriteService(null, static::storefrontCatalogService());
     }
 }
