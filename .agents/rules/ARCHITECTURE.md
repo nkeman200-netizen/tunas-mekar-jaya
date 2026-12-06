@@ -68,6 +68,19 @@ Setiap keputusan arsitektur baru dicatat secara berurutan kronologis menggunakan
 - **Konsekuensi & Dampak:**
   - *Positif:* Pengujian *Strict TDD* PHPUnit berjalan cepat tanpa ketergantungan jaringan eksternal, demo tetap punya ban serep offline yang aman, dan akun `Owner`/`Staff`/`Customer` terlindungi dari pembajakan *refresh token* sesuai RFC 9700.
   - *Harga Teknis:* Menambah 1 interface + 2 adaptor mailer kecil di `backend/app/Services/Mail/`, serta mewajibkan implementasi *single-flight refresh lock* pada interceptor Dio di `E1-S2b` agar request paralel tidak memicu *false-positive logout*.
+
+### [ADR-2026-12-07]: `ShippingRateGatewayInterface`, *Snapshot-Based Orders*, & Penguncian Stok Terurut (`ORDER BY id ASC FOR UPDATE`)
+- **Status:** Disahkan
+- **Konteks & Masalah:** Fitur Checkout 1 Layar (`E2-S4`, *Riskiest Path #1*) harus menghitung ongkir real-time RajaOngkir Komerce V2 tingkat Kecamatan, menghitung Biaya Kemasan Protektif per item tanaman hidup, mencegah *client spoofing* nominal, serta mencegah *overselling* dan *deadlock* saat dua pembeli melakukan checkout item yang sama bersamaan.
+- **Pilihan yang Dipertimbangkan:**
+  1. Memanggil HTTP RajaOngkir langsung di `CheckoutController` + mempercayai ongkir yang dikirim Flutter vs abstraksi `ShippingRateGatewayInterface` + re-validasi tarif ongkir di `CheckoutService`.
+  2. Mengurangi stok lewat `UPDATE products SET stock = stock - ?` tanpa row-lock terurut vs `$db->transStart()` + `SELECT ... FROM products WHERE id IN (...) ORDER BY id ASC FOR UPDATE` + snapshot penuh ke `orders`/`order_items`.
+- **Keputusan:**
+  1. Menggunakan `ShippingRateGatewayInterface` (`RajaOngkirShippingRateGateway` untuk produksi/dev dan `FakeShippingRateGateway` untuk PHPUnit) serta mewajibkan re-validasi tarif kurir di `CheckoutService` pada mode `expedition`.
+  2. Mengunci seluruh baris `products` terkait secara terurut (`ORDER BY id ASC FOR UPDATE`) dalam transaksi DB atomik, menyimpan snapshot harga/berat/kemasan/alamat pada `orders` & `order_items`, dan menyertakan kolom `stock_restored_at` sebagai *idempotency guard* untuk `E2-S6`/`E2-S8`.
+- **Konsekuensi & Dampak:**
+  - *Positif:* Zero *overselling*, anti-deadlock lintas transaksi konkuren, zero *client-trust* pada ongkir/harga, serta PHPUnit berjalan deterministik 0ms tanpa memakan kuota Free Tier RajaOngkir.
+  - *Harga Teknis:* Mode `expedition` membutuhkan 1 panggilan gateway saat cek ongkir dan 1 panggilan verifikasi saat checkout (dapat di-cache singkat per `(origin, dest, weight, courier)` bila diperlukan).
 <!-- ADR_LOG_END -->
 
 

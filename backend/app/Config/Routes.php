@@ -10,10 +10,13 @@ use App\Controllers\Api\V1\AdminProductImageController;
 use App\Controllers\Api\V1\AdminStaffController;
 use App\Controllers\Api\V1\AdminStoreSettingsController;
 use App\Controllers\Api\V1\AuthController;
+use App\Controllers\Api\V1\CartController;
+use App\Controllers\Api\V1\CheckoutController;
 use App\Controllers\Api\V1\CustomerFavoriteController;
 use App\Controllers\Api\V1\HealthController;
 use App\Controllers\Api\V1\ProfileController;
 use App\Controllers\Api\V1\RegionController;
+use App\Controllers\Api\V1\ShippingController;
 use App\Controllers\Api\V1\StorefrontCatalogController;
 use App\Controllers\Api\V1\StoreHelpController;
 use CodeIgniter\Router\RouteCollection;
@@ -34,6 +37,17 @@ $routes->group('api/v1', static function (RouteCollection $routes): void {
     $routes->get('favorites', [CustomerFavoriteController::class, 'index'], ['filter' => ['auth', 'role:customer']]);
     $routes->post('favorites/(:num)', [CustomerFavoriteController::class, 'add/$1'], ['filter' => ['auth', 'role:customer', 'ratelimit:60,60,favorites_write']]);
     $routes->delete('favorites/(:num)', [CustomerFavoriteController::class, 'remove/$1'], ['filter' => ['auth', 'role:customer', 'ratelimit:60,60,favorites_write']]);
+
+    // Keranjang Parsial, Cek Ongkir, & Checkout 1 Layar (Eksklusif Customer — E2-S4a)
+    $cartReadFilter  = ['filter' => ['auth', 'role:customer']];
+    $cartWriteFilter = ['filter' => ['auth', 'role:customer', 'ratelimit:60,60,cart_write']];
+    $routes->get('cart', [CartController::class, 'index'], $cartReadFilter);
+    $routes->post('cart/items', [CartController::class, 'addItem'], $cartWriteFilter);
+    $routes->put('cart/items/(:num)', [CartController::class, 'updateItem/$1'], $cartWriteFilter);
+    $routes->delete('cart/items/(:num)', [CartController::class, 'removeItem/$1'], $cartWriteFilter);
+
+    $routes->post('shipping/rates', [ShippingController::class, 'rates'], ['filter' => ['auth', 'role:customer', 'ratelimit:30,60,shipping_rates']]);
+    $routes->post('checkout', [CheckoutController::class, 'create'], ['filter' => ['auth', 'role:customer', 'ratelimit:20,60,checkout_create']]);
 
     $routes->group('auth', static function (RouteCollection $routes): void {
         $routes->post('register', [AuthController::class, 'register'], ['filter' => 'ratelimit:10,60,auth_register']);

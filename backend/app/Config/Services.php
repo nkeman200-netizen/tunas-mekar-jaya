@@ -15,6 +15,8 @@ use App\Services\Catalog\AdminProductImageService;
 use App\Services\Catalog\AdminProductService;
 use App\Services\Catalog\LocalProductImageStorage;
 use App\Services\Catalog\ProductImageStorageInterface;
+use App\Services\CartService;
+use App\Services\CheckoutService;
 use App\Services\JwtService;
 use App\Services\Mail\LogOtpMailer;
 use App\Services\Mail\OtpMailerInterface;
@@ -24,6 +26,9 @@ use App\Services\ProfileService;
 use App\Services\Region\RajaOngkirRegionGateway;
 use App\Services\Region\RegionGatewayInterface;
 use App\Services\Region\RegionService;
+use App\Services\Shipping\RajaOngkirShippingRateGateway;
+use App\Services\Shipping\ShippingRateGatewayInterface;
+use App\Services\Shipping\ShippingRateService;
 use App\Services\Storefront\CustomerFavoriteService;
 use App\Services\Storefront\StorefrontCatalogService;
 use App\Services\StoreHelpService;
@@ -225,5 +230,41 @@ class Services extends BaseService
         }
 
         return new CustomerFavoriteService(null, static::storefrontCatalogService());
+    }
+
+    public static function shippingRateGateway(bool $getShared = true): ShippingRateGatewayInterface
+    {
+        if ($getShared) {
+            return static::getSharedInstance('shippingRateGateway');
+        }
+
+        return new RajaOngkirShippingRateGateway();
+    }
+
+    public static function cartService(bool $getShared = true): CartService
+    {
+        if ($getShared) {
+            return static::getSharedInstance('cartService');
+        }
+
+        return new CartService();
+    }
+
+    public static function shippingRateService(bool $getShared = true): ShippingRateService
+    {
+        if ($getShared) {
+            return static::getSharedInstance('shippingRateService');
+        }
+
+        return new ShippingRateService(static::shippingRateGateway());
+    }
+
+    public static function checkoutService(bool $getShared = true): CheckoutService
+    {
+        if ($getShared) {
+            return static::getSharedInstance('checkoutService');
+        }
+
+        return new CheckoutService(static::shippingRateGateway());
     }
 }
