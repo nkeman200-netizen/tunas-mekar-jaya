@@ -38,6 +38,30 @@
       "description": "Autentikasi JWT, registrasi Customer, rotasi Refresh Token (Strict Reuse Detection), lupa/reset sandi OTP, profil sesi, ubah sandi, & logout"
     },
     {
+      "name": "Admin Catalog",
+      "description": "Manajemen Katalog, Stok, Kategori, Galeri Foto, & Arsip Soft Delete (Staff & Owner)"
+    },
+    {
+      "name": "Admin Dashboard",
+      "description": "Ringkasan operasional harian Mode Admin (Staff & Owner)"
+    },
+    {
+      "name": "Admin Store Settings",
+      "description": "Konfigurasi origin pengiriman RajaOngkir, biaya kemasan protektif, & identitas toko (khusus Owner)"
+    },
+    {
+      "name": "Admin Staff",
+      "description": "Manajemen akun karyawan Staff & pencabutan sesi instan (khusus Owner)"
+    },
+    {
+      "name": "Storefront Catalog",
+      "description": "Katalog publik etalase (Beranda, Eksplorasi/Filter/Urutkan, Detail Produk)"
+    },
+    {
+      "name": "Customer Favorites",
+      "description": "Daftar produk favorit / wishlist eksklusif Customer"
+    },
+    {
       "name": "Profile",
       "description": "Pengambilan dan pembaruan biodata profil pengguna aktif (email & role bersifat read-only)"
     },
@@ -2068,6 +2092,3405 @@
         }
       }
     },
+    "/api/v1/admin/categories": {
+      "get": {
+        "tags": [
+          "Admin Catalog"
+        ],
+        "operationId": "listAdminCategories",
+        "summary": "Daftar seluruh kategori katalog beserta jumlah produk",
+        "description": "Mengembalikan daftar kategori terurut alfabetis beserta agregasi jumlah produk aktif dan arsip (Staff & Owner).",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Daftar kategori berhasil dimuat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "data",
+                    "links"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "OK"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/AdminCategory"
+                      }
+                    },
+                    "links": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token autentikasi tidak ada atau tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Akses ditolak (khusus Staff atau Owner)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Batas permintaan rate limit terlampaui",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Admin Catalog"
+        ],
+        "operationId": "createAdminCategory",
+        "summary": "Tambah kategori katalog baru",
+        "description": "Membuat kategori baru dengan pembangkitan slug unik otomatis (Staff & Owner).",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminCategoryUpsertRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Kategori berhasil ditambahkan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "data",
+                    "links"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "OK"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/AdminCategory"
+                    },
+                    "links": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Payload JSON tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validasi input kategori gagal",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token autentikasi tidak ada atau tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Akses ditolak (khusus Staff atau Owner)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Batas permintaan rate limit terlampaui",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/categories/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "ID numerik positif sumber daya",
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      ],
+      "put": {
+        "tags": [
+          "Admin Catalog"
+        ],
+        "operationId": "updateAdminCategory",
+        "summary": "Perbarui kategori katalog (slug immutable)",
+        "description": "Memperbarui nama, deskripsi, atau status aktif kategori tanpa mengubah slug (Staff & Owner).",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminCategoryUpsertRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Kategori berhasil diperbarui",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "data",
+                    "links"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "OK"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/AdminCategory"
+                    },
+                    "links": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Payload JSON tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Kategori tidak ditemukan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validasi input kategori gagal",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token autentikasi tidak ada atau tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Akses ditolak (khusus Staff atau Owner)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Batas permintaan rate limit terlampaui",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Admin Catalog"
+        ],
+        "operationId": "deleteAdminCategory",
+        "summary": "Hapus kategori yang tidak memiliki produk",
+        "description": "Menghapus kategori hanya bila 0 produk (termasuk arsip) merujuknya; jika masih digunakan mengembalikan 409 CATEGORY_IN_USE.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Kategori berhasil dihapus",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "data",
+                    "links"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "OK"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "deleted": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "deleted"
+                      ]
+                    },
+                    "links": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Kategori tidak ditemukan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Kategori masih digunakan produk (CATEGORY_IN_USE)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token autentikasi tidak ada atau tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Akses ditolak (khusus Staff atau Owner)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Batas permintaan rate limit terlampaui",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/products": {
+      "get": {
+        "tags": [
+          "Admin Catalog"
+        ],
+        "operationId": "listAdminProducts",
+        "summary": "Daftar katalog produk admin berpaginasi",
+        "description": "Memuat daftar produk admin dengan filter status, kategori, stok menipis, dan pencarian nama (Staff & Owner).",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "Nomor halaman (>= 1)",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "required": false,
+            "description": "Jumlah item per halaman (1-50)",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "description": "Kata kunci nama produk (maks 100 karakter)",
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            }
+          },
+          {
+            "name": "category_id",
+            "in": "query",
+            "required": false,
+            "description": "Filter ID kategori",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "Filter status katalog",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "all",
+                "active",
+                "inactive",
+                "archived"
+              ],
+              "default": "all"
+            }
+          },
+          {
+            "name": "low_stock",
+            "in": "query",
+            "required": false,
+            "description": "Filter stok menipis (<= 5); otomatis mengecualikan produk arsip kecuali status=archived",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Daftar produk berhasil dimuat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "data",
+                    "links",
+                    "meta"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "OK"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/AdminProduct"
+                      }
+                    },
+                    "links": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/PaginationMeta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Parameter query tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token autentikasi tidak ada atau tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Akses ditolak (khusus Staff atau Owner)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Batas permintaan rate limit terlampaui",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Admin Catalog"
+        ],
+        "operationId": "createAdminProduct",
+        "summary": "Tambah produk katalog baru",
+        "description": "Menambahkan produk baru beserta spesifikasi biologis tanaman dan penanda butuh_kemasan_protektif (Staff & Owner).",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminProductUpsertRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Produk berhasil ditambahkan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "data",
+                    "links"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "OK"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/AdminProduct"
+                    },
+                    "links": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Payload JSON tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validasi input produk gagal",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token autentikasi tidak ada atau tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Akses ditolak (khusus Staff atau Owner)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Batas permintaan rate limit terlampaui",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/products/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "ID numerik positif sumber daya",
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      ],
+      "get": {
+        "tags": [
+          "Admin Catalog"
+        ],
+        "operationId": "getAdminProduct",
+        "summary": "Detail produk admin (termasuk arsip)",
+        "description": "Mengambil rincian produk lengkap beserta kategori dan galeri foto.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Detail produk berhasil dimuat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "data",
+                    "links"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "OK"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/AdminProduct"
+                    },
+                    "links": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Produk tidak ditemukan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token autentikasi tidak ada atau tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Akses ditolak (khusus Staff atau Owner)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Batas permintaan rate limit terlampaui",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Admin Catalog"
+        ],
+        "operationId": "updateAdminProduct",
+        "summary": "Perbarui produk admin (slug immutable)",
+        "description": "Memperbarui produk aktif/nonaktif; menolak produk yang sedang diarsipkan dengan 409 PRODUCT_ARCHIVED.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminProductUpsertRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Produk berhasil diperbarui",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "data",
+                    "links"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "OK"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/AdminProduct"
+                    },
+                    "links": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Payload JSON tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Produk tidak ditemukan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Produk sedang diarsipkan (PRODUCT_ARCHIVED)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validasi input produk gagal",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token autentikasi tidak ada atau tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Akses ditolak (khusus Staff atau Owner)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Batas permintaan rate limit terlampaui",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Admin Catalog"
+        ],
+        "operationId": "archiveAdminProduct",
+        "summary": "Arsipkan produk (Soft Delete RULE-12)",
+        "description": "Menonaktifkan dan mengarsipkan produk menggunakan Soft Delete tanpa menghapus baris fisik database.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Produk berhasil diarsipkan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "data",
+                    "links"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "OK"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/AdminProduct"
+                    },
+                    "links": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Produk tidak ditemukan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token autentikasi tidak ada atau tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Akses ditolak (khusus Staff atau Owner)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Batas permintaan rate limit terlampaui",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/products/{id}/stock": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "ID numerik positif sumber daya",
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      ],
+      "patch": {
+        "tags": [
+          "Admin Catalog"
+        ],
+        "operationId": "updateAdminProductStock",
+        "summary": "Perbarui cepat stok produk",
+        "description": "Memperbarui jumlah stok produk secara atomik; menolak produk arsip dengan 409 PRODUCT_ARCHIVED.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminProductStockRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Stok produk berhasil diperbarui",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "data",
+                    "links"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "OK"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/AdminProduct"
+                    },
+                    "links": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Payload JSON tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Produk tidak ditemukan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Produk sedang diarsipkan (PRODUCT_ARCHIVED)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validasi stok gagal",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token autentikasi tidak ada atau tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Akses ditolak (khusus Staff atau Owner)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Batas permintaan rate limit terlampaui",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/products/{id}/restore": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "ID numerik positif sumber daya",
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      ],
+      "post": {
+        "tags": [
+          "Admin Catalog"
+        ],
+        "operationId": "restoreAdminProduct",
+        "summary": "Pulihkan produk dari arsip",
+        "description": "Memulihkan produk terarsip (deleted_at = null, is_active = true); menolak produk non-arsip dengan 409 PRODUCT_NOT_ARCHIVED.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Produk berhasil dipulihkan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "data",
+                    "links"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "OK"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/AdminProduct"
+                    },
+                    "links": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Produk tidak ditemukan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Produk tidak sedang diarsipkan (PRODUCT_NOT_ARCHIVED)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token autentikasi tidak ada atau tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Akses ditolak (khusus Staff atau Owner)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Batas permintaan rate limit terlampaui",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/products/{id}/images": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "ID numerik positif sumber daya",
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      ],
+      "post": {
+        "tags": [
+          "Admin Catalog"
+        ],
+        "operationId": "uploadAdminProductImage",
+        "summary": "Unggah foto produk (maks 5 foto, <= 2 MB)",
+        "description": "Mengunggah 1 foto produk berformat JPG/PNG/WebP maksimal 2 MB melalui multipart/form-data. Foto pertama otomatis menjadi utama.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "image"
+                ],
+                "properties": {
+                  "image": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "Berkas gambar JPG/PNG/WebP maksimal 2 MB"
+                  },
+                  "is_primary": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Jadikan foto utama"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Foto produk berhasil diunggah",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "data",
+                    "links"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "OK"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/AdminProductImage"
+                    },
+                    "links": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Produk tidak ditemukan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Produk sedang diarsipkan (PRODUCT_ARCHIVED)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Berkas tidak valid atau batas 5 foto tercapai (VALIDATION_ERROR / IMAGE_LIMIT_EXCEEDED)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token autentikasi tidak ada atau tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Akses ditolak (khusus Staff atau Owner)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Batas permintaan rate limit terlampaui",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/products/{id}/images/{imageId}/primary": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "ID numerik positif sumber daya",
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        {
+          "name": "imageId",
+          "in": "path",
+          "required": true,
+          "description": "ID numerik positif foto produk",
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      ],
+      "patch": {
+        "tags": [
+          "Admin Catalog"
+        ],
+        "operationId": "setPrimaryAdminProductImage",
+        "summary": "Tetapkan foto utama produk",
+        "description": "Menetapkan salah satu foto produk sebagai foto utama secara atomik.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Foto utama produk berhasil diperbarui",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "data",
+                    "links"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "OK"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/AdminProductImage"
+                    },
+                    "links": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Produk atau foto tidak ditemukan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Produk sedang diarsipkan (PRODUCT_ARCHIVED)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token autentikasi tidak ada atau tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Akses ditolak (khusus Staff atau Owner)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Batas permintaan rate limit terlampaui",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/products/{id}/images/{imageId}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "ID numerik positif sumber daya",
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        {
+          "name": "imageId",
+          "in": "path",
+          "required": true,
+          "description": "ID numerik positif foto produk",
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      ],
+      "delete": {
+        "tags": [
+          "Admin Catalog"
+        ],
+        "operationId": "deleteAdminProductImage",
+        "summary": "Hapus foto produk",
+        "description": "Menghapus foto produk secara atomik; jika yang dihapus adalah foto utama, foto urutan berikutnya otomatis dipromosikan.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Foto produk berhasil dihapus",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "data",
+                    "links"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "OK"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "product_id": {
+                          "type": "integer"
+                        },
+                        "deleted": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "product_id",
+                        "deleted"
+                      ]
+                    },
+                    "links": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Produk atau foto tidak ditemukan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Produk sedang diarsipkan (PRODUCT_ARCHIVED)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token autentikasi tidak ada atau tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Akses ditolak (khusus Staff atau Owner)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Batas permintaan rate limit terlampaui",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/dashboard": {
+      "get": {
+        "tags": [
+          "Admin Dashboard"
+        ],
+        "summary": "Ambil ringkasan operasional harian Mode Admin (Staff & Owner)",
+        "operationId": "getAdminDashboardSummary",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ringkasan dashboard operasional berhasil dimuat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "OK"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/AdminDashboardSummary"
+                    },
+                    "links": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "description": "Mencegah caching data sensitif admin",
+                "schema": {
+                  "type": "string",
+                  "example": "no-store, no-cache, must-revalidate, max-age=0"
+                }
+              },
+              "Pragma": {
+                "description": "Kompatibilitas no-cache HTTP/1.0",
+                "schema": {
+                  "type": "string",
+                  "example": "no-cache"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token autentikasi tidak ada, tidak valid, atau kedaluwarsa",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Peran pengguna tidak memiliki izin mengakses endpoint ini",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/store-settings": {
+      "get": {
+        "tags": [
+          "Admin Store Settings"
+        ],
+        "summary": "Ambil konfigurasi pengaturan toko (khusus Owner)",
+        "operationId": "getAdminStoreSettings",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Pengaturan toko berhasil dimuat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "OK"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/StoreSettings"
+                    },
+                    "links": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "description": "Mencegah caching data sensitif admin",
+                "schema": {
+                  "type": "string",
+                  "example": "no-store, no-cache, must-revalidate, max-age=0"
+                }
+              },
+              "Pragma": {
+                "description": "Kompatibilitas no-cache HTTP/1.0",
+                "schema": {
+                  "type": "string",
+                  "example": "no-cache"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Pengaturan toko belum ditemukan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token autentikasi tidak ada, tidak valid, atau kedaluwarsa",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Peran pengguna tidak memiliki izin mengakses endpoint ini",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Admin Store Settings"
+        ],
+        "summary": "Perbarui konfigurasi pengaturan toko, origin ongkir, & biaya kemasan protektif (khusus Owner)",
+        "operationId": "updateAdminStoreSettings",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateStoreSettingsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Pengaturan toko berhasil diperbarui",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "OK"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/StoreSettings"
+                    },
+                    "links": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "description": "Mencegah caching data sensitif admin",
+                "schema": {
+                  "type": "string",
+                  "example": "no-store, no-cache, must-revalidate, max-age=0"
+                }
+              },
+              "Pragma": {
+                "description": "Kompatibilitas no-cache HTTP/1.0",
+                "schema": {
+                  "type": "string",
+                  "example": "no-cache"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Body JSON tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validasi input pengaturan toko gagal",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Batas laju permintaan terlampaui",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Detik tunggu sebelum mengulang permintaan",
+                "schema": {
+                  "type": "integer",
+                  "example": 60
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token autentikasi tidak ada, tidak valid, atau kedaluwarsa",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Peran pengguna tidak memiliki izin mengakses endpoint ini",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/staff": {
+      "get": {
+        "tags": [
+          "Admin Staff"
+        ],
+        "summary": "Daftar akun karyawan Staff dengan pencarian & filter status (khusus Owner)",
+        "operationId": "listAdminStaff",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "Nomor halaman (1..100000)",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000,
+              "default": 1
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "required": false,
+            "description": "Jumlah item per halaman (1..50)",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "Filter status keaktifan",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "all",
+                "active",
+                "inactive"
+              ],
+              "default": "all"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "description": "Kata kunci pencarian nama, email, atau nomor telepon",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Daftar akun karyawan berhasil dimuat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "OK"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/AdminStaffUser"
+                      }
+                    },
+                    "links": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/PaginationMeta"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "description": "Mencegah caching data sensitif admin",
+                "schema": {
+                  "type": "string",
+                  "example": "no-store, no-cache, must-revalidate, max-age=0"
+                }
+              },
+              "Pragma": {
+                "description": "Kompatibilitas no-cache HTTP/1.0",
+                "schema": {
+                  "type": "string",
+                  "example": "no-cache"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Parameter filter status tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token autentikasi tidak ada, tidak valid, atau kedaluwarsa",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Peran pengguna tidak memiliki izin mengakses endpoint ini",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Admin Staff"
+        ],
+        "summary": "Tambah akun karyawan Staff baru (khusus Owner)",
+        "operationId": "createAdminStaff",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateStaffRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Akun karyawan berhasil dibuat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "OK"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/AdminStaffUser"
+                    },
+                    "links": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "description": "Mencegah caching data sensitif admin",
+                "schema": {
+                  "type": "string",
+                  "example": "no-store, no-cache, must-revalidate, max-age=0"
+                }
+              },
+              "Pragma": {
+                "description": "Kompatibilitas no-cache HTTP/1.0",
+                "schema": {
+                  "type": "string",
+                  "example": "no-cache"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Body JSON tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Email sudah digunakan akun lain (EMAIL_TAKEN)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validasi input karyawan gagal",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Batas laju permintaan terlampaui",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Detik tunggu sebelum mengulang permintaan",
+                "schema": {
+                  "type": "integer",
+                  "example": 60
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token autentikasi tidak ada, tidak valid, atau kedaluwarsa",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Peran pengguna tidak memiliki izin mengakses endpoint ini",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/staff/{id}": {
+      "put": {
+        "tags": [
+          "Admin Staff"
+        ],
+        "summary": "Perbarui data akun karyawan Staff (khusus Owner)",
+        "operationId": "updateAdminStaff",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "ID akun karyawan Staff",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateStaffRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Akun karyawan berhasil diperbarui",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "OK"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/AdminStaffUser"
+                    },
+                    "links": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "description": "Mencegah caching data sensitif admin",
+                "schema": {
+                  "type": "string",
+                  "example": "no-store, no-cache, must-revalidate, max-age=0"
+                }
+              },
+              "Pragma": {
+                "description": "Kompatibilitas no-cache HTTP/1.0",
+                "schema": {
+                  "type": "string",
+                  "example": "no-cache"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Body JSON tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Akun karyawan Staff tidak ditemukan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validasi input karyawan gagal",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Batas laju permintaan terlampaui",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Detik tunggu sebelum mengulang permintaan",
+                "schema": {
+                  "type": "integer",
+                  "example": 60
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token autentikasi tidak ada, tidak valid, atau kedaluwarsa",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Peran pengguna tidak memiliki izin mengakses endpoint ini",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/staff/{id}/status": {
+      "patch": {
+        "tags": [
+          "Admin Staff"
+        ],
+        "summary": "Aktifkan atau nonaktifkan akun karyawan Staff dengan pencabutan sesi instan (khusus Owner)",
+        "operationId": "updateAdminStaffStatus",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "ID akun karyawan Staff",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateStaffStatusRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Status akun karyawan berhasil diperbarui",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "OK"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/AdminStaffUser"
+                    },
+                    "links": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "description": "Mencegah caching data sensitif admin",
+                "schema": {
+                  "type": "string",
+                  "example": "no-store, no-cache, must-revalidate, max-age=0"
+                }
+              },
+              "Pragma": {
+                "description": "Kompatibilitas no-cache HTTP/1.0",
+                "schema": {
+                  "type": "string",
+                  "example": "no-cache"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Body JSON tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Akun karyawan Staff tidak ditemukan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Status is_active wajib berupa boolean",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Batas laju permintaan terlampaui",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Detik tunggu sebelum mengulang permintaan",
+                "schema": {
+                  "type": "integer",
+                  "example": 60
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token autentikasi tidak ada, tidak valid, atau kedaluwarsa",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Peran pengguna tidak memiliki izin mengakses endpoint ini",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/categories": {
+      "get": {
+        "tags": [
+          "Storefront Catalog"
+        ],
+        "summary": "Daftar kategori aktif etalase (publik)",
+        "description": "Mengembalikan daftar kategori aktif beserta jumlah produk aktif untuk tampilan Beranda & Filter.",
+        "operationId": "listStorefrontCategories",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Daftar kategori berhasil dimuat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "OK"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/StorefrontCategory"
+                      }
+                    },
+                    "links": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/products/highlights": {
+      "get": {
+        "tags": [
+          "Storefront Catalog"
+        ],
+        "summary": "Ringkasan etalase Beranda, kata kunci populer, & opsi media tanam (publik)",
+        "description": "Mengembalikan kategori aktif, produk terpopuler, terbaru, produk pelengkap, kata kunci populer, dan daftar media tanam.",
+        "operationId": "getStorefrontHighlights",
+        "security": [
+          {},
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ringkasan beranda berhasil dimuat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "OK"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/StorefrontHighlights"
+                    },
+                    "links": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/products": {
+      "get": {
+        "tags": [
+          "Storefront Catalog"
+        ],
+        "summary": "Daftar & pencarian produk etalase dengan filter & sortir (publik)",
+        "description": "Mendukung pencarian kata kunci, filter kategori, media tanam, rentang harga, serta sortir latest/popular/price_asc/price_desc.",
+        "operationId": "listStorefrontProducts",
+        "security": [
+          {},
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "Nomor halaman (1..100000)",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000,
+              "default": 1
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "required": false,
+            "description": "Item per halaman (1..50)",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "description": "Kata kunci pencarian",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "category_id",
+            "in": "query",
+            "required": false,
+            "description": "Filter ID kategori",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "growing_medium",
+            "in": "query",
+            "required": false,
+            "description": "Filter jenis media tanam",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "min_price",
+            "in": "query",
+            "required": false,
+            "description": "Batas harga minimum",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "max_price",
+            "in": "query",
+            "required": false,
+            "description": "Batas harga maksimum",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "description": "Urutan hasil",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "latest",
+                "popular",
+                "price_asc",
+                "price_desc"
+              ],
+              "default": "latest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Daftar produk berhasil dimuat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "OK"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/StorefrontProduct"
+                      }
+                    },
+                    "links": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/PaginationMeta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Parameter filter atau sort tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/products/{idOrSlug}": {
+      "get": {
+        "tags": [
+          "Storefront Catalog"
+        ],
+        "summary": "Detail produk etalase beserta spesifikasi biologis & produk terkait (publik)",
+        "description": "Mencari produk aktif berdasarkan ID numerik atau slug, disertai galeri foto, tips perawatan, status is_favorited opsional, & produk terkait.",
+        "operationId": "getStorefrontProductDetail",
+        "security": [
+          {},
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "idOrSlug",
+            "in": "path",
+            "required": true,
+            "description": "ID numerik atau slug produk",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Detail produk berhasil dimuat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "OK"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/StorefrontProductDetail"
+                    },
+                    "links": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Produk tidak ditemukan atau sedang diarsipkan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/favorites": {
+      "get": {
+        "tags": [
+          "Customer Favorites"
+        ],
+        "summary": "Daftar produk favorit milik Customer aktif",
+        "description": "Mengembalikan daftar produk aktif yang disimpan ke favorit oleh Customer terautentikasi.",
+        "operationId": "listCustomerFavorites",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "Nomor halaman",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "maximum": 100000
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "required": false,
+            "description": "Item per halaman (1..50)",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Daftar favorit berhasil dimuat",
+            "headers": {
+              "Cache-Control": {
+                "description": "Mencegah caching data privat pengguna",
+                "schema": {
+                  "type": "string",
+                  "example": "no-store, no-cache, must-revalidate, max-age=0"
+                }
+              },
+              "Pragma": {
+                "description": "Kompatibilitas no-cache HTTP/1.0",
+                "schema": {
+                  "type": "string",
+                  "example": "no-cache"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "OK"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/StorefrontProduct"
+                      }
+                    },
+                    "links": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/PaginationMeta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token autentikasi wajib disertakan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Hanya Customer yang dapat mengakses favorit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/favorites/{productId}": {
+      "post": {
+        "tags": [
+          "Customer Favorites"
+        ],
+        "summary": "Tambah produk ke favorit Customer (idempoten)",
+        "description": "Menyimpan produk aktif ke favorit Customer. Mengembalikan 201 pada penambahan pertama dan 200 bila sudah ada.",
+        "operationId": "addCustomerFavorite",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "productId",
+            "in": "path",
+            "required": true,
+            "description": "ID produk aktif",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Produk sudah ada di favorit",
+            "headers": {
+              "Cache-Control": {
+                "description": "Mencegah caching data privat pengguna",
+                "schema": {
+                  "type": "string",
+                  "example": "no-store, no-cache, must-revalidate, max-age=0"
+                }
+              },
+              "Pragma": {
+                "description": "Kompatibilitas no-cache HTTP/1.0",
+                "schema": {
+                  "type": "string",
+                  "example": "no-cache"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "OK"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/FavoriteStatus"
+                    },
+                    "links": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Produk ditambahkan ke favorit",
+            "headers": {
+              "Cache-Control": {
+                "description": "Mencegah caching data privat pengguna",
+                "schema": {
+                  "type": "string",
+                  "example": "no-store, no-cache, must-revalidate, max-age=0"
+                }
+              },
+              "Pragma": {
+                "description": "Kompatibilitas no-cache HTTP/1.0",
+                "schema": {
+                  "type": "string",
+                  "example": "no-cache"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "OK"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/FavoriteStatus"
+                    },
+                    "links": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token autentikasi wajib disertakan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Hanya Customer yang dapat mengakses favorit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Produk tidak ditemukan atau tidak aktif",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Batas laju permintaan terlampaui",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Detik tunggu sebelum mengulang permintaan",
+                "schema": {
+                  "type": "integer",
+                  "example": 60
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Customer Favorites"
+        ],
+        "summary": "Hapus produk dari favorit Customer (idempoten)",
+        "description": "Menghapus produk dari daftar favorit Customer secara idempoten.",
+        "operationId": "removeCustomerFavorite",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "productId",
+            "in": "path",
+            "required": true,
+            "description": "ID produk",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Produk dihapus dari favorit",
+            "headers": {
+              "Cache-Control": {
+                "description": "Mencegah caching data privat pengguna",
+                "schema": {
+                  "type": "string",
+                  "example": "no-store, no-cache, must-revalidate, max-age=0"
+                }
+              },
+              "Pragma": {
+                "description": "Kompatibilitas no-cache HTTP/1.0",
+                "schema": {
+                  "type": "string",
+                  "example": "no-cache"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "OK"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/FavoriteStatus"
+                    },
+                    "links": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token autentikasi wajib disertakan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Hanya Customer yang dapat mengakses favorit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Batas laju permintaan terlampaui",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Detik tunggu sebelum mengulang permintaan",
+                "schema": {
+                  "type": "integer",
+                  "example": 60
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Produk tidak ditemukan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/profile": {
       "get": {
         "tags": [
@@ -3817,10 +7240,15 @@
               "FORBIDDEN",
               "NOT_FOUND",
               "METHOD_NOT_ALLOWED",
+              "EMAIL_TAKEN",
               "VALIDATION_ERROR",
               "RATE_LIMIT_EXCEEDED",
               "INTERNAL_SERVER_ERROR",
-              "SERVICE_UNAVAILABLE"
+              "SERVICE_UNAVAILABLE",
+              "CATEGORY_IN_USE",
+              "PRODUCT_ARCHIVED",
+              "PRODUCT_NOT_ARCHIVED",
+              "IMAGE_LIMIT_EXCEEDED"
             ],
             "example": "VALIDATION_ERROR"
           },
@@ -3873,6 +7301,1071 @@
             "description": "Total jumlah halaman",
             "minimum": 0,
             "example": 3
+          }
+        }
+      },
+      "AdminCategorySummary": {
+        "type": "object",
+        "description": "Ringkasan kategori pada respons produk admin",
+        "required": [
+          "id",
+          "name",
+          "slug"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "name": {
+            "type": "string",
+            "example": "Tanaman Hias Daun"
+          },
+          "slug": {
+            "type": "string",
+            "example": "tanaman-hias-daun"
+          }
+        }
+      },
+      "AdminCategory": {
+        "type": "object",
+        "description": "Entitas kategori katalog admin beserta jumlah produk",
+        "required": [
+          "id",
+          "name",
+          "slug",
+          "is_active",
+          "created_at",
+          "updated_at",
+          "product_count",
+          "archived_product_count"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "name": {
+            "type": "string",
+            "example": "Tanaman Hias Daun"
+          },
+          "slug": {
+            "type": "string",
+            "example": "tanaman-hias-daun"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true,
+            "example": "Koleksi tanaman hias daun tropis"
+          },
+          "is_active": {
+            "type": "boolean",
+            "example": true
+          },
+          "product_count": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 12
+          },
+          "archived_product_count": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 2
+          },
+          "created_at": {
+            "type": "string",
+            "example": "2026-12-06 10:00:00"
+          },
+          "updated_at": {
+            "type": "string",
+            "example": "2026-12-06 10:00:00"
+          }
+        }
+      },
+      "AdminCategoryUpsertRequest": {
+        "type": "object",
+        "description": "Payload tambah atau ubah kategori katalog",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 100,
+            "example": "Tanaman Hias Daun"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 500,
+            "nullable": true,
+            "example": "Koleksi daun tropis"
+          },
+          "is_active": {
+            "type": "boolean",
+            "default": true,
+            "example": true
+          }
+        }
+      },
+      "AdminProductImage": {
+        "type": "object",
+        "description": "Metadata foto produk",
+        "required": [
+          "id",
+          "product_id",
+          "image_url",
+          "is_primary",
+          "sort_order",
+          "created_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 10
+          },
+          "product_id": {
+            "type": "integer",
+            "example": 1
+          },
+          "image_url": {
+            "type": "string",
+            "example": "/uploads/products/a1b2c3d4e5f60718293a4b5c6d7e8f90.jpg"
+          },
+          "is_primary": {
+            "type": "boolean",
+            "example": true
+          },
+          "sort_order": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 0
+          },
+          "created_at": {
+            "type": "string",
+            "example": "2026-12-06 10:00:00"
+          }
+        }
+      },
+      "AdminProduct": {
+        "type": "object",
+        "description": "Entitas produk katalog admin lengkap dengan spesifikasi biologis & status arsip",
+        "required": [
+          "id",
+          "category_id",
+          "name",
+          "slug",
+          "description",
+          "price",
+          "stock",
+          "weight_grams",
+          "butuh_kemasan_protektif",
+          "is_active",
+          "is_archived",
+          "images",
+          "created_at",
+          "updated_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "category_id": {
+            "type": "integer",
+            "example": 1
+          },
+          "category": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AdminCategorySummary"
+              }
+            ]
+          },
+          "name": {
+            "type": "string",
+            "example": "Monstera Deliciosa"
+          },
+          "slug": {
+            "type": "string",
+            "example": "monstera-deliciosa"
+          },
+          "description": {
+            "type": "string",
+            "example": "Tanaman hias daun berlubang sehat rimbun."
+          },
+          "price": {
+            "type": "integer",
+            "minimum": 100,
+            "example": 145000
+          },
+          "stock": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 8
+          },
+          "weight_grams": {
+            "type": "integer",
+            "minimum": 1,
+            "example": 1500
+          },
+          "pot_size": {
+            "type": "string",
+            "nullable": true,
+            "example": "Pot 20 cm"
+          },
+          "leaf_condition": {
+            "type": "string",
+            "nullable": true,
+            "example": "5-6 daun segar"
+          },
+          "growing_medium": {
+            "type": "string",
+            "nullable": true,
+            "example": "Sekam bakar & cocopeat"
+          },
+          "care_tips": {
+            "type": "string",
+            "nullable": true,
+            "example": "Siram 2 hari sekali"
+          },
+          "butuh_kemasan_protektif": {
+            "type": "boolean",
+            "example": true
+          },
+          "is_active": {
+            "type": "boolean",
+            "example": true
+          },
+          "is_archived": {
+            "type": "boolean",
+            "example": false
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminProductImage"
+            }
+          },
+          "created_at": {
+            "type": "string",
+            "example": "2026-12-06 10:00:00"
+          },
+          "updated_at": {
+            "type": "string",
+            "example": "2026-12-06 10:00:00"
+          },
+          "deleted_at": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          }
+        }
+      },
+      "AdminProductUpsertRequest": {
+        "type": "object",
+        "description": "Payload tambah atau ubah produk katalog admin",
+        "required": [
+          "category_id",
+          "name",
+          "description",
+          "price",
+          "stock",
+          "weight_grams"
+        ],
+        "properties": {
+          "category_id": {
+            "type": "integer",
+            "minimum": 1,
+            "example": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 160,
+            "example": "Monstera Deliciosa"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 5000,
+            "example": "Tanaman hias daun berlubang sehat rimbun."
+          },
+          "price": {
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 1000000000,
+            "example": 145000
+          },
+          "stock": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000,
+            "example": 8
+          },
+          "weight_grams": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000,
+            "example": 1500
+          },
+          "pot_size": {
+            "type": "string",
+            "maxLength": 60,
+            "nullable": true,
+            "example": "Pot 20 cm"
+          },
+          "leaf_condition": {
+            "type": "string",
+            "maxLength": 120,
+            "nullable": true,
+            "example": "5-6 daun segar"
+          },
+          "growing_medium": {
+            "type": "string",
+            "maxLength": 120,
+            "nullable": true,
+            "example": "Sekam bakar & cocopeat"
+          },
+          "care_tips": {
+            "type": "string",
+            "maxLength": 3000,
+            "nullable": true,
+            "example": "Siram 2 hari sekali"
+          },
+          "butuh_kemasan_protektif": {
+            "type": "boolean",
+            "default": false,
+            "example": true
+          },
+          "is_active": {
+            "type": "boolean",
+            "default": true,
+            "example": true
+          }
+        }
+      },
+      "AdminProductStockRequest": {
+        "type": "object",
+        "description": "Payload pembaruan cepat stok produk",
+        "required": [
+          "stock"
+        ],
+        "properties": {
+          "stock": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000,
+            "example": 12
+          }
+        }
+      },
+      "AdminLowStockProduct": {
+        "type": "object",
+        "description": "Ringkasan produk aktif dengan stok menipis (<= 5) untuk Dashboard Operasional",
+        "required": [
+          "id",
+          "name",
+          "category_name",
+          "stock",
+          "price"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "ID produk",
+            "example": 12
+          },
+          "name": {
+            "type": "string",
+            "description": "Nama produk",
+            "example": "Monstera Deliciosa Variegata"
+          },
+          "category_name": {
+            "type": "string",
+            "nullable": true,
+            "description": "Nama kategori produk",
+            "example": "Tanaman Hias Daun"
+          },
+          "stock": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Sisa stok aktif",
+            "example": 2
+          },
+          "price": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Harga produk dalam Rupiah",
+            "example": 185000
+          }
+        }
+      },
+      "AdminDashboardSummary": {
+        "type": "object",
+        "description": "Ringkasan metrik operasional harian Mode Admin (Staff & Owner)",
+        "required": [
+          "today_orders_count",
+          "pending_process_orders_count",
+          "pending_cancellation_requests_count",
+          "orders_module_ready",
+          "active_products_count",
+          "low_stock_products_count",
+          "archived_products_count",
+          "active_staff_count",
+          "low_stock_products"
+        ],
+        "properties": {
+          "today_orders_count": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Jumlah pesanan masuk hari ini",
+            "example": 0
+          },
+          "pending_process_orders_count": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Jumlah pesanan menunggu diproses toko",
+            "example": 0
+          },
+          "pending_cancellation_requests_count": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Jumlah pengajuan batal menunggu persetujuan Owner",
+            "example": 0
+          },
+          "orders_module_ready": {
+            "type": "boolean",
+            "description": "Menandakan apakah modul tabel pesanan (E2-S4) sudah aktif",
+            "example": false
+          },
+          "active_products_count": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Jumlah produk aktif di etalase",
+            "example": 18
+          },
+          "low_stock_products_count": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Jumlah produk aktif dengan stok <= 5",
+            "example": 3
+          },
+          "archived_products_count": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Jumlah produk terarsip (Soft Delete)",
+            "example": 2
+          },
+          "active_staff_count": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Jumlah akun karyawan Staff yang aktif",
+            "example": 2
+          },
+          "low_stock_products": {
+            "type": "array",
+            "description": "Daftar maksimal 5 produk aktif dengan stok terendah (<= 5)",
+            "items": {
+              "$ref": "#/components/schemas/AdminLowStockProduct"
+            }
+          }
+        }
+      },
+      "StoreSettings": {
+        "type": "object",
+        "description": "Konfigurasi singleton pengaturan toko Tunas Mekar Jaya",
+        "required": [
+          "id",
+          "store_name",
+          "origin_province_id",
+          "origin_city_id",
+          "origin_subdistrict_id",
+          "origin_label",
+          "protective_packaging_fee",
+          "whatsapp_number",
+          "store_address",
+          "updated_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "ID singleton pengaturan toko (selalu 1)",
+            "example": 1
+          },
+          "store_name": {
+            "type": "string",
+            "description": "Nama resmi toko",
+            "example": "Tunas Mekar Jaya"
+          },
+          "origin_province_id": {
+            "type": "integer",
+            "nullable": true,
+            "description": "ID Provinsi asal RajaOngkir V2",
+            "example": 10
+          },
+          "origin_city_id": {
+            "type": "integer",
+            "nullable": true,
+            "description": "ID Kota/Kabupaten asal RajaOngkir V2",
+            "example": 105
+          },
+          "origin_subdistrict_id": {
+            "type": "integer",
+            "nullable": true,
+            "description": "ID Kecamatan asal RajaOngkir V2",
+            "example": 1450
+          },
+          "origin_label": {
+            "type": "string",
+            "nullable": true,
+            "description": "Label teks lokasi asal pengiriman",
+            "example": "Cilacap Tengah, Kab. Cilacap, Jawa Tengah"
+          },
+          "protective_packaging_fee": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Tarif biaya kemasan protektif per item tanaman hidup (Rupiah)",
+            "example": 10000
+          },
+          "whatsapp_number": {
+            "type": "string",
+            "description": "Nomor WhatsApp toko terformat 62...",
+            "example": "6281200000000"
+          },
+          "store_address": {
+            "type": "string",
+            "description": "Alamat lengkap kios fisik toko",
+            "example": "Jl. Gatot Subroto No. 10, Cilacap"
+          },
+          "updated_at": {
+            "type": "string",
+            "description": "Waktu pembaruan terakhir",
+            "example": "2026-12-06 16:00:00"
+          }
+        }
+      },
+      "UpdateStoreSettingsRequest": {
+        "type": "object",
+        "description": "Payload pembaruan pengaturan toko khusus Owner",
+        "required": [
+          "store_name",
+          "protective_packaging_fee",
+          "whatsapp_number",
+          "store_address"
+        ],
+        "properties": {
+          "store_name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 120,
+            "description": "Nama resmi toko",
+            "example": "Tunas Mekar Jaya Cilacap"
+          },
+          "origin_province_id": {
+            "type": "integer",
+            "nullable": true,
+            "minimum": 1,
+            "description": "ID Provinsi asal (all-or-nothing bersama city & subdistrict)",
+            "example": 10
+          },
+          "origin_city_id": {
+            "type": "integer",
+            "nullable": true,
+            "minimum": 1,
+            "description": "ID Kota/Kabupaten asal",
+            "example": 105
+          },
+          "origin_subdistrict_id": {
+            "type": "integer",
+            "nullable": true,
+            "minimum": 1,
+            "description": "ID Kecamatan asal",
+            "example": 1450
+          },
+          "origin_label": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 255,
+            "description": "Label wilayah asal pengiriman",
+            "example": "Cilacap Tengah, Kab. Cilacap, Jawa Tengah"
+          },
+          "protective_packaging_fee": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000000,
+            "description": "Tarif kemasan protektif dalam Rupiah",
+            "example": 12500
+          },
+          "whatsapp_number": {
+            "type": "string",
+            "description": "Nomor WhatsApp toko (format 08... atau 628...)",
+            "example": "081234567890"
+          },
+          "store_address": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 1000,
+            "description": "Alamat lengkap kios fisik toko",
+            "example": "Jl. Gatot Subroto No. 10, Cilacap Tengah"
+          }
+        }
+      },
+      "AdminStaffUser": {
+        "type": "object",
+        "description": "Representasi aman akun karyawan Staff (bebas password_hash & token_version)",
+        "required": [
+          "id",
+          "name",
+          "email",
+          "phone",
+          "role",
+          "is_active",
+          "created_at",
+          "updated_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "ID akun karyawan",
+            "example": 7
+          },
+          "name": {
+            "type": "string",
+            "description": "Nama lengkap karyawan",
+            "example": "Budi Santoso"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "description": "Alamat email login karyawan",
+            "example": "budi.staff@tunasmekarjaya.id"
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true,
+            "description": "Nomor telepon karyawan",
+            "example": "081299998888"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "staff"
+            ],
+            "description": "Peran akun karyawan",
+            "example": "staff"
+          },
+          "is_active": {
+            "type": "boolean",
+            "description": "Status keaktifan akun karyawan",
+            "example": true
+          },
+          "created_at": {
+            "type": "string",
+            "description": "Waktu pembuatan akun",
+            "example": "2026-12-06 10:00:00"
+          },
+          "updated_at": {
+            "type": "string",
+            "description": "Waktu pembaruan akun terakhir",
+            "example": "2026-12-06 10:00:00"
+          }
+        }
+      },
+      "CreateStaffRequest": {
+        "type": "object",
+        "description": "Payload pembuatan akun karyawan Staff baru oleh Owner",
+        "required": [
+          "name",
+          "email",
+          "password"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 120,
+            "description": "Nama lengkap karyawan",
+            "example": "Budi Santoso"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 191,
+            "description": "Email unik login karyawan",
+            "example": "budi.staff@tunasmekarjaya.id"
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true,
+            "minLength": 8,
+            "maxLength": 20,
+            "description": "Nomor telepon opsional",
+            "example": "081299998888"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 72,
+            "description": "Kata sandi awal minimal 8 karakter",
+            "example": "Rahasia123!"
+          }
+        }
+      },
+      "UpdateStaffRequest": {
+        "type": "object",
+        "description": "Payload pembaruan akun karyawan Staff oleh Owner (email immutable)",
+        "required": [
+          "name",
+          "is_active"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 120,
+            "description": "Nama lengkap karyawan",
+            "example": "Budi Santoso"
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true,
+            "minLength": 8,
+            "maxLength": 20,
+            "description": "Nomor telepon opsional",
+            "example": "081299998888"
+          },
+          "is_active": {
+            "type": "boolean",
+            "description": "Status aktif karyawan (false memicu pencabutan sesi instan)",
+            "example": true
+          },
+          "password": {
+            "type": "string",
+            "nullable": true,
+            "minLength": 8,
+            "maxLength": 72,
+            "description": "Kata sandi baru opsional (mengganti sandi & mencabut sesi lama)",
+            "example": "PasswordBaru99!"
+          }
+        }
+      },
+      "UpdateStaffStatusRequest": {
+        "type": "object",
+        "description": "Payload ubah status aktif/nonaktif akun Staff secara cepat",
+        "required": [
+          "is_active"
+        ],
+        "properties": {
+          "is_active": {
+            "type": "boolean",
+            "description": "Status aktif tujuan (false mencabut JWT & refresh token instan)",
+            "example": false
+          }
+        }
+      },
+      "StorefrontCategory": {
+        "type": "object",
+        "description": "Kategori aktif etalase beserta jumlah produk aktif",
+        "required": [
+          "id",
+          "name",
+          "slug",
+          "description",
+          "product_count"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "ID kategori",
+            "example": 1
+          },
+          "name": {
+            "type": "string",
+            "description": "Nama kategori",
+            "example": "Tanaman Hias Daun"
+          },
+          "slug": {
+            "type": "string",
+            "description": "Slug URL kategori",
+            "example": "tanaman-hias-daun"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true,
+            "description": "Deskripsi kategori",
+            "example": "Koleksi tanaman hias daun indoor & outdoor"
+          },
+          "product_count": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Jumlah produk aktif",
+            "example": 12
+          }
+        }
+      },
+      "StorefrontProductImage": {
+        "type": "object",
+        "description": "Foto produk di etalase",
+        "required": [
+          "id",
+          "product_id",
+          "image_url",
+          "is_primary",
+          "sort_order"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "ID foto",
+            "example": 1
+          },
+          "product_id": {
+            "type": "integer",
+            "description": "ID produk",
+            "example": 10
+          },
+          "image_url": {
+            "type": "string",
+            "description": "Path/URL foto produk",
+            "example": "/uploads/products/monstera-main.jpg"
+          },
+          "is_primary": {
+            "type": "boolean",
+            "description": "Apakah foto utama",
+            "example": true
+          },
+          "sort_order": {
+            "type": "integer",
+            "description": "Urutan foto",
+            "example": 0
+          }
+        }
+      },
+      "StorefrontProduct": {
+        "type": "object",
+        "description": "Item produk aktif etalase lengkap dengan spesifikasi biologis & status favorit",
+        "required": [
+          "id",
+          "category_id",
+          "category_name",
+          "name",
+          "slug",
+          "description",
+          "price",
+          "stock",
+          "weight_grams",
+          "pot_size",
+          "leaf_condition",
+          "growing_medium",
+          "care_tips",
+          "butuh_kemasan_protektif",
+          "primary_image_url",
+          "images",
+          "is_favorited"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "ID produk",
+            "example": 10
+          },
+          "category_id": {
+            "type": "integer",
+            "description": "ID kategori",
+            "example": 1
+          },
+          "category_name": {
+            "type": "string",
+            "nullable": true,
+            "description": "Nama kategori",
+            "example": "Tanaman Hias Daun"
+          },
+          "name": {
+            "type": "string",
+            "description": "Nama produk",
+            "example": "Monstera Deliciosa"
+          },
+          "slug": {
+            "type": "string",
+            "description": "Slug produk",
+            "example": "monstera-deliciosa"
+          },
+          "description": {
+            "type": "string",
+            "description": "Deskripsi produk",
+            "example": "Tanaman hias daun tropis berdaun sobek eksotis."
+          },
+          "price": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Harga produk (Rupiah)",
+            "example": 185000
+          },
+          "stock": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Stok tersedia",
+            "example": 12
+          },
+          "weight_grams": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Berat kirim (gram)",
+            "example": 800
+          },
+          "pot_size": {
+            "type": "string",
+            "nullable": true,
+            "description": "Ukuran pot",
+            "example": "Pot 20 cm"
+          },
+          "leaf_condition": {
+            "type": "string",
+            "nullable": true,
+            "description": "Kondisi daun",
+            "example": "Rimbun 5-7 daun sehat"
+          },
+          "growing_medium": {
+            "type": "string",
+            "nullable": true,
+            "description": "Jenis media tanam",
+            "example": "Sekam Bakar"
+          },
+          "care_tips": {
+            "type": "string",
+            "nullable": true,
+            "description": "Panduan perawatan awal",
+            "example": "Siram 2 hari sekali, cahaya teduh."
+          },
+          "butuh_kemasan_protektif": {
+            "type": "boolean",
+            "description": "Penanda kebutuhan kemasan protektif ekspedisi",
+            "example": true
+          },
+          "primary_image_url": {
+            "type": "string",
+            "nullable": true,
+            "description": "URL foto utama",
+            "example": "/uploads/products/monstera-main.jpg"
+          },
+          "images": {
+            "type": "array",
+            "description": "Daftar foto produk",
+            "items": {
+              "$ref": "#/components/schemas/StorefrontProductImage"
+            }
+          },
+          "is_favorited": {
+            "type": "boolean",
+            "description": "Apakah produk ada di favorit pengguna aktif",
+            "example": false
+          }
+        }
+      },
+      "StorefrontProductDetail": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/StorefrontProduct"
+          },
+          {
+            "type": "object",
+            "required": [
+              "favorite_count",
+              "related_products"
+            ],
+            "properties": {
+              "favorite_count": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Total pembeli yang memfavoritkan",
+                "example": 5
+              },
+              "related_products": {
+                "type": "array",
+                "description": "Daftar maksimal 4 produk terkait / pelengkap",
+                "items": {
+                  "$ref": "#/components/schemas/StorefrontProduct"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "StorefrontHighlights": {
+        "type": "object",
+        "description": "Data ringkas Beranda & opsi filter Eksplorasi",
+        "required": [
+          "categories",
+          "popular_products",
+          "latest_products",
+          "complementary_products",
+          "popular_keywords",
+          "growing_medium_options"
+        ],
+        "properties": {
+          "categories": {
+            "type": "array",
+            "description": "Kategori aktif",
+            "items": {
+              "$ref": "#/components/schemas/StorefrontCategory"
+            }
+          },
+          "popular_products": {
+            "type": "array",
+            "description": "Produk terpopuler",
+            "items": {
+              "$ref": "#/components/schemas/StorefrontProduct"
+            }
+          },
+          "latest_products": {
+            "type": "array",
+            "description": "Produk terbaru",
+            "items": {
+              "$ref": "#/components/schemas/StorefrontProduct"
+            }
+          },
+          "complementary_products": {
+            "type": "array",
+            "description": "Produk pelengkap (media tanam/pupuk/pot)",
+            "items": {
+              "$ref": "#/components/schemas/StorefrontProduct"
+            }
+          },
+          "popular_keywords": {
+            "type": "array",
+            "description": "Kata kunci populer pencarian",
+            "items": {
+              "type": "string"
+            }
+          },
+          "growing_medium_options": {
+            "type": "array",
+            "description": "Opsi media tanam tersedia untuk filter",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "FavoriteStatus": {
+        "type": "object",
+        "description": "Status mutasi favorit produk",
+        "required": [
+          "product_id",
+          "is_favorited"
+        ],
+        "properties": {
+          "product_id": {
+            "type": "integer",
+            "description": "ID produk",
+            "example": 10
+          },
+          "is_favorited": {
+            "type": "boolean",
+            "description": "Status favorit terbaru",
+            "example": true
           }
         }
       },

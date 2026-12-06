@@ -2,9 +2,9 @@
 name: project-review
 description: >-
   SOP Code Review & Pre-PR QA Gate (/review). Evaluasi kepatuhan arsitektur 4-Tier, Tier 0 Forensics, dan penyerahan handoff PR dengan filosofi kakak tingkat.
-forge_version: "3.2.0"
+forge_version: "3.5.0"
 forged_at: "2026-12-01"
-updated_at: "2026-12-03"
+updated_at: "2026-12-05"
 project_name: "Tunas Mekar Jaya"
 ---
 # SOP CODE REVIEW & QA GATE (`/review`)
@@ -14,7 +14,8 @@ project_name: "Tunas Mekar Jaya"
 | Aksi / Permintaan | Artefak Hasil Kerja | Lokasi Penyimpanan Fisik |
 | :--- | :--- | :--- |
 | Evaluasi Kualitas (`/review`) | Laporan Audit 4-Tier, Tier 0 Forensics & Bukti Visual | In-Chat Markdown Response |
-| Pengesahan Selesai Roadmap | Kotak Centang Selesai (`- [x] (Issue #[Nomor])`) | `ROADMAP.md` (root proyek) |
+| Pengesahan Selesai Roadmap | Kotak Centang Selesai (`- [x] (Issue #[Nomor])` — *Anti-Premature Parent Check* pada Split-Story) | `ROADMAP.md` (root proyek) |
+| Sinkronisasi Prasasti Epik *(Kondisional jika tiket bagian dari epik multi-fase)* | Centang fase selesai (`- [x]`), Log Handoff, & ubah `status: "COMPLETED"` bila 100% fase tuntas | `docs/epics/<nama-epik>.md` |
 
 ## ⚡ PROACTIVE TRIGGERS (EVENT-DRIVEN INVARIANTS)
 ### Lapisan 1: Universal Process Triggers (Statis — Berlaku untuk 100% Tech Stack)
