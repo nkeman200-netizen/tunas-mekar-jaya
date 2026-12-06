@@ -200,6 +200,7 @@ void main() {
 
     test('single-flight lock: 3 concurrent 401 TOKEN_EXPIRED requests trigger exactly 1 refresh and all retry 200', () async {
       var refreshCalls = 0;
+      final refreshStarted = Completer<void>();
       final refreshCompleter = Completer<ResponseBody>();
 
       final dio = createClient(
@@ -212,6 +213,9 @@ void main() {
         },
         refreshHandler: (_) {
           refreshCalls++;
+          if (!refreshStarted.isCompleted) {
+            refreshStarted.complete();
+          }
           return refreshCompleter.future;
         },
       );
@@ -222,6 +226,7 @@ void main() {
         dio.get<dynamic>('/favorites'),
       ];
 
+      await refreshStarted.future;
       await Future<void>.delayed(const Duration(milliseconds: 20));
       expect(refreshCalls, 1);
 
