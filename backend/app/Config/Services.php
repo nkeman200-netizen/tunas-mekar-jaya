@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Config;
 
+use App\Services\AdminDashboardService;
+use App\Services\AdminStaffService;
+use App\Services\AdminStoreSettingsService;
 use App\Services\AuthContext;
 use App\Services\AuthService;
 use App\Services\Catalog\AdminCategoryService;
@@ -88,6 +91,33 @@ class Services extends BaseService
             null,
             static::authService(),
         );
+    }
+
+    public static function adminDashboardService(bool $getShared = true): AdminDashboardService
+    {
+        if ($getShared) {
+            return static::getSharedInstance('adminDashboardService');
+        }
+
+        return new AdminDashboardService();
+    }
+
+    public static function adminStoreSettingsService(bool $getShared = true): AdminStoreSettingsService
+    {
+        if ($getShared) {
+            return static::getSharedInstance('adminStoreSettingsService');
+        }
+
+        return new AdminStoreSettingsService();
+    }
+
+    public static function adminStaffService(bool $getShared = true): AdminStaffService
+    {
+        if ($getShared) {
+            return static::getSharedInstance('adminStaffService');
+        }
+
+        return new AdminStaffService();
     }
 
     public static function productImageStorage(bool $getShared = true): ProductImageStorageInterface

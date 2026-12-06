@@ -40,6 +40,18 @@
     {
       "name": "Admin Catalog",
       "description": "Manajemen Katalog, Stok, Kategori, Galeri Foto, & Arsip Soft Delete (Staff & Owner)"
+    },
+    {
+      "name": "Admin Dashboard",
+      "description": "Ringkasan operasional harian Mode Admin (Staff & Owner)"
+    },
+    {
+      "name": "Admin Store Settings",
+      "description": "Konfigurasi origin pengiriman RajaOngkir, biaya kemasan protektif, & identitas toko (khusus Owner)"
+    },
+    {
+      "name": "Admin Staff",
+      "description": "Manajemen akun karyawan Staff & pencabutan sesi instan (khusus Owner)"
     }
   ],
   "paths": {
@@ -3771,6 +3783,931 @@
           }
         }
       }
+    },
+    "/api/v1/admin/dashboard": {
+      "get": {
+        "tags": [
+          "Admin Dashboard"
+        ],
+        "summary": "Ambil ringkasan operasional harian Mode Admin (Staff & Owner)",
+        "operationId": "getAdminDashboardSummary",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ringkasan dashboard operasional berhasil dimuat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "OK"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/AdminDashboardSummary"
+                    },
+                    "links": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "description": "Mencegah caching data sensitif admin",
+                "schema": {
+                  "type": "string",
+                  "example": "no-store, no-cache, must-revalidate, max-age=0"
+                }
+              },
+              "Pragma": {
+                "description": "Kompatibilitas no-cache HTTP/1.0",
+                "schema": {
+                  "type": "string",
+                  "example": "no-cache"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token autentikasi tidak ada, tidak valid, atau kedaluwarsa",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Peran pengguna tidak memiliki izin mengakses endpoint ini",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/store-settings": {
+      "get": {
+        "tags": [
+          "Admin Store Settings"
+        ],
+        "summary": "Ambil konfigurasi pengaturan toko (khusus Owner)",
+        "operationId": "getAdminStoreSettings",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Pengaturan toko berhasil dimuat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "OK"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/StoreSettings"
+                    },
+                    "links": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "description": "Mencegah caching data sensitif admin",
+                "schema": {
+                  "type": "string",
+                  "example": "no-store, no-cache, must-revalidate, max-age=0"
+                }
+              },
+              "Pragma": {
+                "description": "Kompatibilitas no-cache HTTP/1.0",
+                "schema": {
+                  "type": "string",
+                  "example": "no-cache"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Pengaturan toko belum ditemukan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token autentikasi tidak ada, tidak valid, atau kedaluwarsa",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Peran pengguna tidak memiliki izin mengakses endpoint ini",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Admin Store Settings"
+        ],
+        "summary": "Perbarui konfigurasi pengaturan toko, origin ongkir, & biaya kemasan protektif (khusus Owner)",
+        "operationId": "updateAdminStoreSettings",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateStoreSettingsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Pengaturan toko berhasil diperbarui",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "OK"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/StoreSettings"
+                    },
+                    "links": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "description": "Mencegah caching data sensitif admin",
+                "schema": {
+                  "type": "string",
+                  "example": "no-store, no-cache, must-revalidate, max-age=0"
+                }
+              },
+              "Pragma": {
+                "description": "Kompatibilitas no-cache HTTP/1.0",
+                "schema": {
+                  "type": "string",
+                  "example": "no-cache"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Body JSON tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validasi input pengaturan toko gagal",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Batas laju permintaan terlampaui",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Detik tunggu sebelum mengulang permintaan",
+                "schema": {
+                  "type": "integer",
+                  "example": 60
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token autentikasi tidak ada, tidak valid, atau kedaluwarsa",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Peran pengguna tidak memiliki izin mengakses endpoint ini",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/staff": {
+      "get": {
+        "tags": [
+          "Admin Staff"
+        ],
+        "summary": "Daftar akun karyawan Staff dengan pencarian & filter status (khusus Owner)",
+        "operationId": "listAdminStaff",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "Nomor halaman (1..100000)",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000,
+              "default": 1
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "required": false,
+            "description": "Jumlah item per halaman (1..50)",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "Filter status keaktifan",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "all",
+                "active",
+                "inactive"
+              ],
+              "default": "all"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "description": "Kata kunci pencarian nama, email, atau nomor telepon",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Daftar akun karyawan berhasil dimuat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "OK"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/AdminStaffUser"
+                      }
+                    },
+                    "links": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/PaginationMeta"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "description": "Mencegah caching data sensitif admin",
+                "schema": {
+                  "type": "string",
+                  "example": "no-store, no-cache, must-revalidate, max-age=0"
+                }
+              },
+              "Pragma": {
+                "description": "Kompatibilitas no-cache HTTP/1.0",
+                "schema": {
+                  "type": "string",
+                  "example": "no-cache"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Parameter filter status tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token autentikasi tidak ada, tidak valid, atau kedaluwarsa",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Peran pengguna tidak memiliki izin mengakses endpoint ini",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Admin Staff"
+        ],
+        "summary": "Tambah akun karyawan Staff baru (khusus Owner)",
+        "operationId": "createAdminStaff",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateStaffRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Akun karyawan berhasil dibuat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "OK"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/AdminStaffUser"
+                    },
+                    "links": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "description": "Mencegah caching data sensitif admin",
+                "schema": {
+                  "type": "string",
+                  "example": "no-store, no-cache, must-revalidate, max-age=0"
+                }
+              },
+              "Pragma": {
+                "description": "Kompatibilitas no-cache HTTP/1.0",
+                "schema": {
+                  "type": "string",
+                  "example": "no-cache"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Body JSON tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Email sudah digunakan akun lain (EMAIL_TAKEN)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validasi input karyawan gagal",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Batas laju permintaan terlampaui",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Detik tunggu sebelum mengulang permintaan",
+                "schema": {
+                  "type": "integer",
+                  "example": 60
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token autentikasi tidak ada, tidak valid, atau kedaluwarsa",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Peran pengguna tidak memiliki izin mengakses endpoint ini",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/staff/{id}": {
+      "put": {
+        "tags": [
+          "Admin Staff"
+        ],
+        "summary": "Perbarui data akun karyawan Staff (khusus Owner)",
+        "operationId": "updateAdminStaff",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "ID akun karyawan Staff",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateStaffRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Akun karyawan berhasil diperbarui",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "OK"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/AdminStaffUser"
+                    },
+                    "links": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "description": "Mencegah caching data sensitif admin",
+                "schema": {
+                  "type": "string",
+                  "example": "no-store, no-cache, must-revalidate, max-age=0"
+                }
+              },
+              "Pragma": {
+                "description": "Kompatibilitas no-cache HTTP/1.0",
+                "schema": {
+                  "type": "string",
+                  "example": "no-cache"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Body JSON tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Akun karyawan Staff tidak ditemukan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validasi input karyawan gagal",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Batas laju permintaan terlampaui",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Detik tunggu sebelum mengulang permintaan",
+                "schema": {
+                  "type": "integer",
+                  "example": 60
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token autentikasi tidak ada, tidak valid, atau kedaluwarsa",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Peran pengguna tidak memiliki izin mengakses endpoint ini",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/staff/{id}/status": {
+      "patch": {
+        "tags": [
+          "Admin Staff"
+        ],
+        "summary": "Aktifkan atau nonaktifkan akun karyawan Staff dengan pencabutan sesi instan (khusus Owner)",
+        "operationId": "updateAdminStaffStatus",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "ID akun karyawan Staff",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateStaffStatusRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Status akun karyawan berhasil diperbarui",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "OK"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/AdminStaffUser"
+                    },
+                    "links": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "description": "Mencegah caching data sensitif admin",
+                "schema": {
+                  "type": "string",
+                  "example": "no-store, no-cache, must-revalidate, max-age=0"
+                }
+              },
+              "Pragma": {
+                "description": "Kompatibilitas no-cache HTTP/1.0",
+                "schema": {
+                  "type": "string",
+                  "example": "no-cache"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Body JSON tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Akun karyawan Staff tidak ditemukan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Status is_active wajib berupa boolean",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Batas laju permintaan terlampaui",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Detik tunggu sebelum mengulang permintaan",
+                "schema": {
+                  "type": "integer",
+                  "example": 60
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token autentikasi tidak ada, tidak valid, atau kedaluwarsa",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Peran pengguna tidak memiliki izin mengakses endpoint ini",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -4167,6 +5104,7 @@
               "FORBIDDEN",
               "NOT_FOUND",
               "METHOD_NOT_ALLOWED",
+              "EMAIL_TAKEN",
               "VALIDATION_ERROR",
               "RATE_LIMIT_EXCEEDED",
               "INTERNAL_SERVER_ERROR",
@@ -4584,6 +5522,410 @@
             "minimum": 0,
             "maximum": 1000000,
             "example": 12
+          }
+        }
+      },
+      "AdminLowStockProduct": {
+        "type": "object",
+        "description": "Ringkasan produk aktif dengan stok menipis (<= 5) untuk Dashboard Operasional",
+        "required": [
+          "id",
+          "name",
+          "category_name",
+          "stock",
+          "price"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "ID produk",
+            "example": 12
+          },
+          "name": {
+            "type": "string",
+            "description": "Nama produk",
+            "example": "Monstera Deliciosa Variegata"
+          },
+          "category_name": {
+            "type": "string",
+            "nullable": true,
+            "description": "Nama kategori produk",
+            "example": "Tanaman Hias Daun"
+          },
+          "stock": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Sisa stok aktif",
+            "example": 2
+          },
+          "price": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Harga produk dalam Rupiah",
+            "example": 185000
+          }
+        }
+      },
+      "AdminDashboardSummary": {
+        "type": "object",
+        "description": "Ringkasan metrik operasional harian Mode Admin (Staff & Owner)",
+        "required": [
+          "today_orders_count",
+          "pending_process_orders_count",
+          "pending_cancellation_requests_count",
+          "orders_module_ready",
+          "active_products_count",
+          "low_stock_products_count",
+          "archived_products_count",
+          "active_staff_count",
+          "low_stock_products"
+        ],
+        "properties": {
+          "today_orders_count": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Jumlah pesanan masuk hari ini",
+            "example": 0
+          },
+          "pending_process_orders_count": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Jumlah pesanan menunggu diproses toko",
+            "example": 0
+          },
+          "pending_cancellation_requests_count": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Jumlah pengajuan batal menunggu persetujuan Owner",
+            "example": 0
+          },
+          "orders_module_ready": {
+            "type": "boolean",
+            "description": "Menandakan apakah modul tabel pesanan (E2-S4) sudah aktif",
+            "example": false
+          },
+          "active_products_count": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Jumlah produk aktif di etalase",
+            "example": 18
+          },
+          "low_stock_products_count": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Jumlah produk aktif dengan stok <= 5",
+            "example": 3
+          },
+          "archived_products_count": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Jumlah produk terarsip (Soft Delete)",
+            "example": 2
+          },
+          "active_staff_count": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Jumlah akun karyawan Staff yang aktif",
+            "example": 2
+          },
+          "low_stock_products": {
+            "type": "array",
+            "description": "Daftar maksimal 5 produk aktif dengan stok terendah (<= 5)",
+            "items": {
+              "$ref": "#/components/schemas/AdminLowStockProduct"
+            }
+          }
+        }
+      },
+      "StoreSettings": {
+        "type": "object",
+        "description": "Konfigurasi singleton pengaturan toko Tunas Mekar Jaya",
+        "required": [
+          "id",
+          "store_name",
+          "origin_province_id",
+          "origin_city_id",
+          "origin_subdistrict_id",
+          "origin_label",
+          "protective_packaging_fee",
+          "whatsapp_number",
+          "store_address",
+          "updated_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "ID singleton pengaturan toko (selalu 1)",
+            "example": 1
+          },
+          "store_name": {
+            "type": "string",
+            "description": "Nama resmi toko",
+            "example": "Tunas Mekar Jaya"
+          },
+          "origin_province_id": {
+            "type": "integer",
+            "nullable": true,
+            "description": "ID Provinsi asal RajaOngkir V2",
+            "example": 10
+          },
+          "origin_city_id": {
+            "type": "integer",
+            "nullable": true,
+            "description": "ID Kota/Kabupaten asal RajaOngkir V2",
+            "example": 105
+          },
+          "origin_subdistrict_id": {
+            "type": "integer",
+            "nullable": true,
+            "description": "ID Kecamatan asal RajaOngkir V2",
+            "example": 1450
+          },
+          "origin_label": {
+            "type": "string",
+            "nullable": true,
+            "description": "Label teks lokasi asal pengiriman",
+            "example": "Cilacap Tengah, Kab. Cilacap, Jawa Tengah"
+          },
+          "protective_packaging_fee": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Tarif biaya kemasan protektif per item tanaman hidup (Rupiah)",
+            "example": 10000
+          },
+          "whatsapp_number": {
+            "type": "string",
+            "description": "Nomor WhatsApp toko terformat 62...",
+            "example": "6281200000000"
+          },
+          "store_address": {
+            "type": "string",
+            "description": "Alamat lengkap kios fisik toko",
+            "example": "Jl. Gatot Subroto No. 10, Cilacap"
+          },
+          "updated_at": {
+            "type": "string",
+            "description": "Waktu pembaruan terakhir",
+            "example": "2026-12-06 16:00:00"
+          }
+        }
+      },
+      "UpdateStoreSettingsRequest": {
+        "type": "object",
+        "description": "Payload pembaruan pengaturan toko khusus Owner",
+        "required": [
+          "store_name",
+          "protective_packaging_fee",
+          "whatsapp_number",
+          "store_address"
+        ],
+        "properties": {
+          "store_name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 120,
+            "description": "Nama resmi toko",
+            "example": "Tunas Mekar Jaya Cilacap"
+          },
+          "origin_province_id": {
+            "type": "integer",
+            "nullable": true,
+            "minimum": 1,
+            "description": "ID Provinsi asal (all-or-nothing bersama city & subdistrict)",
+            "example": 10
+          },
+          "origin_city_id": {
+            "type": "integer",
+            "nullable": true,
+            "minimum": 1,
+            "description": "ID Kota/Kabupaten asal",
+            "example": 105
+          },
+          "origin_subdistrict_id": {
+            "type": "integer",
+            "nullable": true,
+            "minimum": 1,
+            "description": "ID Kecamatan asal",
+            "example": 1450
+          },
+          "origin_label": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 255,
+            "description": "Label wilayah asal pengiriman",
+            "example": "Cilacap Tengah, Kab. Cilacap, Jawa Tengah"
+          },
+          "protective_packaging_fee": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000000,
+            "description": "Tarif kemasan protektif dalam Rupiah",
+            "example": 12500
+          },
+          "whatsapp_number": {
+            "type": "string",
+            "description": "Nomor WhatsApp toko (format 08... atau 628...)",
+            "example": "081234567890"
+          },
+          "store_address": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 1000,
+            "description": "Alamat lengkap kios fisik toko",
+            "example": "Jl. Gatot Subroto No. 10, Cilacap Tengah"
+          }
+        }
+      },
+      "AdminStaffUser": {
+        "type": "object",
+        "description": "Representasi aman akun karyawan Staff (bebas password_hash & token_version)",
+        "required": [
+          "id",
+          "name",
+          "email",
+          "phone",
+          "role",
+          "is_active",
+          "created_at",
+          "updated_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "ID akun karyawan",
+            "example": 7
+          },
+          "name": {
+            "type": "string",
+            "description": "Nama lengkap karyawan",
+            "example": "Budi Santoso"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "description": "Alamat email login karyawan",
+            "example": "budi.staff@tunasmekarjaya.id"
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true,
+            "description": "Nomor telepon karyawan",
+            "example": "081299998888"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "staff"
+            ],
+            "description": "Peran akun karyawan",
+            "example": "staff"
+          },
+          "is_active": {
+            "type": "boolean",
+            "description": "Status keaktifan akun karyawan",
+            "example": true
+          },
+          "created_at": {
+            "type": "string",
+            "description": "Waktu pembuatan akun",
+            "example": "2026-12-06 10:00:00"
+          },
+          "updated_at": {
+            "type": "string",
+            "description": "Waktu pembaruan akun terakhir",
+            "example": "2026-12-06 10:00:00"
+          }
+        }
+      },
+      "CreateStaffRequest": {
+        "type": "object",
+        "description": "Payload pembuatan akun karyawan Staff baru oleh Owner",
+        "required": [
+          "name",
+          "email",
+          "password"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 120,
+            "description": "Nama lengkap karyawan",
+            "example": "Budi Santoso"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 191,
+            "description": "Email unik login karyawan",
+            "example": "budi.staff@tunasmekarjaya.id"
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true,
+            "minLength": 8,
+            "maxLength": 20,
+            "description": "Nomor telepon opsional",
+            "example": "081299998888"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 72,
+            "description": "Kata sandi awal minimal 8 karakter",
+            "example": "Rahasia123!"
+          }
+        }
+      },
+      "UpdateStaffRequest": {
+        "type": "object",
+        "description": "Payload pembaruan akun karyawan Staff oleh Owner (email immutable)",
+        "required": [
+          "name",
+          "is_active"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 120,
+            "description": "Nama lengkap karyawan",
+            "example": "Budi Santoso"
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true,
+            "minLength": 8,
+            "maxLength": 20,
+            "description": "Nomor telepon opsional",
+            "example": "081299998888"
+          },
+          "is_active": {
+            "type": "boolean",
+            "description": "Status aktif karyawan (false memicu pencabutan sesi instan)",
+            "example": true
+          },
+          "password": {
+            "type": "string",
+            "nullable": true,
+            "minLength": 8,
+            "maxLength": 72,
+            "description": "Kata sandi baru opsional (mengganti sandi & mencabut sesi lama)",
+            "example": "PasswordBaru99!"
+          }
+        }
+      },
+      "UpdateStaffStatusRequest": {
+        "type": "object",
+        "description": "Payload ubah status aktif/nonaktif akun Staff secara cepat",
+        "required": [
+          "is_active"
+        ],
+        "properties": {
+          "is_active": {
+            "type": "boolean",
+            "description": "Status aktif tujuan (false mencabut JWT & refresh token instan)",
+            "example": false
           }
         }
       }

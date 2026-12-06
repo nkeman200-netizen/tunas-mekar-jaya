@@ -3,8 +3,11 @@
 declare(strict_types=1);
 
 use App\Controllers\Api\V1\AdminCategoryController;
+use App\Controllers\Api\V1\AdminDashboardController;
 use App\Controllers\Api\V1\AdminProductController;
 use App\Controllers\Api\V1\AdminProductImageController;
+use App\Controllers\Api\V1\AdminStaffController;
+use App\Controllers\Api\V1\AdminStoreSettingsController;
 use App\Controllers\Api\V1\AuthController;
 use App\Controllers\Api\V1\HealthController;
 use CodeIgniter\Router\RouteCollection;
@@ -31,6 +34,17 @@ $routes->group('api/v1', static function (RouteCollection $routes): void {
         $staffOrOwner = ['auth', 'role:staff,owner'];
         $adminWrite   = ['auth', 'role:staff,owner', 'ratelimit:30,60,admin_catalog_write'];
         $adminUpload  = ['auth', 'role:staff,owner', 'ratelimit:20,60,admin_catalog_upload'];
+
+        // Dashboard Operasional, Pengaturan Toko & Akun Staff (E2-S2a)
+        $routes->get('dashboard', [AdminDashboardController::class, 'index'], ['filter' => $staffOrOwner]);
+
+        $routes->get('store-settings', [AdminStoreSettingsController::class, 'show'], ['filter' => ['auth', 'role:owner']]);
+        $routes->put('store-settings', [AdminStoreSettingsController::class, 'update'], ['filter' => ['auth', 'role:owner', 'ratelimit:20,60,admin_store_settings_write']]);
+
+        $routes->get('staff', [AdminStaffController::class, 'index'], ['filter' => ['auth', 'role:owner']]);
+        $routes->post('staff', [AdminStaffController::class, 'create'], ['filter' => ['auth', 'role:owner', 'ratelimit:20,60,admin_staff_create']]);
+        $routes->put('staff/(:num)', [AdminStaffController::class, 'update/$1'], ['filter' => ['auth', 'role:owner', 'ratelimit:30,60,admin_staff_update']]);
+        $routes->patch('staff/(:num)/status', [AdminStaffController::class, 'updateStatus/$1'], ['filter' => ['auth', 'role:owner', 'ratelimit:30,60,admin_staff_update']]);
 
         // Kategori Katalog Admin
         $routes->get('categories', [AdminCategoryController::class, 'index'], ['filter' => $staffOrOwner]);
