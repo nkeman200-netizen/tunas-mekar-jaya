@@ -16,11 +16,18 @@ class AppRoutes {
   static const String favorites = '/favorites';
   static const String orders = '/orders';
   static const String account = '/account';
+  static const String accountEditProfile = '/account/edit-profile';
+  static const String accountAddresses = '/account/addresses';
+  static const String accountAddressesNew = '/account/addresses/new';
+  static const String accountAddressEdit = '/account/addresses/:id/edit';
   static const String accountChangePassword = '/account/change-password';
 
+  static const String help = '/help';
   static const String cart = '/cart';
   static const String notifications = '/notifications';
   static const String diagnosticsHealth = '/diagnostics/health';
+
+  static String accountAddressEditPath(int id) => '/account/addresses/$id/edit';
 
   static const String admin = '/admin';
   static const String adminCatalog = '/admin/catalog';

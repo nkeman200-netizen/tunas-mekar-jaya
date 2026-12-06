@@ -99,6 +99,12 @@ class AuthSessionCubit extends Cubit<AuthSessionState> {
     }
   }
 
+  void updateAuthenticatedUser(AuthUser user) {
+    if (!isClosed && state is AuthSessionAuthenticated) {
+      emit(AuthSessionAuthenticated(user));
+    }
+  }
+
   void clearNotice() {
     final current = state;
     if (!isClosed && current is AuthSessionGuest && current.notice != null) {

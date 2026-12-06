@@ -19,6 +19,7 @@ class CustomerShellPage extends StatelessWidget {
     required this.onRegister,
     required this.onChangePassword,
     required this.child,
+    this.onOpenHelp,
     super.key,
   });
 
@@ -29,6 +30,7 @@ class CustomerShellPage extends StatelessWidget {
   final ValueChanged<String> onLogin;
   final ValueChanged<String> onRegister;
   final VoidCallback onChangePassword;
+  final VoidCallback? onOpenHelp;
   final Widget child;
 
   static const List<String> _tabTitles = [
@@ -159,6 +161,8 @@ class CustomerShellPage extends StatelessWidget {
           subtitle: 'Masuk atau buat akun untuk mulai memesan tanaman hias.',
           onLogin: () => onLogin(currentPath),
           onRegister: () => onRegister(currentPath),
+          secondaryActionLabel: onOpenHelp != null ? 'Pusat Bantuan (FAQ & WhatsApp)' : null,
+          onSecondaryAction: onOpenHelp,
         ),
     };
   }
