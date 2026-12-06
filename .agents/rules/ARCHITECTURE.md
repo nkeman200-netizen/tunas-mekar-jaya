@@ -56,6 +56,18 @@ Setiap keputusan arsitektur baru dicatat secara berurutan kronologis menggunakan
 
 <!-- ADR_LOG_START -->
 <!-- Catatan: Entri ADR baru ditambahkan tepat di bawah baris ini oleh tim saat evolusi sistem berlangsung. -->
+### [ADR-2026-12-07-C]: Lock Hierarchy `users -> cart_items`, Bounded Lazy Expiry Sweep (`50`), `OrderQuerySupport`, & Masking `snap_token` (`E2-S7a`)
+- **Status:** Disahkan
+- **Konteks & Masalah:** Fitur *Pesanan Saya* & *Kelola Pesanan Admin* (`E2-S7a`) memperkenalkan operasi *Beli Lagi* (`POST /orders/{id}/buy-again`), daftar terpaginasi dengan lazy auto-cancel (`GET /orders`, `GET /admin/orders`), dan ringkasan pelanggan pada `OrderDto`. Operasi paralel antara `buyAgain()` dan `CartService::addItem()` berisiko memicu deadlock gap-lock di `cart_items`, sementara sweep kedaluwarsa tak terbatas pada `GET /admin/orders` berisiko memicu lonjakan latensi, dan eksposur `snap_token` di luar status `pending_payment` atau di panel Admin melanggar minimasi data.
+- **Pilihan yang Dipertimbangkan:**
+  1. *Concurrency `buyAgain()` vs `CartService`:* Mengunci `products`/`categories` dengan `FOR UPDATE` di `buyAgain()` + retry deadlock vs menyeragamkan mutex `SELECT id FROM users WHERE id = ? FOR UPDATE` sebelum `cart_items` serta melepas `FOR UPDATE` pada pembacaan katalog di `buyAgain()`.
+  2. *Lazy Expiry pada Listing:* Menyapu seluruh order expired secara sinkron di `GET /admin/orders` vs *bounded sweep* maksimal `50` order + isolasi `try/catch` per-order (disertai cron CLI `orders:auto-cancel` untuk backlog besar).
+  3. *Duplikasi & Minimasi Data DTO:* Menduplikasi logika filter/paginasi dan mempertahankan `snap_token` di semua status vs ekstraksi `OrderQuerySupport`, `ratelimit` pada listing, serta masking `snap_token`/`snap_redirect_url` menjadi `null` saat `status !== 'pending_payment'` atau saat dipanggil oleh Admin.
+- **Keputusan:** Memilih opsi (1b), (2b), dan (3b): mutex seragam `users -> cart_items`, baca katalog non-locking pada `buyAgain()`, bounded lazy sweep (`50` Admin / `100` Customer dengan `try/catch` terisolasi), `OrderQuerySupport`, `ratelimit` (`60/60` Customer, `120/60` Admin), serta masking `snap_token`/`snap_redirect_url` pada non-pending & Admin DTO.
+- **Konsekuensi & Dampak:**
+  - *Positif:* Menghilangkan potensi deadlock silang `CartService`/`CheckoutService` vs `buyAgain()`, menjaga latensi p95 endpoint daftar, nol duplikasi logika paginasi/LIKE escaping, dan zero leak token Snap ke konteks Admin/order selesai.
+  - *Harga Teknis:* Jika terdapat $> 50$ order kedaluwarsa bersamaan di antrean Admin, sisa backlog dibatalkan pada request berikutnya atau oleh cron `php spark orders:auto-cancel` (`E2-S6`).
+
 ### [ADR-2026-12-07-B]: `MidtransGatewayInterface`, Idempotensi Snap Token, & Transisi Status Idempoten (`applyGatewayTransactionStatus`)
 - **Status:** Disahkan
 - **Konteks & Masalah:** Fitur pembayaran Midtrans Snap Sandbox (`E2-S5`) dan Webhook Midtrans (`E2-S6`) membutuhkan integrasi server-to-server ke Midtrans Sandbox tanpa layar pilih metode ganda (`RULE-2`, `FR-16`), batas waktu bayar seragam **1 jam** (`RULE-6`, `DEC-18`), dukungan tombol *Ubah Metode* ketika percobaan bayar sebelumnya ditolak/gagal sebelum kedaluwarsa (`FR-17`), serta jaminan mutlak agar pengembalian stok tidak pernah dieksekusi ganda saat `sync` dan `webhook` atau `auto-cancel` berjalan hampir bersamaan.

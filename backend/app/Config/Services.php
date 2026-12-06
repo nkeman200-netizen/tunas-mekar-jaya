@@ -6,6 +6,7 @@ namespace Config;
 
 use App\Services\AddressService;
 use App\Services\AdminDashboardService;
+use App\Services\AdminOrderService;
 use App\Services\AdminStaffService;
 use App\Services\AdminStoreSettingsService;
 use App\Services\AuthContext;
@@ -23,6 +24,7 @@ use App\Services\Mail\OtpMailerInterface;
 use App\Services\Mail\SmtpOtpMailer;
 use App\Services\OrderAutoCancelService;
 use App\Services\OrderPaymentService;
+use App\Services\OrderTrackingService;
 use App\Services\PasswordResetService;
 use App\Services\Payment\MidtransGatewayInterface;
 use App\Services\Payment\MidtransHttpGateway;
@@ -307,5 +309,23 @@ class Services extends BaseService
         }
 
         return new OrderAutoCancelService(static::orderPaymentService());
+    }
+
+    public static function orderTrackingService(bool $getShared = true): OrderTrackingService
+    {
+        if ($getShared) {
+            return static::getSharedInstance('orderTrackingService');
+        }
+
+        return new OrderTrackingService(static::orderPaymentService(), static::cartService());
+    }
+
+    public static function adminOrderService(bool $getShared = true): AdminOrderService
+    {
+        if ($getShared) {
+            return static::getSharedInstance('adminOrderService');
+        }
+
+        return new AdminOrderService(static::orderPaymentService(), static::orderAutoCancelService());
     }
 }
