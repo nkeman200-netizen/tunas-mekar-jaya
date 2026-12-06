@@ -52,6 +52,14 @@
     {
       "name": "Admin Staff",
       "description": "Manajemen akun karyawan Staff & pencabutan sesi instan (khusus Owner)"
+    },
+    {
+      "name": "Storefront Catalog",
+      "description": "Katalog publik etalase (Beranda, Eksplorasi/Filter/Urutkan, Detail Produk)"
+    },
+    {
+      "name": "Customer Favorites",
+      "description": "Daftar produk favorit / wishlist eksklusif Customer"
     }
   ],
   "paths": {
@@ -4708,6 +4716,764 @@
           }
         }
       }
+    },
+    "/api/v1/categories": {
+      "get": {
+        "tags": [
+          "Storefront Catalog"
+        ],
+        "summary": "Daftar kategori aktif etalase (publik)",
+        "description": "Mengembalikan daftar kategori aktif beserta jumlah produk aktif untuk tampilan Beranda & Filter.",
+        "operationId": "listStorefrontCategories",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Daftar kategori berhasil dimuat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "OK"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/StorefrontCategory"
+                      }
+                    },
+                    "links": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/products/highlights": {
+      "get": {
+        "tags": [
+          "Storefront Catalog"
+        ],
+        "summary": "Ringkasan etalase Beranda, kata kunci populer, & opsi media tanam (publik)",
+        "description": "Mengembalikan kategori aktif, produk terpopuler, terbaru, produk pelengkap, kata kunci populer, dan daftar media tanam.",
+        "operationId": "getStorefrontHighlights",
+        "security": [
+          {},
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ringkasan beranda berhasil dimuat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "OK"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/StorefrontHighlights"
+                    },
+                    "links": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/products": {
+      "get": {
+        "tags": [
+          "Storefront Catalog"
+        ],
+        "summary": "Daftar & pencarian produk etalase dengan filter & sortir (publik)",
+        "description": "Mendukung pencarian kata kunci, filter kategori, media tanam, rentang harga, serta sortir latest/popular/price_asc/price_desc.",
+        "operationId": "listStorefrontProducts",
+        "security": [
+          {},
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "Nomor halaman (1..100000)",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000,
+              "default": 1
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "required": false,
+            "description": "Item per halaman (1..50)",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "description": "Kata kunci pencarian",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "category_id",
+            "in": "query",
+            "required": false,
+            "description": "Filter ID kategori",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "growing_medium",
+            "in": "query",
+            "required": false,
+            "description": "Filter jenis media tanam",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "min_price",
+            "in": "query",
+            "required": false,
+            "description": "Batas harga minimum",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "max_price",
+            "in": "query",
+            "required": false,
+            "description": "Batas harga maksimum",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "description": "Urutan hasil",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "latest",
+                "popular",
+                "price_asc",
+                "price_desc"
+              ],
+              "default": "latest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Daftar produk berhasil dimuat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "OK"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/StorefrontProduct"
+                      }
+                    },
+                    "links": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/PaginationMeta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Parameter filter atau sort tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/products/{idOrSlug}": {
+      "get": {
+        "tags": [
+          "Storefront Catalog"
+        ],
+        "summary": "Detail produk etalase beserta spesifikasi biologis & produk terkait (publik)",
+        "description": "Mencari produk aktif berdasarkan ID numerik atau slug, disertai galeri foto, tips perawatan, status is_favorited opsional, & produk terkait.",
+        "operationId": "getStorefrontProductDetail",
+        "security": [
+          {},
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "idOrSlug",
+            "in": "path",
+            "required": true,
+            "description": "ID numerik atau slug produk",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Detail produk berhasil dimuat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "OK"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/StorefrontProductDetail"
+                    },
+                    "links": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Produk tidak ditemukan atau sedang diarsipkan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/favorites": {
+      "get": {
+        "tags": [
+          "Customer Favorites"
+        ],
+        "summary": "Daftar produk favorit milik Customer aktif",
+        "description": "Mengembalikan daftar produk aktif yang disimpan ke favorit oleh Customer terautentikasi.",
+        "operationId": "listCustomerFavorites",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "Nomor halaman",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "maximum": 100000
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "required": false,
+            "description": "Item per halaman (1..50)",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Daftar favorit berhasil dimuat",
+            "headers": {
+              "Cache-Control": {
+                "description": "Mencegah caching data privat pengguna",
+                "schema": {
+                  "type": "string",
+                  "example": "no-store, no-cache, must-revalidate, max-age=0"
+                }
+              },
+              "Pragma": {
+                "description": "Kompatibilitas no-cache HTTP/1.0",
+                "schema": {
+                  "type": "string",
+                  "example": "no-cache"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "OK"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/StorefrontProduct"
+                      }
+                    },
+                    "links": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/PaginationMeta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token autentikasi wajib disertakan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Hanya Customer yang dapat mengakses favorit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/favorites/{productId}": {
+      "post": {
+        "tags": [
+          "Customer Favorites"
+        ],
+        "summary": "Tambah produk ke favorit Customer (idempoten)",
+        "description": "Menyimpan produk aktif ke favorit Customer. Mengembalikan 201 pada penambahan pertama dan 200 bila sudah ada.",
+        "operationId": "addCustomerFavorite",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "productId",
+            "in": "path",
+            "required": true,
+            "description": "ID produk aktif",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Produk sudah ada di favorit",
+            "headers": {
+              "Cache-Control": {
+                "description": "Mencegah caching data privat pengguna",
+                "schema": {
+                  "type": "string",
+                  "example": "no-store, no-cache, must-revalidate, max-age=0"
+                }
+              },
+              "Pragma": {
+                "description": "Kompatibilitas no-cache HTTP/1.0",
+                "schema": {
+                  "type": "string",
+                  "example": "no-cache"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "OK"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/FavoriteStatus"
+                    },
+                    "links": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Produk ditambahkan ke favorit",
+            "headers": {
+              "Cache-Control": {
+                "description": "Mencegah caching data privat pengguna",
+                "schema": {
+                  "type": "string",
+                  "example": "no-store, no-cache, must-revalidate, max-age=0"
+                }
+              },
+              "Pragma": {
+                "description": "Kompatibilitas no-cache HTTP/1.0",
+                "schema": {
+                  "type": "string",
+                  "example": "no-cache"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "OK"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/FavoriteStatus"
+                    },
+                    "links": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token autentikasi wajib disertakan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Hanya Customer yang dapat mengakses favorit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Produk tidak ditemukan atau tidak aktif",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Batas laju permintaan terlampaui",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Detik tunggu sebelum mengulang permintaan",
+                "schema": {
+                  "type": "integer",
+                  "example": 60
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Customer Favorites"
+        ],
+        "summary": "Hapus produk dari favorit Customer (idempoten)",
+        "description": "Menghapus produk dari daftar favorit Customer secara idempoten.",
+        "operationId": "removeCustomerFavorite",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "productId",
+            "in": "path",
+            "required": true,
+            "description": "ID produk",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Produk dihapus dari favorit",
+            "headers": {
+              "Cache-Control": {
+                "description": "Mencegah caching data privat pengguna",
+                "schema": {
+                  "type": "string",
+                  "example": "no-store, no-cache, must-revalidate, max-age=0"
+                }
+              },
+              "Pragma": {
+                "description": "Kompatibilitas no-cache HTTP/1.0",
+                "schema": {
+                  "type": "string",
+                  "example": "no-cache"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "OK"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/FavoriteStatus"
+                    },
+                    "links": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token autentikasi wajib disertakan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Hanya Customer yang dapat mengakses favorit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Batas laju permintaan terlampaui",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Detik tunggu sebelum mengulang permintaan",
+                "schema": {
+                  "type": "integer",
+                  "example": 60
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Produk tidak ditemukan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -5926,6 +6692,310 @@
             "type": "boolean",
             "description": "Status aktif tujuan (false mencabut JWT & refresh token instan)",
             "example": false
+          }
+        }
+      },
+      "StorefrontCategory": {
+        "type": "object",
+        "description": "Kategori aktif etalase beserta jumlah produk aktif",
+        "required": [
+          "id",
+          "name",
+          "slug",
+          "description",
+          "product_count"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "ID kategori",
+            "example": 1
+          },
+          "name": {
+            "type": "string",
+            "description": "Nama kategori",
+            "example": "Tanaman Hias Daun"
+          },
+          "slug": {
+            "type": "string",
+            "description": "Slug URL kategori",
+            "example": "tanaman-hias-daun"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true,
+            "description": "Deskripsi kategori",
+            "example": "Koleksi tanaman hias daun indoor & outdoor"
+          },
+          "product_count": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Jumlah produk aktif",
+            "example": 12
+          }
+        }
+      },
+      "StorefrontProductImage": {
+        "type": "object",
+        "description": "Foto produk di etalase",
+        "required": [
+          "id",
+          "product_id",
+          "image_url",
+          "is_primary",
+          "sort_order"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "ID foto",
+            "example": 1
+          },
+          "product_id": {
+            "type": "integer",
+            "description": "ID produk",
+            "example": 10
+          },
+          "image_url": {
+            "type": "string",
+            "description": "Path/URL foto produk",
+            "example": "/uploads/products/monstera-main.jpg"
+          },
+          "is_primary": {
+            "type": "boolean",
+            "description": "Apakah foto utama",
+            "example": true
+          },
+          "sort_order": {
+            "type": "integer",
+            "description": "Urutan foto",
+            "example": 0
+          }
+        }
+      },
+      "StorefrontProduct": {
+        "type": "object",
+        "description": "Item produk aktif etalase lengkap dengan spesifikasi biologis & status favorit",
+        "required": [
+          "id",
+          "category_id",
+          "category_name",
+          "name",
+          "slug",
+          "description",
+          "price",
+          "stock",
+          "weight_grams",
+          "pot_size",
+          "leaf_condition",
+          "growing_medium",
+          "care_tips",
+          "butuh_kemasan_protektif",
+          "primary_image_url",
+          "images",
+          "is_favorited"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "ID produk",
+            "example": 10
+          },
+          "category_id": {
+            "type": "integer",
+            "description": "ID kategori",
+            "example": 1
+          },
+          "category_name": {
+            "type": "string",
+            "nullable": true,
+            "description": "Nama kategori",
+            "example": "Tanaman Hias Daun"
+          },
+          "name": {
+            "type": "string",
+            "description": "Nama produk",
+            "example": "Monstera Deliciosa"
+          },
+          "slug": {
+            "type": "string",
+            "description": "Slug produk",
+            "example": "monstera-deliciosa"
+          },
+          "description": {
+            "type": "string",
+            "description": "Deskripsi produk",
+            "example": "Tanaman hias daun tropis berdaun sobek eksotis."
+          },
+          "price": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Harga produk (Rupiah)",
+            "example": 185000
+          },
+          "stock": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Stok tersedia",
+            "example": 12
+          },
+          "weight_grams": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Berat kirim (gram)",
+            "example": 800
+          },
+          "pot_size": {
+            "type": "string",
+            "nullable": true,
+            "description": "Ukuran pot",
+            "example": "Pot 20 cm"
+          },
+          "leaf_condition": {
+            "type": "string",
+            "nullable": true,
+            "description": "Kondisi daun",
+            "example": "Rimbun 5-7 daun sehat"
+          },
+          "growing_medium": {
+            "type": "string",
+            "nullable": true,
+            "description": "Jenis media tanam",
+            "example": "Sekam Bakar"
+          },
+          "care_tips": {
+            "type": "string",
+            "nullable": true,
+            "description": "Panduan perawatan awal",
+            "example": "Siram 2 hari sekali, cahaya teduh."
+          },
+          "butuh_kemasan_protektif": {
+            "type": "boolean",
+            "description": "Penanda kebutuhan kemasan protektif ekspedisi",
+            "example": true
+          },
+          "primary_image_url": {
+            "type": "string",
+            "nullable": true,
+            "description": "URL foto utama",
+            "example": "/uploads/products/monstera-main.jpg"
+          },
+          "images": {
+            "type": "array",
+            "description": "Daftar foto produk",
+            "items": {
+              "$ref": "#/components/schemas/StorefrontProductImage"
+            }
+          },
+          "is_favorited": {
+            "type": "boolean",
+            "description": "Apakah produk ada di favorit pengguna aktif",
+            "example": false
+          }
+        }
+      },
+      "StorefrontProductDetail": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/StorefrontProduct"
+          },
+          {
+            "type": "object",
+            "required": [
+              "favorite_count",
+              "related_products"
+            ],
+            "properties": {
+              "favorite_count": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Total pembeli yang memfavoritkan",
+                "example": 5
+              },
+              "related_products": {
+                "type": "array",
+                "description": "Daftar maksimal 4 produk terkait / pelengkap",
+                "items": {
+                  "$ref": "#/components/schemas/StorefrontProduct"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "StorefrontHighlights": {
+        "type": "object",
+        "description": "Data ringkas Beranda & opsi filter Eksplorasi",
+        "required": [
+          "categories",
+          "popular_products",
+          "latest_products",
+          "complementary_products",
+          "popular_keywords",
+          "growing_medium_options"
+        ],
+        "properties": {
+          "categories": {
+            "type": "array",
+            "description": "Kategori aktif",
+            "items": {
+              "$ref": "#/components/schemas/StorefrontCategory"
+            }
+          },
+          "popular_products": {
+            "type": "array",
+            "description": "Produk terpopuler",
+            "items": {
+              "$ref": "#/components/schemas/StorefrontProduct"
+            }
+          },
+          "latest_products": {
+            "type": "array",
+            "description": "Produk terbaru",
+            "items": {
+              "$ref": "#/components/schemas/StorefrontProduct"
+            }
+          },
+          "complementary_products": {
+            "type": "array",
+            "description": "Produk pelengkap (media tanam/pupuk/pot)",
+            "items": {
+              "$ref": "#/components/schemas/StorefrontProduct"
+            }
+          },
+          "popular_keywords": {
+            "type": "array",
+            "description": "Kata kunci populer pencarian",
+            "items": {
+              "type": "string"
+            }
+          },
+          "growing_medium_options": {
+            "type": "array",
+            "description": "Opsi media tanam tersedia untuk filter",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "FavoriteStatus": {
+        "type": "object",
+        "description": "Status mutasi favorit produk",
+        "required": [
+          "product_id",
+          "is_favorited"
+        ],
+        "properties": {
+          "product_id": {
+            "type": "integer",
+            "description": "ID produk",
+            "example": 10
+          },
+          "is_favorited": {
+            "type": "boolean",
+            "description": "Status favorit terbaru",
+            "example": true
           }
         }
       }
