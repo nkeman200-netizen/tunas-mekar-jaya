@@ -25,6 +25,7 @@ class AdminShellPage extends StatelessWidget {
     required this.onSelectModule,
     required this.onChangePassword,
     required this.onLogout,
+    this.dashboardSection,
     super.key,
   });
 
@@ -33,6 +34,7 @@ class AdminShellPage extends StatelessWidget {
   final ValueChanged<String> onSelectModule;
   final VoidCallback onChangePassword;
   final VoidCallback onLogout;
+  final Widget? dashboardSection;
 
   static const List<_AdminMenuItem> _staffModules = [
     _AdminMenuItem(path: AppRoutes.admin, label: 'Dashboard', icon: Icons.grid_view_outlined),
@@ -130,6 +132,10 @@ class AdminShellPage extends StatelessWidget {
               ],
             ),
           ),
+          if (dashboardSection != null) ...[
+            const SizedBox(height: AppSpacing.md),
+            dashboardSection!,
+          ],
           const SizedBox(height: AppSpacing.md),
           const Text('Operasional Harian', style: AppTypography.cardTitle),
           const SizedBox(height: AppSpacing.sm),

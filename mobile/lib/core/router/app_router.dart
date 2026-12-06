@@ -13,6 +13,13 @@ import 'package:tunas_mekar_jaya/features/admin_catalog/presentation/cubit/admin
 import 'package:tunas_mekar_jaya/features/admin_catalog/presentation/pages/admin_catalog_page.dart';
 import 'package:tunas_mekar_jaya/features/admin_catalog/presentation/pages/admin_category_list_page.dart';
 import 'package:tunas_mekar_jaya/features/admin_catalog/presentation/pages/admin_product_form_page.dart';
+import 'package:tunas_mekar_jaya/features/admin_ops/domain/admin_ops_repository.dart';
+import 'package:tunas_mekar_jaya/features/admin_ops/presentation/cubit/admin_dashboard_cubit.dart';
+import 'package:tunas_mekar_jaya/features/admin_ops/presentation/cubit/admin_staff_cubit.dart';
+import 'package:tunas_mekar_jaya/features/admin_ops/presentation/cubit/admin_store_settings_cubit.dart';
+import 'package:tunas_mekar_jaya/features/admin_ops/presentation/pages/admin_staff_list_page.dart';
+import 'package:tunas_mekar_jaya/features/admin_ops/presentation/pages/admin_store_settings_page.dart';
+import 'package:tunas_mekar_jaya/features/admin_ops/presentation/widgets/admin_dashboard_section.dart';
 import 'package:tunas_mekar_jaya/features/auth/domain/auth_repository.dart';
 import 'package:tunas_mekar_jaya/features/auth/domain/auth_user.dart';
 import 'package:tunas_mekar_jaya/features/auth/presentation/cubit/auth_session_cubit.dart';
@@ -60,6 +67,7 @@ class AppRouter {
     required AdminCatalogRepository adminCatalogRepository,
     required ProductImagePickerService productImagePickerService,
     required GoRouterRefreshStream refreshListenable,
+    AdminOpsRepository? adminOpsRepository,
     GlobalKey<ScaffoldMessengerState>? scaffoldMessengerKey,
     String? initialLocation,
   }) {
@@ -129,6 +137,7 @@ class AppRouter {
           authRepository: authRepository,
           adminCatalogRepository: adminCatalogRepository,
           productImagePickerService: productImagePickerService,
+          adminOpsRepository: adminOpsRepository,
           scaffoldMessengerKey: scaffoldMessengerKey,
         ),
       ],
@@ -382,21 +391,22 @@ class AppRouter {
     required AuthRepository authRepository,
     required AdminCatalogRepository adminCatalogRepository,
     required ProductImagePickerService productImagePickerService,
+    AdminOpsRepository? adminOpsRepository,
     GlobalKey<ScaffoldMessengerState>? scaffoldMessengerKey,
   }) {
-    const adminPaths = [
+    final shellPaths = [
       AppRoutes.admin,
       AppRoutes.adminOrders,
       AppRoutes.adminReviews,
       AppRoutes.adminOwnerCancellations,
       AppRoutes.adminOwnerVouchers,
-      AppRoutes.adminOwnerStaff,
-      AppRoutes.adminOwnerSettings,
+      if (adminOpsRepository == null) AppRoutes.adminOwnerStaff,
+      if (adminOpsRepository == null) AppRoutes.adminOwnerSettings,
       AppRoutes.adminOwnerReports,
     ];
 
     return [
-      for (final path in adminPaths)
+      for (final path in shellPaths)
         GoRoute(
           path: path,
           builder: (context, state) {
@@ -404,9 +414,20 @@ class AppRouter {
             if (session is! AuthSessionAuthenticated) {
               return const SizedBox.shrink();
             }
+            final showDashboard =
+                path == AppRoutes.admin && adminOpsRepository != null;
             return AdminShellPage(
               user: session.user,
               currentPath: state.matchedLocation,
+              dashboardSection: showDashboard
+                  ? BlocProvider<AdminDashboardCubit>(
+                      create: (_) =>
+                          AdminDashboardCubit(adminOpsRepository)..loadSummary(),
+                      child: AdminDashboardSection(
+                        onOpenCatalog: () => context.go(AppRoutes.adminCatalog),
+                      ),
+                    )
+                  : null,
               onSelectModule: (target) => context.go(target),
               onChangePassword: () =>
                   context.push(AppRoutes.adminChangePassword),
@@ -414,6 +435,31 @@ class AppRouter {
             );
           },
         ),
+      if (adminOpsRepository != null) ...[
+        GoRoute(
+          path: AppRoutes.adminOwnerSettings,
+          builder: (context, _) => BlocProvider<AdminStoreSettingsCubit>(
+            create: (_) =>
+                AdminStoreSettingsCubit(adminOpsRepository)..loadSettings(),
+            child: AdminStoreSettingsPage(
+              onBack: () => context.canPop()
+                  ? context.pop()
+                  : context.go(AppRoutes.admin),
+            ),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.adminOwnerStaff,
+          builder: (context, _) => BlocProvider<AdminStaffCubit>(
+            create: (_) => AdminStaffCubit(adminOpsRepository)..loadStaff(),
+            child: AdminStaffListPage(
+              onBack: () => context.canPop()
+                  ? context.pop()
+                  : context.go(AppRoutes.admin),
+            ),
+          ),
+        ),
+      ],
       GoRoute(
         path: AppRoutes.adminCatalog,
         builder: (_, _) => BlocProvider<AdminCatalogListCubit>(

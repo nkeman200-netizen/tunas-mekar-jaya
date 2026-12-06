@@ -31,6 +31,8 @@ Future<ApiResult<T>> guardApiCall<T>(Future<T> Function() action) async {
     return ApiSuccess<T>(await action());
   } on DioException catch (e) {
     return ApiError<T>(DioErrorMapper.map(e));
+  } on AppFailure catch (e) {
+    return ApiError<T>(e);
   } on FormatException catch (e) {
     return ApiError<T>(
       ServerFailure(
