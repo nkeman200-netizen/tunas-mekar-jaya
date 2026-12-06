@@ -41,6 +41,13 @@ import 'package:tunas_mekar_jaya/features/auth/presentation/pages/login_page.dar
 import 'package:tunas_mekar_jaya/features/auth/presentation/pages/register_page.dart';
 import 'package:tunas_mekar_jaya/features/auth/presentation/pages/reset_password_page.dart';
 import 'package:tunas_mekar_jaya/features/auth/presentation/pages/splash_page.dart';
+import 'package:tunas_mekar_jaya/features/cart_checkout/domain/cart_checkout_entities.dart';
+import 'package:tunas_mekar_jaya/features/cart_checkout/domain/cart_checkout_repository.dart';
+import 'package:tunas_mekar_jaya/features/cart_checkout/presentation/cubit/cart_cubit.dart';
+import 'package:tunas_mekar_jaya/features/cart_checkout/presentation/cubit/checkout_cubit.dart';
+import 'package:tunas_mekar_jaya/features/cart_checkout/presentation/pages/cart_page.dart';
+import 'package:tunas_mekar_jaya/features/cart_checkout/presentation/pages/checkout_page.dart';
+import 'package:tunas_mekar_jaya/features/cart_checkout/presentation/pages/order_created_page.dart';
 import 'package:tunas_mekar_jaya/features/health/domain/health_repository.dart';
 import 'package:tunas_mekar_jaya/features/health/presentation/cubit/health_check_cubit.dart';
 import 'package:tunas_mekar_jaya/features/health/presentation/pages/health_check_page.dart';
@@ -79,6 +86,8 @@ class AppRouter {
 
   static bool _isCustomerProtectedPath(String location) {
     return location == AppRoutes.cart ||
+        location == AppRoutes.checkout ||
+        location == AppRoutes.orderCreated ||
         location == AppRoutes.notifications ||
         location.startsWith('${AppRoutes.account}/');
   }
@@ -96,6 +105,8 @@ class AppRouter {
     required GoRouterRefreshStream refreshListenable,
     AdminOpsRepository? adminOpsRepository,
     StorefrontRepository? storefrontRepository,
+    CartCheckoutRepository? cartCheckoutRepository,
+    CartCubit? cartCubit,
     GlobalKey<ScaffoldMessengerState>? scaffoldMessengerKey,
     String? initialLocation,
   }) {
@@ -190,15 +201,38 @@ class AppRouter {
                   ),
                   onOpenProduct: (p) =>
                       context.push(AppRoutes.productDetailPath(p.slug)),
-                  onAddToCart: (p) =>
+                  onAddToCart: (p) async {
+                    if (cartCubit == null) {
                       scaffoldMessengerKey?.currentState?.showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        '"${p.name}" siap ditambahkan ke Keranjang (E2-S4).',
-                      ),
-                    ),
-                  ),
-                  onBuyNow: (_) => context.push(AppRoutes.cart),
+                        SnackBar(
+                          content: Text(
+                            '"${p.name}" siap ditambahkan ke Keranjang.',
+                          ),
+                        ),
+                      );
+                      return;
+                    }
+                    final ok =
+                        await cartCubit.addItem(productId: p.id, quantity: 1);
+                    final feedback = cartCubit.state.actionFailure?.message ??
+                        (ok
+                            ? '"${p.name}" ditambahkan ke Keranjang.'
+                            : 'Gagal menambahkan ke Keranjang.');
+                    scaffoldMessengerKey?.currentState?.showSnackBar(
+                      SnackBar(content: Text(feedback)),
+                    );
+                    cartCubit.clearFeedback();
+                  },
+                  onBuyNow: (p) {
+                    if (cartCheckoutRepository == null) {
+                      context.push(AppRoutes.cart);
+                      return;
+                    }
+                    context.push(
+                      AppRoutes.checkout,
+                      extra: CheckoutArgs.buyNow(product: p, quantity: 1),
+                    );
+                  },
                 ),
               );
             },
@@ -215,13 +249,86 @@ class AppRouter {
         ),
         GoRoute(
           path: AppRoutes.cart,
-          builder: (context, _) => _SecondaryCustomerPage(
-            title: 'Keranjang Belanja',
-            icon: Icons.shopping_bag_outlined,
-            heading: 'Keranjang Belanja Masih Kosong',
-            subtitle: 'Tambahkan tanaman hias atau perlengkapan berkebun dari katalog kami.',
-            onBack: () => context.canPop() ? context.pop() : context.go(AppRoutes.home),
-          ),
+          builder: (context, _) {
+            if (cartCubit == null || cartCheckoutRepository == null) {
+              return _SecondaryCustomerPage(
+                title: 'Keranjang Belanja',
+                icon: Icons.shopping_bag_outlined,
+                heading: 'Keranjang Belanja Masih Kosong',
+                subtitle:
+                    'Tambahkan tanaman hias atau perlengkapan berkebun dari katalog kami.',
+                onBack: () => context.canPop()
+                    ? context.pop()
+                    : context.go(AppRoutes.home),
+              );
+            }
+            return CartPage(
+              onBack: () =>
+                  context.canPop() ? context.pop() : context.go(AppRoutes.home),
+              onExplore: () => context.go(
+                storefrontRepository != null
+                    ? AppRoutes.explore
+                    : AppRoutes.home,
+              ),
+              onCheckout: (args) =>
+                  context.push(AppRoutes.checkout, extra: args),
+            );
+          },
+        ),
+        GoRoute(
+          path: AppRoutes.checkout,
+          redirect: (_, state) {
+            final extra = state.extra;
+            if (cartCheckoutRepository == null ||
+                extra is! CheckoutArgs ||
+                extra.items.isEmpty) {
+              return AppRoutes.cart;
+            }
+            return null;
+          },
+          builder: (context, state) {
+            final args = state.extra! as CheckoutArgs;
+            return BlocProvider<CheckoutCubit>(
+              create: (_) => CheckoutCubit(
+                cartCheckoutRepository: cartCheckoutRepository!,
+                addressRepository: addressRepository,
+                args: args,
+              )..initialize(),
+              child: CheckoutPage(
+                onBack: () => context.canPop()
+                    ? context.pop()
+                    : context.go(AppRoutes.cart),
+                onAddAddress: () async {
+                  final saved =
+                      await context.push<bool>(AppRoutes.accountAddressesNew);
+                  return saved == true;
+                },
+                onOrderCreated: (order) {
+                  if (args.mode == CheckoutMode.cart) {
+                    cartCubit?.loadCart();
+                  }
+                  context.go(AppRoutes.orderCreated, extra: order);
+                },
+              ),
+            );
+          },
+        ),
+        GoRoute(
+          path: AppRoutes.orderCreated,
+          redirect: (_, state) {
+            if (state.extra is! OrderSummary) {
+              return AppRoutes.home;
+            }
+            return null;
+          },
+          builder: (context, state) {
+            final order = state.extra! as OrderSummary;
+            return OrderCreatedPage(
+              order: order,
+              onViewOrders: () => context.go(AppRoutes.orders),
+              onBackHome: () => context.go(AppRoutes.home),
+            );
+          },
         ),
         GoRoute(
           path: AppRoutes.notifications,

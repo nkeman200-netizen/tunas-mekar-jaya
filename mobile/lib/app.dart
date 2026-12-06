@@ -25,8 +25,13 @@ import 'package:tunas_mekar_jaya/features/admin_ops/domain/admin_ops_repository.
 import 'package:tunas_mekar_jaya/features/auth/data/auth_remote_datasource.dart';
 import 'package:tunas_mekar_jaya/features/auth/data/auth_repository_impl.dart';
 import 'package:tunas_mekar_jaya/features/auth/domain/auth_repository.dart';
+import 'package:tunas_mekar_jaya/features/auth/domain/auth_user.dart';
 import 'package:tunas_mekar_jaya/features/auth/presentation/cubit/auth_session_cubit.dart';
 import 'package:tunas_mekar_jaya/features/auth/presentation/cubit/auth_session_state.dart';
+import 'package:tunas_mekar_jaya/features/cart_checkout/data/cart_checkout_remote_datasource.dart';
+import 'package:tunas_mekar_jaya/features/cart_checkout/data/cart_checkout_repository_impl.dart';
+import 'package:tunas_mekar_jaya/features/cart_checkout/domain/cart_checkout_repository.dart';
+import 'package:tunas_mekar_jaya/features/cart_checkout/presentation/cubit/cart_cubit.dart';
 import 'package:tunas_mekar_jaya/features/health/data/health_repository_impl.dart';
 import 'package:tunas_mekar_jaya/features/health/domain/health_repository.dart';
 import 'package:tunas_mekar_jaya/features/help/data/help_remote_datasource.dart';
@@ -56,6 +61,7 @@ class AppAuthDependencies {
     required this.adminCatalogRepository,
     required this.adminOpsRepository,
     required this.storefrontRepository,
+    required this.cartCheckoutRepository,
     required this.authSessionCubit,
   });
 
@@ -71,6 +77,7 @@ class AppAuthDependencies {
   final AdminCatalogRepository adminCatalogRepository;
   final AdminOpsRepository adminOpsRepository;
   final StorefrontRepository storefrontRepository;
+  final CartCheckoutRepository cartCheckoutRepository;
   final AuthSessionCubit authSessionCubit;
 
   static ({DioClient dioClient, Dio refreshDio}) createAuthenticatedDio({
@@ -152,6 +159,9 @@ class AppAuthDependencies {
       storefrontRepository: StorefrontRepositoryImpl(
         StorefrontRemoteDatasource(dioClient.dio),
       ),
+      cartCheckoutRepository: CartCheckoutRepositoryImpl(
+        CartCheckoutRemoteDatasource(dioClient.dio),
+      ),
       authSessionCubit: resolvedCubit,
     );
   }
@@ -178,6 +188,7 @@ class TunasMekarJayaApp extends StatefulWidget {
     this.authRepository,
     this.adminOpsRepository,
     this.storefrontRepository,
+    this.cartCheckoutRepository,
     this.tokenStorage,
     this.sessionExpiryNotifier,
     this.authSessionCubit,
@@ -196,6 +207,7 @@ class TunasMekarJayaApp extends StatefulWidget {
   final AuthRepository? authRepository;
   final AdminOpsRepository? adminOpsRepository;
   final StorefrontRepository? storefrontRepository;
+  final CartCheckoutRepository? cartCheckoutRepository;
   final TokenStorage? tokenStorage;
   final SessionExpiryNotifier? sessionExpiryNotifier;
   final AuthSessionCubit? authSessionCubit;
@@ -224,6 +236,8 @@ class _TunasMekarJayaAppState extends State<TunasMekarJayaApp> {
   late final AuthRepository _authRepository;
   late final AdminOpsRepository? _adminOpsRepository;
   late final StorefrontRepository? _storefrontRepository;
+  late final CartCheckoutRepository? _cartCheckoutRepository;
+  CartCubit? _cartCubit;
   late final AuthSessionCubit _sessionCubit;
   late final ProfileRepository _profileRepository;
   late final AddressRepository _addressRepository;
@@ -255,6 +269,8 @@ class _TunasMekarJayaAppState extends State<TunasMekarJayaApp> {
       _adminOpsRepository = widget.adminOpsRepository ?? deps.adminOpsRepository;
       _storefrontRepository =
           widget.storefrontRepository ?? deps.storefrontRepository;
+      _cartCheckoutRepository =
+          widget.cartCheckoutRepository ?? deps.cartCheckoutRepository;
       _sessionCubit = deps.authSessionCubit;
       _profileRepository = widget.profileRepository ?? deps.profileRepository;
       _addressRepository = widget.addressRepository ?? deps.addressRepository;
@@ -268,6 +284,7 @@ class _TunasMekarJayaAppState extends State<TunasMekarJayaApp> {
       _authRepository = widget.authRepository!;
       _adminOpsRepository = widget.adminOpsRepository;
       _storefrontRepository = widget.storefrontRepository;
+      _cartCheckoutRepository = widget.cartCheckoutRepository;
       _sessionCubit = widget.authSessionCubit ??
           (_ownedSessionCubit = AuthSessionCubit(
             repository: _authRepository,
@@ -302,6 +319,10 @@ class _TunasMekarJayaAppState extends State<TunasMekarJayaApp> {
           );
     }
 
+    if (_cartCheckoutRepository != null) {
+      _cartCubit = CartCubit(_cartCheckoutRepository);
+    }
+
     _refreshStream = GoRouterRefreshStream(_sessionCubit.stream);
     _router = AppRouter.create(
       authSessionCubit: _sessionCubit,
@@ -315,6 +336,8 @@ class _TunasMekarJayaAppState extends State<TunasMekarJayaApp> {
       productImagePickerService: _imagePickerService,
       adminOpsRepository: _adminOpsRepository,
       storefrontRepository: _storefrontRepository,
+      cartCheckoutRepository: _cartCheckoutRepository,
+      cartCubit: _cartCubit,
       refreshListenable: _refreshStream,
       scaffoldMessengerKey: _scaffoldMessengerKey,
       initialLocation: widget.initialLocation,
@@ -322,6 +345,21 @@ class _TunasMekarJayaAppState extends State<TunasMekarJayaApp> {
 
     if (_sessionCubit.state is AuthSessionBootstrapping) {
       unawaited(_sessionCubit.bootstrap());
+    } else {
+      _syncCartWithSession(_sessionCubit.state);
+    }
+  }
+
+  void _syncCartWithSession(AuthSessionState state) {
+    final cartCubit = _cartCubit;
+    if (cartCubit == null) {
+      return;
+    }
+    if (state is AuthSessionAuthenticated &&
+        state.user.role == AuthUserRole.customer) {
+      unawaited(cartCubit.loadCart());
+    } else if (state is AuthSessionGuest || state is AuthSessionAuthenticated) {
+      cartCubit.reset();
     }
   }
 
@@ -329,6 +367,9 @@ class _TunasMekarJayaAppState extends State<TunasMekarJayaApp> {
   void dispose() {
     _router.dispose();
     _refreshStream.dispose();
+    if (_cartCubit != null) {
+      unawaited(_cartCubit!.close());
+    }
     if (_ownedDependencies != null) {
       unawaited(
         _ownedDependencies!.dispose(
@@ -351,30 +392,35 @@ class _TunasMekarJayaAppState extends State<TunasMekarJayaApp> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider<AuthSessionCubit>.value(
-      value: _sessionCubit,
-      child: BlocListener<AuthSessionCubit, AuthSessionState>(
-        listenWhen: (_, current) =>
-            current is AuthSessionGuest &&
-            current.notice != null &&
-            current.notice!.trim().isNotEmpty,
-        listener: (_, state) {
-          if (state is AuthSessionGuest && state.notice != null) {
-            _scaffoldMessengerKey.currentState?.showSnackBar(
-              SnackBar(content: Text(state.notice!)),
-            );
-            _sessionCubit.clearNotice();
-          }
-        },
-        child: MaterialApp.router(
-          title: 'Tunas Mekar Jaya',
-          debugShowCheckedModeBanner: false,
-          scaffoldMessengerKey: _scaffoldMessengerKey,
-          theme: AppTheme.light,
-          themeMode: ThemeMode.light,
-          routerConfig: _router,
-        ),
+    final appShell = BlocListener<AuthSessionCubit, AuthSessionState>(
+      listener: (_, state) {
+        _syncCartWithSession(state);
+        if (state is AuthSessionGuest &&
+            state.notice != null &&
+            state.notice!.trim().isNotEmpty) {
+          _scaffoldMessengerKey.currentState?.showSnackBar(
+            SnackBar(content: Text(state.notice!)),
+          );
+          _sessionCubit.clearNotice();
+        }
+      },
+      child: MaterialApp.router(
+        title: 'Tunas Mekar Jaya',
+        debugShowCheckedModeBanner: false,
+        scaffoldMessengerKey: _scaffoldMessengerKey,
+        theme: AppTheme.light,
+        themeMode: ThemeMode.light,
+        routerConfig: _router,
       ),
+    );
+
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider<AuthSessionCubit>.value(value: _sessionCubit),
+        if (_cartCubit != null)
+          BlocProvider<CartCubit>.value(value: _cartCubit!),
+      ],
+      child: appShell,
     );
   }
 }

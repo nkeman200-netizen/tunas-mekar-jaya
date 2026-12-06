@@ -4,9 +4,11 @@ import 'package:tunas_mekar_jaya/core/router/app_routes.dart';
 import 'package:tunas_mekar_jaya/core/theme/app_colors.dart';
 import 'package:tunas_mekar_jaya/core/theme/app_spacing.dart';
 import 'package:tunas_mekar_jaya/core/theme/app_typography.dart';
+import 'package:tunas_mekar_jaya/features/auth/domain/auth_user.dart';
 import 'package:tunas_mekar_jaya/features/auth/presentation/cubit/auth_session_cubit.dart';
 import 'package:tunas_mekar_jaya/features/auth/presentation/cubit/auth_session_state.dart';
 import 'package:tunas_mekar_jaya/features/auth/presentation/widgets/guest_prompt_view.dart';
+import 'package:tunas_mekar_jaya/features/cart_checkout/presentation/cubit/cart_cubit.dart';
 
 /// Shell Etalase 4 Tab (Beranda | Favorit | Pesanan | Akun) + Banner Offline Opsi B.
 class CustomerShellPage extends StatelessWidget {
@@ -55,6 +57,7 @@ class CustomerShellPage extends StatelessWidget {
     final isOffline = sessionState is AuthSessionGuest && sessionState.isOffline;
     final isRetrying =
         sessionState is AuthSessionGuest && sessionState.isRetryingOffline;
+    final cartBadgeCount = _resolveCartBadgeCount(context, sessionState);
 
     return Scaffold(
       appBar: AppBar(
@@ -64,7 +67,14 @@ class CustomerShellPage extends StatelessWidget {
             tooltip: 'Keranjang',
             constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
             onPressed: onOpenCart,
-            icon: const Icon(Icons.shopping_bag_outlined),
+            icon: cartBadgeCount > 0
+                ? Badge(
+                    label: Text(
+                      cartBadgeCount > 99 ? '99+' : '$cartBadgeCount',
+                    ),
+                    child: const Icon(Icons.shopping_bag_outlined),
+                  )
+                : const Icon(Icons.shopping_bag_outlined),
           ),
           IconButton(
             tooltip: 'Notifikasi',
@@ -165,6 +175,23 @@ class CustomerShellPage extends StatelessWidget {
           onSecondaryAction: onOpenHelp,
         ),
     };
+  }
+
+  int _resolveCartBadgeCount(
+    BuildContext context,
+    AuthSessionState sessionState,
+  ) {
+    if (sessionState is! AuthSessionAuthenticated ||
+        sessionState.user.role != AuthUserRole.customer) {
+      return 0;
+    }
+    try {
+      return context.select<CartCubit, int>(
+        (cubit) => cubit.state.totalBadgeQuantity,
+      );
+    } catch (_) {
+      return 0;
+    }
   }
 }
 
