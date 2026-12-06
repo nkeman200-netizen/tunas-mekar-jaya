@@ -11,6 +11,21 @@ import 'package:tunas_mekar_jaya/features/addresses/presentation/cubit/address_f
 import 'package:tunas_mekar_jaya/features/addresses/presentation/cubit/address_list_cubit.dart';
 import 'package:tunas_mekar_jaya/features/addresses/presentation/pages/address_form_page.dart';
 import 'package:tunas_mekar_jaya/features/addresses/presentation/pages/address_list_page.dart';
+import 'package:tunas_mekar_jaya/features/admin_catalog/domain/admin_catalog_repository.dart';
+import 'package:tunas_mekar_jaya/features/admin_catalog/domain/product_image_picker_service.dart';
+import 'package:tunas_mekar_jaya/features/admin_catalog/presentation/cubit/admin_catalog_list_cubit.dart';
+import 'package:tunas_mekar_jaya/features/admin_catalog/presentation/cubit/admin_category_cubit.dart';
+import 'package:tunas_mekar_jaya/features/admin_catalog/presentation/cubit/admin_product_form_cubit.dart';
+import 'package:tunas_mekar_jaya/features/admin_catalog/presentation/pages/admin_catalog_page.dart';
+import 'package:tunas_mekar_jaya/features/admin_catalog/presentation/pages/admin_category_list_page.dart';
+import 'package:tunas_mekar_jaya/features/admin_catalog/presentation/pages/admin_product_form_page.dart';
+import 'package:tunas_mekar_jaya/features/admin_ops/domain/admin_ops_repository.dart';
+import 'package:tunas_mekar_jaya/features/admin_ops/presentation/cubit/admin_dashboard_cubit.dart';
+import 'package:tunas_mekar_jaya/features/admin_ops/presentation/cubit/admin_staff_cubit.dart';
+import 'package:tunas_mekar_jaya/features/admin_ops/presentation/cubit/admin_store_settings_cubit.dart';
+import 'package:tunas_mekar_jaya/features/admin_ops/presentation/pages/admin_staff_list_page.dart';
+import 'package:tunas_mekar_jaya/features/admin_ops/presentation/pages/admin_store_settings_page.dart';
+import 'package:tunas_mekar_jaya/features/admin_ops/presentation/widgets/admin_dashboard_section.dart';
 import 'package:tunas_mekar_jaya/features/auth/domain/auth_repository.dart';
 import 'package:tunas_mekar_jaya/features/auth/domain/auth_user.dart';
 import 'package:tunas_mekar_jaya/features/auth/presentation/cubit/auth_session_cubit.dart';
@@ -40,6 +55,16 @@ import 'package:tunas_mekar_jaya/features/shell/presentation/pages/admin_shell_p
 import 'package:tunas_mekar_jaya/features/shell/presentation/pages/customer_shell_page.dart';
 import 'package:tunas_mekar_jaya/features/shell/presentation/widgets/account_tab_view.dart';
 import 'package:tunas_mekar_jaya/features/shell/presentation/widgets/shell_placeholder_view.dart';
+import 'package:tunas_mekar_jaya/features/storefront/domain/storefront_entities.dart';
+import 'package:tunas_mekar_jaya/features/storefront/domain/storefront_repository.dart';
+import 'package:tunas_mekar_jaya/features/storefront/presentation/cubit/customer_favorites_cubit.dart';
+import 'package:tunas_mekar_jaya/features/storefront/presentation/cubit/storefront_detail_cubit.dart';
+import 'package:tunas_mekar_jaya/features/storefront/presentation/cubit/storefront_explore_cubit.dart';
+import 'package:tunas_mekar_jaya/features/storefront/presentation/cubit/storefront_home_cubit.dart';
+import 'package:tunas_mekar_jaya/features/storefront/presentation/pages/customer_favorites_page.dart';
+import 'package:tunas_mekar_jaya/features/storefront/presentation/pages/storefront_explore_page.dart';
+import 'package:tunas_mekar_jaya/features/storefront/presentation/pages/storefront_home_page.dart';
+import 'package:tunas_mekar_jaya/features/storefront/presentation/pages/storefront_product_detail_page.dart';
 
 /// Konfigurasi GoRouter terpusat dengan RBAC Guard, Etalase 4 Tab, & Mode Admin.
 class AppRouter {
@@ -66,7 +91,11 @@ class AppRouter {
     required AddressRepository addressRepository,
     required HelpRepository helpRepository,
     required UrlLauncherService urlLauncherService,
+    required AdminCatalogRepository adminCatalogRepository,
+    required ProductImagePickerService productImagePickerService,
     required GoRouterRefreshStream refreshListenable,
+    AdminOpsRepository? adminOpsRepository,
+    StorefrontRepository? storefrontRepository,
     GlobalKey<ScaffoldMessengerState>? scaffoldMessengerKey,
     String? initialLocation,
   }) {
@@ -101,7 +130,10 @@ class AppRouter {
           authRepository: authRepository,
           scaffoldMessengerKey: scaffoldMessengerKey,
         ),
-        _buildCustomerShellRoute(authSessionCubit),
+        _buildCustomerShellRoute(
+          authSessionCubit,
+          storefrontRepository: storefrontRepository,
+        ),
         ..._buildProfileAddressHelpRoutes(
           authSessionCubit: authSessionCubit,
           profileRepository: profileRepository,
@@ -110,6 +142,68 @@ class AppRouter {
           urlLauncherService: urlLauncherService,
           scaffoldMessengerKey: scaffoldMessengerKey,
         ),
+        if (storefrontRepository != null) ...[
+          GoRoute(
+            path: AppRoutes.explore,
+            builder: (context, state) {
+              final catId =
+                  int.tryParse(state.uri.queryParameters['category_id'] ?? '');
+              final search = state.uri.queryParameters['search'] ?? '';
+              return BlocProvider<StorefrontExploreCubit>(
+                create: (_) => StorefrontExploreCubit(
+                  storefrontRepository,
+                  initialQuery: StorefrontFilterQuery(
+                    search: search,
+                    categoryId: catId,
+                  ),
+                )..initialize(),
+                child: StorefrontExplorePage(
+                  onBack: () => context.canPop()
+                      ? context.pop()
+                      : context.go(AppRoutes.home),
+                  onOpenProduct: (p) =>
+                      context.push(AppRoutes.productDetailPath(p.slug)),
+                ),
+              );
+            },
+          ),
+          GoRoute(
+            path: AppRoutes.productDetail,
+            builder: (context, state) {
+              final idOrSlug = state.pathParameters['idOrSlug'] ?? '';
+              final session = context.watch<AuthSessionCubit>().state;
+              final isCustomer = session is AuthSessionAuthenticated &&
+                  session.user.role == AuthUserRole.customer;
+              return BlocProvider<StorefrontDetailCubit>(
+                create: (_) => StorefrontDetailCubit(storefrontRepository)
+                  ..loadDetail(idOrSlug),
+                child: StorefrontProductDetailPage(
+                  idOrSlug: idOrSlug,
+                  isAuthenticatedCustomer: isCustomer,
+                  onBack: () => context.canPop()
+                      ? context.pop()
+                      : context.go(AppRoutes.home),
+                  onRequireLogin: () => context.go(
+                    AppRoutes.loginWithRedirect(
+                      AppRoutes.productDetailPath(idOrSlug),
+                    ),
+                  ),
+                  onOpenProduct: (p) =>
+                      context.push(AppRoutes.productDetailPath(p.slug)),
+                  onAddToCart: (p) =>
+                      scaffoldMessengerKey?.currentState?.showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        '"${p.name}" siap ditambahkan ke Keranjang (E2-S4).',
+                      ),
+                    ),
+                  ),
+                  onBuyNow: (_) => context.push(AppRoutes.cart),
+                ),
+              );
+            },
+          ),
+        ],
         GoRoute(
           path: AppRoutes.accountChangePassword,
           builder: (context, _) => _buildChangePasswordScreen(
@@ -142,6 +236,9 @@ class AppRouter {
         ..._buildAdminRoutes(
           authSessionCubit: authSessionCubit,
           authRepository: authRepository,
+          adminCatalogRepository: adminCatalogRepository,
+          productImagePickerService: productImagePickerService,
+          adminOpsRepository: adminOpsRepository,
           scaffoldMessengerKey: scaffoldMessengerKey,
         ),
       ],
@@ -451,8 +548,9 @@ class AppRouter {
   }
 
   static StatefulShellRoute _buildCustomerShellRoute(
-    AuthSessionCubit authSessionCubit,
-  ) {
+    AuthSessionCubit authSessionCubit, {
+    StorefrontRepository? storefrontRepository,
+  }) {
     return StatefulShellRoute.indexedStack(
       builder: (context, _, navigationShell) => CustomerShellPage(
         currentIndex: navigationShell.currentIndex,
@@ -480,7 +578,21 @@ class AppRouter {
                 final greeting = session is AuthSessionAuthenticated
                     ? session.user.name
                     : null;
-                return HomeCatalogPreviewBody(greetingName: greeting);
+                if (storefrontRepository == null) {
+                  return HomeCatalogPreviewBody(greetingName: greeting);
+                }
+                return BlocProvider<StorefrontHomeCubit>(
+                  create: (_) =>
+                      StorefrontHomeCubit(storefrontRepository)..loadHighlights(),
+                  child: StorefrontHomePage(
+                    greetingName: greeting,
+                    onOpenExplore: () => context.push(AppRoutes.explore),
+                    onSelectCategory: (catId) =>
+                        context.push(AppRoutes.exploreCategoryPath(catId)),
+                    onOpenProduct: (p) =>
+                        context.push(AppRoutes.productDetailPath(p.slug)),
+                  ),
+                );
               },
             ),
           ],
@@ -489,14 +601,27 @@ class AppRouter {
           routes: [
             GoRoute(
               path: AppRoutes.favorites,
-              builder: (context, _) => ShellPlaceholderView(
-                icon: Icons.favorite_border,
-                title: 'Belum Ada Tanaman Favorit',
-                subtitle:
-                    'Daftar tanaman yang kamu simpan akan tampil di sini saat fitur katalog aktif.',
-                actionLabel: 'Jelajahi Beranda',
-                onAction: () => context.go(AppRoutes.home),
-              ),
+              builder: (context, _) {
+                if (storefrontRepository == null) {
+                  return ShellPlaceholderView(
+                    icon: Icons.favorite_border,
+                    title: 'Belum Ada Tanaman Favorit',
+                    subtitle:
+                        'Daftar tanaman yang kamu simpan akan tampil di sini saat fitur katalog aktif.',
+                    actionLabel: 'Jelajahi Beranda',
+                    onAction: () => context.go(AppRoutes.home),
+                  );
+                }
+                return BlocProvider<CustomerFavoritesCubit>(
+                  create: (_) => CustomerFavoritesCubit(storefrontRepository)
+                    ..loadFavorites(),
+                  child: CustomerFavoritesPage(
+                    onOpenProduct: (p) =>
+                        context.push(AppRoutes.productDetailPath(p.slug)),
+                    onExplore: () => context.push(AppRoutes.explore),
+                  ),
+                );
+              },
             ),
           ],
         ),
@@ -545,22 +670,24 @@ class AppRouter {
   static List<RouteBase> _buildAdminRoutes({
     required AuthSessionCubit authSessionCubit,
     required AuthRepository authRepository,
+    required AdminCatalogRepository adminCatalogRepository,
+    required ProductImagePickerService productImagePickerService,
+    AdminOpsRepository? adminOpsRepository,
     GlobalKey<ScaffoldMessengerState>? scaffoldMessengerKey,
   }) {
-    const adminPaths = [
+    final shellPaths = [
       AppRoutes.admin,
-      AppRoutes.adminCatalog,
       AppRoutes.adminOrders,
       AppRoutes.adminReviews,
       AppRoutes.adminOwnerCancellations,
       AppRoutes.adminOwnerVouchers,
-      AppRoutes.adminOwnerStaff,
-      AppRoutes.adminOwnerSettings,
+      if (adminOpsRepository == null) AppRoutes.adminOwnerStaff,
+      if (adminOpsRepository == null) AppRoutes.adminOwnerSettings,
       AppRoutes.adminOwnerReports,
     ];
 
     return [
-      for (final path in adminPaths)
+      for (final path in shellPaths)
         GoRoute(
           path: path,
           builder: (context, state) {
@@ -568,9 +695,20 @@ class AppRouter {
             if (session is! AuthSessionAuthenticated) {
               return const SizedBox.shrink();
             }
+            final showDashboard =
+                path == AppRoutes.admin && adminOpsRepository != null;
             return AdminShellPage(
               user: session.user,
               currentPath: state.matchedLocation,
+              dashboardSection: showDashboard
+                  ? BlocProvider<AdminDashboardCubit>(
+                      create: (_) =>
+                          AdminDashboardCubit(adminOpsRepository)..loadSummary(),
+                      child: AdminDashboardSection(
+                        onOpenCatalog: () => context.go(AppRoutes.adminCatalog),
+                      ),
+                    )
+                  : null,
               onSelectModule: (target) => context.go(target),
               onChangePassword: () =>
                   context.push(AppRoutes.adminChangePassword),
@@ -578,6 +716,135 @@ class AppRouter {
             );
           },
         ),
+      if (adminOpsRepository != null) ...[
+        GoRoute(
+          path: AppRoutes.adminOwnerSettings,
+          builder: (context, _) => BlocProvider<AdminStoreSettingsCubit>(
+            create: (_) =>
+                AdminStoreSettingsCubit(adminOpsRepository)..loadSettings(),
+            child: AdminStoreSettingsPage(
+              onBack: () => context.canPop()
+                  ? context.pop()
+                  : context.go(AppRoutes.admin),
+            ),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.adminOwnerStaff,
+          builder: (context, _) => BlocProvider<AdminStaffCubit>(
+            create: (_) => AdminStaffCubit(adminOpsRepository)..loadStaff(),
+            child: AdminStaffListPage(
+              onBack: () => context.canPop()
+                  ? context.pop()
+                  : context.go(AppRoutes.admin),
+            ),
+          ),
+        ),
+      ],
+      GoRoute(
+        path: AppRoutes.adminCatalog,
+        builder: (_, _) => BlocProvider<AdminCatalogListCubit>(
+          create: (_) =>
+              AdminCatalogListCubit(adminCatalogRepository)..loadProducts(),
+          child: Builder(
+            builder: (innerContext) => AdminCatalogPage(
+              onBack: () => innerContext.canPop()
+                  ? innerContext.pop()
+                  : innerContext.go(AppRoutes.admin),
+              onOpenCategories: () =>
+                  innerContext.push(AppRoutes.adminCatalogCategories),
+              onAddProduct: () async {
+                final changed =
+                    await innerContext.push<bool>(AppRoutes.adminCatalogNew);
+                if (changed == true && innerContext.mounted) {
+                  await innerContext
+                      .read<AdminCatalogListCubit>()
+                      .loadProducts();
+                }
+              },
+              onEditProduct: (product) async {
+                final changed = await innerContext.push<bool>(
+                  AppRoutes.adminCatalogEditPath(product.id),
+                );
+                if (changed == true && innerContext.mounted) {
+                  await innerContext
+                      .read<AdminCatalogListCubit>()
+                      .loadProducts();
+                }
+              },
+            ),
+          ),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.adminCatalogCategories,
+        builder: (context, _) => BlocProvider<AdminCategoryCubit>(
+          create: (_) =>
+              AdminCategoryCubit(adminCatalogRepository)..loadCategories(),
+          child: AdminCategoryListPage(
+            onBack: () => context.canPop()
+                ? context.pop()
+                : context.go(AppRoutes.adminCatalog),
+          ),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.adminCatalogNew,
+        builder: (context, _) => BlocProvider<AdminProductFormCubit>(
+          create: (_) =>
+              AdminProductFormCubit(adminCatalogRepository)..initializeCreate(),
+          child: AdminProductFormPage(
+            isEditMode: false,
+            imagePickerService: productImagePickerService,
+            onBack: (hasChanges) => context.canPop()
+                ? context.pop(hasChanges)
+                : context.go(AppRoutes.adminCatalog),
+            onSaved: () {
+              scaffoldMessengerKey?.currentState?.showSnackBar(
+                const SnackBar(content: Text('Produk berhasil ditambahkan.')),
+              );
+              if (context.canPop()) {
+                context.pop(true);
+              } else {
+                context.go(AppRoutes.adminCatalog);
+              }
+            },
+          ),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.adminCatalogEdit,
+        builder: (context, state) {
+          final productId = int.tryParse(state.pathParameters['id'] ?? '');
+          if (productId == null || productId <= 0) {
+            return _NotFoundPage(
+              onBackHome: () => context.go(AppRoutes.adminCatalog),
+            );
+          }
+          return BlocProvider<AdminProductFormCubit>(
+            create: (_) => AdminProductFormCubit(adminCatalogRepository)
+              ..initializeEdit(productId),
+            child: AdminProductFormPage(
+              isEditMode: true,
+              editProductId: productId,
+              imagePickerService: productImagePickerService,
+              onBack: (hasChanges) => context.canPop()
+                  ? context.pop(hasChanges)
+                  : context.go(AppRoutes.adminCatalog),
+              onSaved: () {
+                scaffoldMessengerKey?.currentState?.showSnackBar(
+                  const SnackBar(content: Text('Produk berhasil diperbarui.')),
+                );
+                if (context.canPop()) {
+                  context.pop(true);
+                } else {
+                  context.go(AppRoutes.adminCatalog);
+                }
+              },
+            ),
+          );
+        },
+      ),
       GoRoute(
         path: AppRoutes.adminChangePassword,
         builder: (context, _) => _buildChangePasswordScreen(

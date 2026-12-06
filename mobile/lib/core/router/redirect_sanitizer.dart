@@ -2,6 +2,7 @@ import 'package:tunas_mekar_jaya/core/router/app_routes.dart';
 
 const Set<String> _allowedCustomerRedirects = {
   AppRoutes.home,
+  AppRoutes.explore,
   AppRoutes.favorites,
   AppRoutes.orders,
   AppRoutes.account,
@@ -15,6 +16,7 @@ const Set<String> _allowedCustomerRedirects = {
 };
 
 final RegExp _addressEditPathPattern = RegExp(r'^/account/addresses/[1-9]\d*/edit$');
+final RegExp _productDetailRedirectRegex = RegExp(r'^/products/[a-zA-Z0-9_-]+$');
 
 /// Membersihkan parameter `?redirect=...` dengan whitelist eksak Etalase Customer (2A & Opsi A #9).
 /// Menolak open-redirect (`https://`, `//`, `\\`), ID non-positif, rute Admin, maupun rute Auth.
@@ -34,7 +36,8 @@ String sanitizeCustomerRedirect(String? raw) {
   }
 
   if (_allowedCustomerRedirects.contains(trimmed) ||
-      _addressEditPathPattern.hasMatch(trimmed)) {
+      _addressEditPathPattern.hasMatch(trimmed) ||
+      _productDetailRedirectRegex.hasMatch(trimmed)) {
     return trimmed;
   }
 

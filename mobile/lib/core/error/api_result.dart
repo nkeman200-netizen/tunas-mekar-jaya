@@ -26,24 +26,26 @@ final class ApiError<T> extends ApiResult<T> {
   List<Object?> get props => [failure];
 }
 
-/// Helper terpusat pemetaan DioException, FormatException, dan error tak terduga menjadi ApiResult.
+/// Helper terpusat pemetaan DioException, AppFailure, FormatException, dan error tak terduga menjadi ApiResult.
 Future<ApiResult<T>> guardApiCall<T>(Future<T> Function() action) async {
   try {
     return ApiSuccess<T>(await action());
-  } on DioException catch (err) {
-    return ApiError<T>(DioErrorMapper.map(err));
-  } on FormatException {
+  } on DioException catch (e) {
+    return ApiError<T>(DioErrorMapper.map(e));
+  } on AppFailure catch (e) {
+    return ApiError<T>(e);
+  } on FormatException catch (e) {
     return ApiError<T>(
-      const ServerFailure(
-        message: 'Format data dari server tidak sesuai. Silakan coba lagi.',
+      ServerFailure(
+        message: 'Format respons server tidak valid: ${e.message}',
         code: 'INVALID_RESPONSE',
       ),
     );
   } catch (_) {
     return ApiError<T>(
       const ServerFailure(
-        message: 'Terjadi kesalahan tak terduga. Silakan coba lagi.',
-        code: 'UNKNOWN_ERROR',
+        message: 'Terjadi kesalahan tidak terduga saat memproses permintaan.',
+        code: 'UNEXPECTED_ERROR',
       ),
     );
   }

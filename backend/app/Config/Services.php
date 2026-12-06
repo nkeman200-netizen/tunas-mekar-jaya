@@ -5,8 +5,16 @@ declare(strict_types=1);
 namespace Config;
 
 use App\Services\AddressService;
+use App\Services\AdminDashboardService;
+use App\Services\AdminStaffService;
+use App\Services\AdminStoreSettingsService;
 use App\Services\AuthContext;
 use App\Services\AuthService;
+use App\Services\Catalog\AdminCategoryService;
+use App\Services\Catalog\AdminProductImageService;
+use App\Services\Catalog\AdminProductService;
+use App\Services\Catalog\LocalProductImageStorage;
+use App\Services\Catalog\ProductImageStorageInterface;
 use App\Services\JwtService;
 use App\Services\Mail\LogOtpMailer;
 use App\Services\Mail\OtpMailerInterface;
@@ -16,6 +24,8 @@ use App\Services\ProfileService;
 use App\Services\Region\RajaOngkirRegionGateway;
 use App\Services\Region\RegionGatewayInterface;
 use App\Services\Region\RegionService;
+use App\Services\Storefront\CustomerFavoriteService;
+use App\Services\Storefront\StorefrontCatalogService;
 use App\Services\StoreHelpService;
 use CodeIgniter\Config\BaseService;
 use RuntimeException;
@@ -134,5 +144,86 @@ class Services extends BaseService
         }
 
         return new StoreHelpService();
+    }
+
+    public static function adminDashboardService(bool $getShared = true): AdminDashboardService
+    {
+        if ($getShared) {
+            return static::getSharedInstance('adminDashboardService');
+        }
+
+        return new AdminDashboardService();
+    }
+
+    public static function adminStoreSettingsService(bool $getShared = true): AdminStoreSettingsService
+    {
+        if ($getShared) {
+            return static::getSharedInstance('adminStoreSettingsService');
+        }
+
+        return new AdminStoreSettingsService();
+    }
+
+    public static function adminStaffService(bool $getShared = true): AdminStaffService
+    {
+        if ($getShared) {
+            return static::getSharedInstance('adminStaffService');
+        }
+
+        return new AdminStaffService();
+    }
+
+    public static function productImageStorage(bool $getShared = true): ProductImageStorageInterface
+    {
+        if ($getShared) {
+            return static::getSharedInstance('productImageStorage');
+        }
+
+        return new LocalProductImageStorage();
+    }
+
+    public static function adminCategoryService(bool $getShared = true): AdminCategoryService
+    {
+        if ($getShared) {
+            return static::getSharedInstance('adminCategoryService');
+        }
+
+        return new AdminCategoryService();
+    }
+
+    public static function adminProductService(bool $getShared = true): AdminProductService
+    {
+        if ($getShared) {
+            return static::getSharedInstance('adminProductService');
+        }
+
+        return new AdminProductService();
+    }
+
+    public static function adminProductImageService(bool $getShared = true): AdminProductImageService
+    {
+        if ($getShared) {
+            return static::getSharedInstance('adminProductImageService');
+        }
+
+        return new AdminProductImageService(static::productImageStorage());
+    }
+
+    public static function storefrontCatalogService(bool $getShared = true): StorefrontCatalogService
+    {
+        if ($getShared) {
+            return static::getSharedInstance('storefrontCatalogService');
+        }
+
+        return new StorefrontCatalogService();
+    }
+
+    public static function customerFavoriteService(bool $getShared = true): CustomerFavoriteService
+    {
+        if ($getShared) {
+            return static::getSharedInstance('customerFavoriteService');
+        }
+
+        return new CustomerFavoriteService(null, static::storefrontCatalogService());
     }
 }

@@ -14,6 +14,14 @@ import 'package:tunas_mekar_jaya/core/theme/app_theme.dart';
 import 'package:tunas_mekar_jaya/features/addresses/data/address_remote_datasource.dart';
 import 'package:tunas_mekar_jaya/features/addresses/data/address_repository_impl.dart';
 import 'package:tunas_mekar_jaya/features/addresses/domain/address_repository.dart';
+import 'package:tunas_mekar_jaya/features/admin_catalog/data/admin_catalog_remote_datasource.dart';
+import 'package:tunas_mekar_jaya/features/admin_catalog/data/admin_catalog_repository_impl.dart';
+import 'package:tunas_mekar_jaya/features/admin_catalog/data/device_product_image_picker_service.dart';
+import 'package:tunas_mekar_jaya/features/admin_catalog/domain/admin_catalog_repository.dart';
+import 'package:tunas_mekar_jaya/features/admin_catalog/domain/product_image_picker_service.dart';
+import 'package:tunas_mekar_jaya/features/admin_ops/data/admin_ops_remote_datasource.dart';
+import 'package:tunas_mekar_jaya/features/admin_ops/data/admin_ops_repository_impl.dart';
+import 'package:tunas_mekar_jaya/features/admin_ops/domain/admin_ops_repository.dart';
 import 'package:tunas_mekar_jaya/features/auth/data/auth_remote_datasource.dart';
 import 'package:tunas_mekar_jaya/features/auth/data/auth_repository_impl.dart';
 import 'package:tunas_mekar_jaya/features/auth/domain/auth_repository.dart';
@@ -29,6 +37,9 @@ import 'package:tunas_mekar_jaya/features/help/domain/url_launcher_service.dart'
 import 'package:tunas_mekar_jaya/features/profile/data/profile_remote_datasource.dart';
 import 'package:tunas_mekar_jaya/features/profile/data/profile_repository_impl.dart';
 import 'package:tunas_mekar_jaya/features/profile/domain/profile_repository.dart';
+import 'package:tunas_mekar_jaya/features/storefront/data/storefront_remote_datasource.dart';
+import 'package:tunas_mekar_jaya/features/storefront/data/storefront_repository_impl.dart';
+import 'package:tunas_mekar_jaya/features/storefront/domain/storefront_repository.dart';
 
 /// Wadah DI terpusat untuk `main.dart` & fallback internal `TunasMekarJayaApp`.
 class AppAuthDependencies {
@@ -42,6 +53,9 @@ class AppAuthDependencies {
     required this.profileRepository,
     required this.addressRepository,
     required this.helpRepository,
+    required this.adminCatalogRepository,
+    required this.adminOpsRepository,
+    required this.storefrontRepository,
     required this.authSessionCubit,
   });
 
@@ -54,6 +68,9 @@ class AppAuthDependencies {
   final ProfileRepository profileRepository;
   final AddressRepository addressRepository;
   final HelpRepository helpRepository;
+  final AdminCatalogRepository adminCatalogRepository;
+  final AdminOpsRepository adminOpsRepository;
+  final StorefrontRepository storefrontRepository;
   final AuthSessionCubit authSessionCubit;
 
   static ({DioClient dioClient, Dio refreshDio}) createAuthenticatedDio({
@@ -126,6 +143,15 @@ class AppAuthDependencies {
       helpRepository: HelpRepositoryImpl(
         HelpRemoteDataSource(dioClient.dio),
       ),
+      adminCatalogRepository: AdminCatalogRepositoryImpl(
+        AdminCatalogRemoteDataSource(dioClient.dio),
+      ),
+      adminOpsRepository: AdminOpsRepositoryImpl(
+        AdminOpsRemoteDatasource(dioClient.dio),
+      ),
+      storefrontRepository: StorefrontRepositoryImpl(
+        StorefrontRemoteDatasource(dioClient.dio),
+      ),
       authSessionCubit: resolvedCubit,
     );
   }
@@ -150,6 +176,8 @@ class TunasMekarJayaApp extends StatefulWidget {
   const TunasMekarJayaApp({
     required this.healthRepository,
     this.authRepository,
+    this.adminOpsRepository,
+    this.storefrontRepository,
     this.tokenStorage,
     this.sessionExpiryNotifier,
     this.authSessionCubit,
@@ -157,6 +185,8 @@ class TunasMekarJayaApp extends StatefulWidget {
     this.addressRepository,
     this.helpRepository,
     this.urlLauncherService,
+    this.adminCatalogRepository,
+    this.productImagePickerService,
     this.minSplashDuration = const Duration(milliseconds: 1200),
     this.initialLocation,
     super.key,
@@ -164,6 +194,8 @@ class TunasMekarJayaApp extends StatefulWidget {
 
   final HealthRepository healthRepository;
   final AuthRepository? authRepository;
+  final AdminOpsRepository? adminOpsRepository;
+  final StorefrontRepository? storefrontRepository;
   final TokenStorage? tokenStorage;
   final SessionExpiryNotifier? sessionExpiryNotifier;
   final AuthSessionCubit? authSessionCubit;
@@ -171,6 +203,8 @@ class TunasMekarJayaApp extends StatefulWidget {
   final AddressRepository? addressRepository;
   final HelpRepository? helpRepository;
   final UrlLauncherService? urlLauncherService;
+  final AdminCatalogRepository? adminCatalogRepository;
+  final ProductImagePickerService? productImagePickerService;
   final Duration minSplashDuration;
   final String? initialLocation;
 
@@ -188,11 +222,15 @@ class _TunasMekarJayaAppState extends State<TunasMekarJayaApp> {
   SessionExpiryNotifier? _ownedExpiryNotifier;
   AuthSessionCubit? _ownedSessionCubit;
   late final AuthRepository _authRepository;
+  late final AdminOpsRepository? _adminOpsRepository;
+  late final StorefrontRepository? _storefrontRepository;
   late final AuthSessionCubit _sessionCubit;
   late final ProfileRepository _profileRepository;
   late final AddressRepository _addressRepository;
   late final HelpRepository _helpRepository;
   late final UrlLauncherService _urlLauncherService;
+  late final AdminCatalogRepository _adminCatalogRepository;
+  late final ProductImagePickerService _imagePickerService;
   late final GoRouterRefreshStream _refreshStream;
   late final GoRouter _router;
 
@@ -201,6 +239,8 @@ class _TunasMekarJayaAppState extends State<TunasMekarJayaApp> {
     super.initState();
     _urlLauncherService =
         widget.urlLauncherService ?? const PlatformUrlLauncherService();
+    _imagePickerService =
+        widget.productImagePickerService ?? DeviceProductImagePickerService();
 
     if (widget.authRepository == null) {
       final deps = AppAuthDependencies.create(
@@ -212,15 +252,22 @@ class _TunasMekarJayaAppState extends State<TunasMekarJayaApp> {
       );
       _ownedDependencies = deps;
       _authRepository = deps.authRepository;
+      _adminOpsRepository = widget.adminOpsRepository ?? deps.adminOpsRepository;
+      _storefrontRepository =
+          widget.storefrontRepository ?? deps.storefrontRepository;
       _sessionCubit = deps.authSessionCubit;
       _profileRepository = widget.profileRepository ?? deps.profileRepository;
       _addressRepository = widget.addressRepository ?? deps.addressRepository;
       _helpRepository = widget.helpRepository ?? deps.helpRepository;
+      _adminCatalogRepository =
+          widget.adminCatalogRepository ?? deps.adminCatalogRepository;
     } else {
       final tokenStorage = widget.tokenStorage ?? SecureTokenStorage();
       final expiryNotifier = widget.sessionExpiryNotifier ??
           (_ownedExpiryNotifier = SessionExpiryNotifier());
       _authRepository = widget.authRepository!;
+      _adminOpsRepository = widget.adminOpsRepository;
+      _storefrontRepository = widget.storefrontRepository;
       _sessionCubit = widget.authSessionCubit ??
           (_ownedSessionCubit = AuthSessionCubit(
             repository: _authRepository,
@@ -230,7 +277,8 @@ class _TunasMekarJayaAppState extends State<TunasMekarJayaApp> {
           ));
       final needsFallbackDio = widget.profileRepository == null ||
           widget.addressRepository == null ||
-          widget.helpRepository == null;
+          widget.helpRepository == null ||
+          widget.adminCatalogRepository == null;
       Dio? fallbackDio;
       if (needsFallbackDio) {
         final fallbackNetwork = AppAuthDependencies.createAuthenticatedDio(
@@ -248,6 +296,10 @@ class _TunasMekarJayaAppState extends State<TunasMekarJayaApp> {
           AddressRepositoryImpl(AddressRemoteDataSource(fallbackDio!));
       _helpRepository = widget.helpRepository ??
           HelpRepositoryImpl(HelpRemoteDataSource(fallbackDio!));
+      _adminCatalogRepository = widget.adminCatalogRepository ??
+          AdminCatalogRepositoryImpl(
+            AdminCatalogRemoteDataSource(fallbackDio!),
+          );
     }
 
     _refreshStream = GoRouterRefreshStream(_sessionCubit.stream);
@@ -259,6 +311,10 @@ class _TunasMekarJayaAppState extends State<TunasMekarJayaApp> {
       addressRepository: _addressRepository,
       helpRepository: _helpRepository,
       urlLauncherService: _urlLauncherService,
+      adminCatalogRepository: _adminCatalogRepository,
+      productImagePickerService: _imagePickerService,
+      adminOpsRepository: _adminOpsRepository,
+      storefrontRepository: _storefrontRepository,
       refreshListenable: _refreshStream,
       scaffoldMessengerKey: _scaffoldMessengerKey,
       initialLocation: widget.initialLocation,
