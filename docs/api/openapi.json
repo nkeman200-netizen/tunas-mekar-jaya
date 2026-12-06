@@ -88,6 +88,10 @@
     {
       "name": "Checkout",
       "description": "Checkout 1 layar terpadu dengan penguncian stok atomik."
+    },
+    {
+      "name": "Order Payment",
+      "description": "Pengambilan detail order, penerbitan Snap Token Midtrans Sandbox idempoten, dan sinkronisasi status pembayaran."
     }
   ],
   "paths": {
@@ -7407,6 +7411,291 @@
         },
         "operationId": "createCheckoutOrder"
       }
+    },
+    "/api/v1/orders/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "ID unik pesanan milik Customer",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "example": 12
+          }
+        }
+      ],
+      "get": {
+        "tags": [
+          "Order Payment"
+        ],
+        "summary": "Ambil detail pesanan milik Customer",
+        "description": "Mengembalikan detail pesanan beserta item dan status pembayaran terkini. Jika pesanan pending_payment melewati expires_at (1 jam), sistem melakukan lazy expiry recovery dan memulihkan stok secara atomik sebelum merespons 200 OK.",
+        "operationId": "getCustomerOrderById",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Detail pesanan berhasil diambil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "data",
+                    "links"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Detail pesanan berhasil diambil."
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/OrderDto"
+                    },
+                    "links": {
+                      "type": "object",
+                      "properties": {
+                        "self": {
+                          "type": "string",
+                          "example": "/api/v1/orders/12"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedError"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenError"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundError"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequestsError"
+          }
+        }
+      }
+    },
+    "/api/v1/orders/{id}/payment-token": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "ID unik pesanan milik Customer",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "example": 12
+          }
+        }
+      ],
+      "post": {
+        "tags": [
+          "Order Payment"
+        ],
+        "summary": "Terbitkan atau ambil ulang Snap Token Midtrans Sandbox untuk pesanan",
+        "description": "Menerbitkan Snap Token Midtrans Sandbox secara idempoten dengan expiry sinkron sisa durasi 1 jam (maks 60 menit). Mendukung retry Ubah Metode (-R2, dst.) bila attempt sebelumnya berstatus failed (deny).",
+        "operationId": "createOrderPaymentToken",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Token pembayaran Midtrans Snap berhasil diambil atau dibuat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "data",
+                    "links",
+                    "meta"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Token pembayaran Midtrans Snap berhasil dibuat."
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/OrderDto"
+                    },
+                    "links": {
+                      "type": "object",
+                      "properties": {
+                        "self": {
+                          "type": "string",
+                          "example": "/api/v1/orders/12/payment-token"
+                        }
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "required": [
+                        "reused",
+                        "midtrans_order_id",
+                        "payment_attempt"
+                      ],
+                      "properties": {
+                        "reused": {
+                          "type": "boolean",
+                          "example": false
+                        },
+                        "midtrans_order_id": {
+                          "type": "string",
+                          "example": "TMJ-20261207-ABCD1234"
+                        },
+                        "payment_attempt": {
+                          "type": "integer",
+                          "example": 1
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedError"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenError"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundError"
+          },
+          "409": {
+            "$ref": "#/components/responses/ConflictError"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequestsError"
+          },
+          "502": {
+            "$ref": "#/components/responses/BadGatewayError"
+          }
+        }
+      }
+    },
+    "/api/v1/orders/{id}/payment-status/sync": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "ID unik pesanan milik Customer",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "example": 12
+          }
+        }
+      ],
+      "post": {
+        "tags": [
+          "Order Payment"
+        ],
+        "summary": "Sinkronisasi status pembayaran pesanan langsung ke Midtrans Core API",
+        "description": "Menanyakan status resmi transaksi ke Midtrans Core API v2 secara server-side, menerapkan Monotonic State Guard, menangani status pending/settlement/capture/deny/expire/cancel/refund, serta memulihkan stok 1x secara atomik bila kedaluwarsa atau dibatalkan.",
+        "operationId": "syncOrderPaymentStatus",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Status pembayaran pesanan berhasil disinkronkan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "data",
+                    "links",
+                    "meta"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Status pembayaran pesanan berhasil disinkronkan."
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/OrderDto"
+                    },
+                    "links": {
+                      "type": "object",
+                      "properties": {
+                        "self": {
+                          "type": "string",
+                          "example": "/api/v1/orders/12/payment-status/sync"
+                        }
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "required": [
+                        "gateway_synced"
+                      ],
+                      "properties": {
+                        "gateway_synced": {
+                          "type": "boolean",
+                          "example": true
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedError"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenError"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundError"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequestsError"
+          },
+          "502": {
+            "$ref": "#/components/responses/BadGatewayError"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -7416,6 +7705,108 @@
         "scheme": "bearer",
         "bearerFormat": "JWT",
         "description": "Access Token JWT (firebase/php-jwt) dengan klaim role: customer | staff | owner"
+      }
+    },
+    "responses": {
+      "BadRequestError": {
+        "description": "Permintaan tidak valid",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "UnauthorizedError": {
+        "description": "Autentikasi gagal atau token tidak valid",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "ForbiddenError": {
+        "description": "Akses ditolak karena otorisasi peran tidak mencukupi",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "NotFoundError": {
+        "description": "Sumber daya tidak ditemukan",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "ConflictError": {
+        "description": "Konflik status atau keterbatasan stok / aturan bisnis",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "ValidationError": {
+        "description": "Validasi payload gagal",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "RateLimitError": {
+        "description": "Batas frekuensi permintaan terlampaui",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "TooManyRequestsError": {
+        "description": "Terlalu banyak permintaan dalam jendela waktu tertentu",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "BadGatewayError": {
+        "description": "Kegagalan komunikasi dengan layanan gateway eksternal",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "ServiceUnavailableError": {
+        "description": "Layanan eksternal atau sistem sedang tidak tersedia",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
       }
     },
     "schemas": {
@@ -9432,7 +9823,17 @@
             "type": "integer"
           },
           "order_code": {
-            "type": "string"
+            "type": "string",
+            "example": "TMJ-20261207-ABCD1234"
+          },
+          "midtrans_order_id": {
+            "type": "string",
+            "nullable": true,
+            "example": "TMJ-20261207-ABCD1234"
+          },
+          "payment_attempt": {
+            "type": "integer",
+            "example": 1
           },
           "user_id": {
             "type": "integer"
@@ -9445,14 +9846,36 @@
             ]
           },
           "status": {
-            "type": "string"
+            "type": "string",
+            "enum": [
+              "pending_payment",
+              "processing",
+              "shipped",
+              "ready_for_pickup",
+              "completed",
+              "cancel_requested",
+              "cancelled"
+            ],
+            "example": "pending_payment"
           },
           "payment_status": {
-            "type": "string"
+            "type": "string",
+            "enum": [
+              "unpaid",
+              "paid",
+              "failed",
+              "expired",
+              "cancelled"
+            ],
+            "example": "unpaid"
           },
           "refund_status": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "enum": [
+              "pending",
+              "completed"
+            ]
           },
           "subtotal": {
             "type": "integer"
@@ -9498,7 +9921,46 @@
           },
           "shipping_address": {
             "type": "object",
-            "nullable": true
+            "nullable": true,
+            "properties": {
+              "recipient_name": {
+                "type": "string"
+              },
+              "recipient_phone": {
+                "type": "string"
+              },
+              "province_id": {
+                "type": "integer",
+                "nullable": true
+              },
+              "province_name": {
+                "type": "string",
+                "nullable": true
+              },
+              "city_id": {
+                "type": "integer",
+                "nullable": true
+              },
+              "city_name": {
+                "type": "string",
+                "nullable": true
+              },
+              "subdistrict_id": {
+                "type": "integer",
+                "nullable": true
+              },
+              "subdistrict_name": {
+                "type": "string",
+                "nullable": true
+              },
+              "postal_code": {
+                "type": "string",
+                "nullable": true
+              },
+              "full_address": {
+                "type": "string"
+              }
+            }
           },
           "handling_notes": {
             "type": "string",
