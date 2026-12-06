@@ -54,6 +54,8 @@ final class OrderDto
         return [
             'id'                        => (int) $order['id'],
             'order_code'                => (string) $order['order_code'],
+            'midtrans_order_id'         => ($order['midtrans_order_id'] ?? null) !== null ? (string) $order['midtrans_order_id'] : null,
+            'payment_attempt'           => (int) ($order['payment_attempt'] ?? 0),
             'user_id'                   => (int) $order['user_id'],
             'fulfillment_method'        => (string) $order['fulfillment_method'],
             'status'                    => (string) $order['status'],

@@ -21,7 +21,10 @@ use App\Services\JwtService;
 use App\Services\Mail\LogOtpMailer;
 use App\Services\Mail\OtpMailerInterface;
 use App\Services\Mail\SmtpOtpMailer;
+use App\Services\OrderPaymentService;
 use App\Services\PasswordResetService;
+use App\Services\Payment\MidtransGatewayInterface;
+use App\Services\Payment\MidtransHttpGateway;
 use App\Services\ProfileService;
 use App\Services\Region\RajaOngkirRegionGateway;
 use App\Services\Region\RegionGatewayInterface;
@@ -266,5 +269,23 @@ class Services extends BaseService
         }
 
         return new CheckoutService(static::shippingRateGateway());
+    }
+
+    public static function midtransGateway(bool $getShared = true): MidtransGatewayInterface
+    {
+        if ($getShared) {
+            return static::getSharedInstance('midtransGateway');
+        }
+
+        return new MidtransHttpGateway();
+    }
+
+    public static function orderPaymentService(bool $getShared = true): OrderPaymentService
+    {
+        if ($getShared) {
+            return static::getSharedInstance('orderPaymentService');
+        }
+
+        return new OrderPaymentService(static::midtransGateway());
     }
 }

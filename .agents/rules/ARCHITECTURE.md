@@ -56,6 +56,20 @@ Setiap keputusan arsitektur baru dicatat secara berurutan kronologis menggunakan
 
 <!-- ADR_LOG_START -->
 <!-- Catatan: Entri ADR baru ditambahkan tepat di bawah baris ini oleh tim saat evolusi sistem berlangsung. -->
+### [ADR-2026-12-07-B]: `MidtransGatewayInterface`, Idempotensi Snap Token, & Transisi Status Idempoten (`applyGatewayTransactionStatus`)
+- **Status:** Disahkan
+- **Konteks & Masalah:** Fitur pembayaran Midtrans Snap Sandbox (`E2-S5`) dan Webhook Midtrans (`E2-S6`) membutuhkan integrasi server-to-server ke Midtrans Sandbox tanpa layar pilih metode ganda (`RULE-2`, `FR-16`), batas waktu bayar seragam **1 jam** (`RULE-6`, `DEC-18`), dukungan tombol *Ubah Metode* ketika percobaan bayar sebelumnya ditolak/gagal sebelum kedaluwarsa (`FR-17`), serta jaminan mutlak agar pengembalian stok tidak pernah dieksekusi ganda saat `sync` dan `webhook` atau `auto-cancel` berjalan hampir bersamaan.
+- **Pilihan yang Dipertimbangkan:**
+  1. Memanggil HTTP Midtrans langsung di Controller dan menerbitkan Snap Token baru pada setiap klik "Bayar Sekarang" vs abstraksi `MidtransGatewayInterface` + *idempotent token reuse* selama `orders.status = 'pending_payment'` dan `expires_at > now`.
+  2. Memisahkan total logika update status antara `POST /orders/{id}/payment-status/sync` (`E2-S5a`) dan `POST /webhooks/midtrans` (`E2-S6`) vs mengekstrak satu method inti `OrderPaymentService::applyGatewayTransactionStatus(...)` dengan `SELECT ... FOR UPDATE` dan guard `stock_restored_at IS NULL`.
+- **Keputusan:**
+  1. Mengadopsi `MidtransGatewayInterface` (`MidtransHttpGateway` untuk produksi/sandbox nyata dan `FakeMidtransGateway` untuk PHPUnit) dengan penyimpanan `snap_token` + `snap_redirect_url` pada tabel `orders` dan *expiry* Snap dihitung dari sisa durasi `(expires_at - now)` dalam satuan menit (minimum `1` menit, maksimum `60` menit). Pemanggilan ulang `POST /orders/{id}/payment-token` selama token tersimpan masih aktif mengembalikan token yang sama secara idempoten (`reused: true`) tanpa menabrak `order_id` duplikat di Midtrans.
+  2. Memusatkan transisi status pembayaran ke `OrderPaymentService::applyGatewayTransactionStatus(...)` di dalam transaksi DB atomik (`SELECT ... FROM orders WHERE id = ? FOR UPDATE`, plus penguncian `products ORDER BY id ASC FOR UPDATE` + cek `stock_restored_at IS NULL` saat `expire`/`cancel`). Status `deny` sementara menandai `payment_status = 'failed'` namun mempertahankan `status = 'pending_payment'` hingga `expires_at` lewat agar `Customer` tetap dapat memakai tombol *Ubah Metode* tanpa checkout ulang.
+  3. Menambahkan *Lazy Expiry Recovery* pada `GET /orders/{id}` dan `POST /orders/{id}/payment-token`: bila order `pending_payment` telah melewati `expires_at`, sistem otomatis membatalkan order menjadi `cancelled`/`expired` dan mengembalikan stok sebelum merespons.
+- **Konsekuensi & Dampak:**
+  - *Positif:* Zero double-stock-restoration, 100% deterministik pada PHPUnit via `FakeMidtransGateway`, tombol *Ubah Metode* berfungsi alami selama masa 1 jam, serta `E2-S6` Webhook tinggal memverifikasi SHA-512 lalu mendelegasikan pembaruan ke `applyGatewayTransactionStatus`.
+  - *Harga Teknis:* Membutuhkan kolom `snap_token`, `snap_redirect_url`, `payment_type`, `midtrans_transaction_id`, dan `stock_restored_at` yang sudah tersedia di migrasi `orders` (`E2-S4a`), serta verifikasi HTTP eksternal di luar `FOR UPDATE` lock sebelum memulai transaksi update DB.
+
 ### [ADR-2026-12-03]: Pola Pengiriman OTP `OtpMailerInterface` (SMTP + Dev Log Fallback) & *Strict Refresh Token Reuse Detection*
 - **Status:** Disahkan
 - **Konteks & Masalah:** Fitur *Lupa Kata Sandi* (`FR-2`, berlaku untuk `Customer`, `Staff`, & `Owner`) membutuhkan mekanisme pengiriman OTP 6 digit yang dapat diuji deterministik di PHPUnit serta tahan terhadap pemblokiran port SMTP pada jaringan kampus saat demo UAS tanpa pernah membocorkan OTP ke respons JSON. Di sisi sesi, rotasi `refresh_tokens` membutuhkan kebijakan konsisten terhadap potensi pencurian/pemakaian ulang token lama.

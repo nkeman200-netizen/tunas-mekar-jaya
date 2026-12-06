@@ -14,6 +14,7 @@ use App\Controllers\Api\V1\CartController;
 use App\Controllers\Api\V1\CheckoutController;
 use App\Controllers\Api\V1\CustomerFavoriteController;
 use App\Controllers\Api\V1\HealthController;
+use App\Controllers\Api\V1\OrderPaymentController;
 use App\Controllers\Api\V1\ProfileController;
 use App\Controllers\Api\V1\RegionController;
 use App\Controllers\Api\V1\ShippingController;
@@ -48,6 +49,11 @@ $routes->group('api/v1', static function (RouteCollection $routes): void {
 
     $routes->post('shipping/rates', [ShippingController::class, 'rates'], ['filter' => ['auth', 'role:customer', 'ratelimit:30,60,shipping_rates']]);
     $routes->post('checkout', [CheckoutController::class, 'create'], ['filter' => ['auth', 'role:customer', 'ratelimit:20,60,checkout_create']]);
+
+    // Pembayaran Midtrans Snap Sandbox & Sync Status Pesanan (Eksklusif Customer — E2-S5a)
+    $routes->get('orders/(:num)', [OrderPaymentController::class, 'show/$1'], ['filter' => ['auth', 'role:customer']]);
+    $routes->post('orders/(:num)/payment-token', [OrderPaymentController::class, 'paymentToken/$1'], ['filter' => ['auth', 'role:customer', 'ratelimit:30,60,order_payment_token']]);
+    $routes->post('orders/(:num)/payment-status/sync', [OrderPaymentController::class, 'syncPaymentStatus/$1'], ['filter' => ['auth', 'role:customer', 'ratelimit:30,60,order_payment_sync']]);
 
     $routes->group('auth', static function (RouteCollection $routes): void {
         $routes->post('register', [AuthController::class, 'register'], ['filter' => 'ratelimit:10,60,auth_register']);
