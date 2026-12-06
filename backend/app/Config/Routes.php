@@ -14,6 +14,7 @@ use App\Controllers\Api\V1\CartController;
 use App\Controllers\Api\V1\CheckoutController;
 use App\Controllers\Api\V1\CustomerFavoriteController;
 use App\Controllers\Api\V1\HealthController;
+use App\Controllers\Api\V1\MidtransWebhookController;
 use App\Controllers\Api\V1\OrderPaymentController;
 use App\Controllers\Api\V1\ProfileController;
 use App\Controllers\Api\V1\RegionController;
@@ -54,6 +55,9 @@ $routes->group('api/v1', static function (RouteCollection $routes): void {
     $routes->get('orders/(:num)', [OrderPaymentController::class, 'show/$1'], ['filter' => ['auth', 'role:customer']]);
     $routes->post('orders/(:num)/payment-token', [OrderPaymentController::class, 'paymentToken/$1'], ['filter' => ['auth', 'role:customer', 'ratelimit:30,60,order_payment_token']]);
     $routes->post('orders/(:num)/payment-status/sync', [OrderPaymentController::class, 'syncPaymentStatus/$1'], ['filter' => ['auth', 'role:customer', 'ratelimit:30,60,order_payment_sync']]);
+
+    // Webhook Midtrans Server-to-Server (Publik non-JWT + SHA-512 Signature + Bucket Terisolasi — E2-S6)
+    $routes->post('webhooks/midtrans', [MidtransWebhookController::class, 'handle'], ['filter' => 'ratelimit:120,60,midtrans_webhook']);
 
     $routes->group('auth', static function (RouteCollection $routes): void {
         $routes->post('register', [AuthController::class, 'register'], ['filter' => 'ratelimit:10,60,auth_register']);

@@ -34,6 +34,15 @@ final class RateLimitFilter implements FilterInterface
             return null;
         }
 
+        // Lewati bucket global 60/60 hanya untuk POST webhook Midtrans agar bucket route terisolasi (120/60) yang berlaku
+        if (
+            ($arguments === null || $arguments === [])
+            && strtoupper($request->getMethod()) === 'POST'
+            && $this->normalizedPath($request) === 'api/v1/webhooks/midtrans'
+        ) {
+            return null;
+        }
+
         $limit  = isset($arguments[0]) && is_numeric($arguments[0]) ? max(1, (int) $arguments[0]) : self::DEFAULT_LIMIT;
         $window = isset($arguments[1]) && is_numeric($arguments[1]) ? max(1, (int) $arguments[1]) : self::DEFAULT_WINDOW;
         $scope  = isset($arguments[2]) && $arguments[2] !== '' ? (string) $arguments[2] : self::DEFAULT_SCOPE;
@@ -149,9 +158,12 @@ final class RateLimitFilter implements FilterInterface
 
     private function isApiRequest(RequestInterface $request): bool
     {
-        $path = preg_replace('#^index\.php/#', '', ltrim($request->getUri()->getPath(), '/')) ?? '';
+        return str_starts_with($this->normalizedPath($request), 'api/');
+    }
 
-        return str_starts_with($path, 'api/');
+    private function normalizedPath(RequestInterface $request): string
+    {
+        return preg_replace('#^index\.php/#', '', ltrim($request->getUri()->getPath(), '/')) ?? '';
     }
 
     /**
