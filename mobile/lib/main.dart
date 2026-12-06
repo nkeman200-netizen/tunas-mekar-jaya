@@ -14,6 +14,7 @@ void main() {
       tokenStorage: deps.tokenStorage,
       sessionExpiryNotifier: deps.sessionExpiryNotifier,
       authSessionCubit: deps.authSessionCubit,
+      adminCatalogRepository: deps.adminCatalogRepository,
     ),
   );
 }

@@ -5,6 +5,14 @@ import 'package:tunas_mekar_jaya/core/router/app_routes.dart';
 import 'package:tunas_mekar_jaya/core/router/go_router_refresh_stream.dart';
 import 'package:tunas_mekar_jaya/core/router/redirect_sanitizer.dart';
 import 'package:tunas_mekar_jaya/core/theme/app_colors.dart';
+import 'package:tunas_mekar_jaya/features/admin_catalog/domain/admin_catalog_repository.dart';
+import 'package:tunas_mekar_jaya/features/admin_catalog/domain/product_image_picker_service.dart';
+import 'package:tunas_mekar_jaya/features/admin_catalog/presentation/cubit/admin_catalog_list_cubit.dart';
+import 'package:tunas_mekar_jaya/features/admin_catalog/presentation/cubit/admin_category_cubit.dart';
+import 'package:tunas_mekar_jaya/features/admin_catalog/presentation/cubit/admin_product_form_cubit.dart';
+import 'package:tunas_mekar_jaya/features/admin_catalog/presentation/pages/admin_catalog_page.dart';
+import 'package:tunas_mekar_jaya/features/admin_catalog/presentation/pages/admin_category_list_page.dart';
+import 'package:tunas_mekar_jaya/features/admin_catalog/presentation/pages/admin_product_form_page.dart';
 import 'package:tunas_mekar_jaya/features/admin_ops/domain/admin_ops_repository.dart';
 import 'package:tunas_mekar_jaya/features/admin_ops/presentation/cubit/admin_dashboard_cubit.dart';
 import 'package:tunas_mekar_jaya/features/admin_ops/presentation/cubit/admin_staff_cubit.dart';
@@ -56,6 +64,8 @@ class AppRouter {
     required AuthSessionCubit authSessionCubit,
     required AuthRepository authRepository,
     required HealthRepository healthRepository,
+    required AdminCatalogRepository adminCatalogRepository,
+    required ProductImagePickerService productImagePickerService,
     required GoRouterRefreshStream refreshListenable,
     AdminOpsRepository? adminOpsRepository,
     GlobalKey<ScaffoldMessengerState>? scaffoldMessengerKey,
@@ -125,6 +135,8 @@ class AppRouter {
         ..._buildAdminRoutes(
           authSessionCubit: authSessionCubit,
           authRepository: authRepository,
+          adminCatalogRepository: adminCatalogRepository,
+          productImagePickerService: productImagePickerService,
           adminOpsRepository: adminOpsRepository,
           scaffoldMessengerKey: scaffoldMessengerKey,
         ),
@@ -377,12 +389,13 @@ class AppRouter {
   static List<RouteBase> _buildAdminRoutes({
     required AuthSessionCubit authSessionCubit,
     required AuthRepository authRepository,
+    required AdminCatalogRepository adminCatalogRepository,
+    required ProductImagePickerService productImagePickerService,
     AdminOpsRepository? adminOpsRepository,
     GlobalKey<ScaffoldMessengerState>? scaffoldMessengerKey,
   }) {
     final shellPaths = [
       AppRoutes.admin,
-      AppRoutes.adminCatalog,
       AppRoutes.adminOrders,
       AppRoutes.adminReviews,
       AppRoutes.adminOwnerCancellations,
@@ -447,6 +460,110 @@ class AppRouter {
           ),
         ),
       ],
+      GoRoute(
+        path: AppRoutes.adminCatalog,
+        builder: (_, _) => BlocProvider<AdminCatalogListCubit>(
+          create: (_) =>
+              AdminCatalogListCubit(adminCatalogRepository)..loadProducts(),
+          child: Builder(
+            builder: (innerContext) => AdminCatalogPage(
+              onBack: () => innerContext.canPop()
+                  ? innerContext.pop()
+                  : innerContext.go(AppRoutes.admin),
+              onOpenCategories: () =>
+                  innerContext.push(AppRoutes.adminCatalogCategories),
+              onAddProduct: () async {
+                final changed =
+                    await innerContext.push<bool>(AppRoutes.adminCatalogNew);
+                if (changed == true && innerContext.mounted) {
+                  await innerContext
+                      .read<AdminCatalogListCubit>()
+                      .loadProducts();
+                }
+              },
+              onEditProduct: (product) async {
+                final changed = await innerContext.push<bool>(
+                  AppRoutes.adminCatalogEditPath(product.id),
+                );
+                if (changed == true && innerContext.mounted) {
+                  await innerContext
+                      .read<AdminCatalogListCubit>()
+                      .loadProducts();
+                }
+              },
+            ),
+          ),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.adminCatalogCategories,
+        builder: (context, _) => BlocProvider<AdminCategoryCubit>(
+          create: (_) =>
+              AdminCategoryCubit(adminCatalogRepository)..loadCategories(),
+          child: AdminCategoryListPage(
+            onBack: () => context.canPop()
+                ? context.pop()
+                : context.go(AppRoutes.adminCatalog),
+          ),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.adminCatalogNew,
+        builder: (context, _) => BlocProvider<AdminProductFormCubit>(
+          create: (_) =>
+              AdminProductFormCubit(adminCatalogRepository)..initializeCreate(),
+          child: AdminProductFormPage(
+            isEditMode: false,
+            imagePickerService: productImagePickerService,
+            onBack: (hasChanges) => context.canPop()
+                ? context.pop(hasChanges)
+                : context.go(AppRoutes.adminCatalog),
+            onSaved: () {
+              scaffoldMessengerKey?.currentState?.showSnackBar(
+                const SnackBar(content: Text('Produk berhasil ditambahkan.')),
+              );
+              if (context.canPop()) {
+                context.pop(true);
+              } else {
+                context.go(AppRoutes.adminCatalog);
+              }
+            },
+          ),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.adminCatalogEdit,
+        builder: (context, state) {
+          final productId = int.tryParse(state.pathParameters['id'] ?? '');
+          if (productId == null || productId <= 0) {
+            return _NotFoundPage(
+              onBackHome: () => context.go(AppRoutes.adminCatalog),
+            );
+          }
+          return BlocProvider<AdminProductFormCubit>(
+            create: (_) => AdminProductFormCubit(adminCatalogRepository)
+              ..initializeEdit(productId),
+            child: AdminProductFormPage(
+              isEditMode: true,
+              editProductId: productId,
+              imagePickerService: productImagePickerService,
+              onBack: (hasChanges) => context.canPop()
+                  ? context.pop(hasChanges)
+                  : context.go(AppRoutes.adminCatalog),
+              onSaved: () {
+                scaffoldMessengerKey?.currentState?.showSnackBar(
+                  const SnackBar(content: Text('Produk berhasil diperbarui.')),
+                );
+                if (context.canPop()) {
+                  context.pop(true);
+                } else {
+                  context.go(AppRoutes.adminCatalog);
+                }
+              },
+            ),
+          );
+        },
+      ),
       GoRoute(
         path: AppRoutes.adminChangePassword,
         builder: (context, _) => _buildChangePasswordScreen(

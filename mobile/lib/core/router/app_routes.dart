@@ -24,7 +24,12 @@ class AppRoutes {
 
   static const String admin = '/admin';
   static const String adminCatalog = '/admin/catalog';
+  static const String adminCatalogCategories = '/admin/catalog/categories';
+  static const String adminCatalogNew = '/admin/catalog/new';
+  static const String adminCatalogEdit = '/admin/catalog/:id/edit';
   static const String adminOrders = '/admin/orders';
+
+  static String adminCatalogEditPath(int id) => '/admin/catalog/$id/edit';
   static const String adminReviews = '/admin/reviews';
   static const String adminChangePassword = '/admin/change-password';
 

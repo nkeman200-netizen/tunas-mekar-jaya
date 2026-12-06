@@ -11,6 +11,11 @@ import 'package:tunas_mekar_jaya/core/router/app_router.dart';
 import 'package:tunas_mekar_jaya/core/router/go_router_refresh_stream.dart';
 import 'package:tunas_mekar_jaya/core/storage/token_storage.dart';
 import 'package:tunas_mekar_jaya/core/theme/app_theme.dart';
+import 'package:tunas_mekar_jaya/features/admin_catalog/data/admin_catalog_remote_datasource.dart';
+import 'package:tunas_mekar_jaya/features/admin_catalog/data/admin_catalog_repository_impl.dart';
+import 'package:tunas_mekar_jaya/features/admin_catalog/data/device_product_image_picker_service.dart';
+import 'package:tunas_mekar_jaya/features/admin_catalog/domain/admin_catalog_repository.dart';
+import 'package:tunas_mekar_jaya/features/admin_catalog/domain/product_image_picker_service.dart';
 import 'package:tunas_mekar_jaya/features/admin_ops/data/admin_ops_remote_datasource.dart';
 import 'package:tunas_mekar_jaya/features/admin_ops/data/admin_ops_repository_impl.dart';
 import 'package:tunas_mekar_jaya/features/admin_ops/domain/admin_ops_repository.dart';
@@ -31,6 +36,7 @@ class AppAuthDependencies {
     required this.sessionExpiryNotifier,
     required this.authRepository,
     required this.healthRepository,
+    required this.adminCatalogRepository,
     required this.adminOpsRepository,
     required this.authSessionCubit,
   });
@@ -41,8 +47,28 @@ class AppAuthDependencies {
   final SessionExpiryNotifier sessionExpiryNotifier;
   final AuthRepository authRepository;
   final HealthRepository healthRepository;
+  final AdminCatalogRepository adminCatalogRepository;
   final AdminOpsRepository adminOpsRepository;
   final AuthSessionCubit authSessionCubit;
+
+  static ({DioClient dioClient, Dio refreshDio}) createAuthenticatedDio({
+    required TokenStorage tokenStorage,
+    required SessionExpiryNotifier sessionExpiryNotifier,
+    required bool Function() shouldAttachAuth,
+  }) {
+    final dioClient = DioClient();
+    final refreshDio = dioClient.createRefreshDio();
+    dioClient.dio.interceptors.add(
+      AuthInterceptor(
+        dio: dioClient.dio,
+        refreshDio: refreshDio,
+        tokenStorage: tokenStorage,
+        sessionExpiryNotifier: sessionExpiryNotifier,
+        shouldAttachAuth: shouldAttachAuth,
+      ),
+    );
+    return (dioClient: dioClient, refreshDio: refreshDio);
+  }
 
   factory AppAuthDependencies.create({
     TokenStorage? tokenStorage,
@@ -91,6 +117,9 @@ class AppAuthDependencies {
       sessionExpiryNotifier: resolvedNotifier,
       authRepository: authRepo,
       healthRepository: healthRepository ?? HealthRepositoryImpl(dioClient.dio),
+      adminCatalogRepository: AdminCatalogRepositoryImpl(
+        AdminCatalogRemoteDataSource(dioClient.dio),
+      ),
       adminOpsRepository: AdminOpsRepositoryImpl(
         AdminOpsRemoteDatasource(dioClient.dio),
       ),
@@ -122,6 +151,8 @@ class TunasMekarJayaApp extends StatefulWidget {
     this.tokenStorage,
     this.sessionExpiryNotifier,
     this.authSessionCubit,
+    this.adminCatalogRepository,
+    this.productImagePickerService,
     this.minSplashDuration = const Duration(milliseconds: 1200),
     this.initialLocation,
     super.key,
@@ -133,6 +164,8 @@ class TunasMekarJayaApp extends StatefulWidget {
   final TokenStorage? tokenStorage;
   final SessionExpiryNotifier? sessionExpiryNotifier;
   final AuthSessionCubit? authSessionCubit;
+  final AdminCatalogRepository? adminCatalogRepository;
+  final ProductImagePickerService? productImagePickerService;
   final Duration minSplashDuration;
   final String? initialLocation;
 
@@ -145,17 +178,23 @@ class _TunasMekarJayaAppState extends State<TunasMekarJayaApp> {
       GlobalKey<ScaffoldMessengerState>();
 
   AppAuthDependencies? _ownedDependencies;
+  DioClient? _ownedFallbackDioClient;
+  Dio? _ownedFallbackRefreshDio;
   SessionExpiryNotifier? _ownedExpiryNotifier;
   AuthSessionCubit? _ownedSessionCubit;
   late final AuthRepository _authRepository;
   late final AdminOpsRepository? _adminOpsRepository;
   late final AuthSessionCubit _sessionCubit;
+  late final AdminCatalogRepository _adminCatalogRepository;
+  late final ProductImagePickerService _imagePickerService;
   late final GoRouterRefreshStream _refreshStream;
   late final GoRouter _router;
 
   @override
   void initState() {
     super.initState();
+    _imagePickerService =
+        widget.productImagePickerService ?? DeviceProductImagePickerService();
 
     if (widget.authRepository == null) {
       final deps = AppAuthDependencies.create(
@@ -169,6 +208,8 @@ class _TunasMekarJayaAppState extends State<TunasMekarJayaApp> {
       _authRepository = deps.authRepository;
       _adminOpsRepository = widget.adminOpsRepository ?? deps.adminOpsRepository;
       _sessionCubit = deps.authSessionCubit;
+      _adminCatalogRepository =
+          widget.adminCatalogRepository ?? deps.adminCatalogRepository;
     } else {
       final tokenStorage = widget.tokenStorage ?? SecureTokenStorage();
       final expiryNotifier = widget.sessionExpiryNotifier ??
@@ -182,6 +223,20 @@ class _TunasMekarJayaAppState extends State<TunasMekarJayaApp> {
             sessionExpiryNotifier: expiryNotifier,
             minSplashDuration: widget.minSplashDuration,
           ));
+      if (widget.adminCatalogRepository != null) {
+        _adminCatalogRepository = widget.adminCatalogRepository!;
+      } else {
+        final fallback = AppAuthDependencies.createAuthenticatedDio(
+          tokenStorage: tokenStorage,
+          sessionExpiryNotifier: expiryNotifier,
+          shouldAttachAuth: () => _sessionCubit.shouldAttachAuth,
+        );
+        _ownedFallbackDioClient = fallback.dioClient;
+        _ownedFallbackRefreshDio = fallback.refreshDio;
+        _adminCatalogRepository = AdminCatalogRepositoryImpl(
+          AdminCatalogRemoteDataSource(fallback.dioClient.dio),
+        );
+      }
     }
 
     _refreshStream = GoRouterRefreshStream(_sessionCubit.stream);
@@ -189,6 +244,8 @@ class _TunasMekarJayaAppState extends State<TunasMekarJayaApp> {
       authSessionCubit: _sessionCubit,
       authRepository: _authRepository,
       healthRepository: widget.healthRepository,
+      adminCatalogRepository: _adminCatalogRepository,
+      productImagePickerService: _imagePickerService,
       adminOpsRepository: _adminOpsRepository,
       refreshListenable: _refreshStream,
       scaffoldMessengerKey: _scaffoldMessengerKey,
@@ -218,6 +275,8 @@ class _TunasMekarJayaAppState extends State<TunasMekarJayaApp> {
       if (_ownedExpiryNotifier != null) {
         unawaited(_ownedExpiryNotifier!.dispose());
       }
+      _ownedFallbackDioClient?.dio.close();
+      _ownedFallbackRefreshDio?.close();
     }
     super.dispose();
   }

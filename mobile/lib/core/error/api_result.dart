@@ -33,10 +33,18 @@ Future<ApiResult<T>> guardApiCall<T>(Future<T> Function() action) async {
     return ApiError<T>(DioErrorMapper.map(e));
   } on AppFailure catch (e) {
     return ApiError<T>(e);
+  } on FormatException catch (e) {
+    return ApiError<T>(
+      ServerFailure(
+        message: 'Format respons server tidak valid: ${e.message}',
+        code: 'INVALID_RESPONSE',
+      ),
+    );
   } catch (_) {
     return ApiError<T>(
       const ServerFailure(
-        message: 'Terjadi kesalahan tidak terduga. Silakan coba lagi.',
+        message: 'Terjadi kesalahan tidak terduga saat memproses permintaan.',
+        code: 'UNEXPECTED_ERROR',
       ),
     );
   }

@@ -35,7 +35,9 @@
 
 ## 🛠️ Epik 2: Dapur Operasional & Mesin Transaksi Inti (*Riskiest Path First*)
 
-- [ ] **E2-S1** `[P]` *(Depends: E1-S2)* **[Covers: FR-22, RULE-11, RULE-12, RULE-15]** — **Dapur Admin — Manajemen Katalog, Stok & Kategori (`Staff` & `Owner`):** CRUD produk & kategori, unggah foto langsung dari kamera/galeri, input spesifikasi biologis & penanda `butuh_kemasan_protektif`, serta arsip ***Soft Delete***.
+- [x] **E2-S1** `[P]` *(Depends: E1-S2 — Dipecah 2 sub-tiket; lihat [Prasasti Epik E2-S1](./docs/epics/e2-s1-admin-catalog-management.md))* **[Covers: FR-22, RULE-11, RULE-12, RULE-15]** — **Dapur Admin — Manajemen Katalog, Stok & Kategori (`Staff` & `Owner`):** CRUD produk & kategori, unggah foto langsung dari kamera/galeri, input spesifikasi biologis & penanda `butuh_kemasan_protektif`, serta arsip ***Soft Delete***.
+  - [x] **E2-S1a** *(Backend + OpenAPI)* — REST API Admin Kategori, Produk, Stok, Upload/Hapus Foto Produk (`multipart/form-data`), Arsip *Soft Delete* & *Restore*, RBAC `role:staff,owner`, & kontrak `docs/api/openapi.json`. (Issue #10)
+  - [x] **E2-S1b** *(Mobile Flutter — Depends: E2-S1a)* — Layar Mode Admin Flutter (`Staff`/`Owner`) untuk Kelola Kategori, Daftar Katalog + Filter/Stok Menipis, Form Produk + Spesifikasi Biologis + Kamera/Galeri, & Arsip/*Restore*. (Issue #11)
 - [x] **E2-S2** `[P]` *(Depends: E1-S2 — Dipecah 2 sub-tiket; lihat [Prasasti Epik E2-S2](./docs/epics/e2-s2-admin-dashboard-settings-staff.md))* **[Covers: FR-22, FR-25, RULE-4, RULE-11]** — **Dapur Admin — Dashboard Operasional, Pengaturan Toko & Akun Karyawan (`Owner`):** Ringkasan pesanan harian & stok menipis, konfigurasi *origin* pengiriman RajaOngkir & tarif Biaya Kemasan Protektif, serta manajemen akun `Staff` eksklusif `Owner`.
   - [x] **E2-S2a** *(Backend + OpenAPI)* — REST API Dashboard Operasional (`Staff`/`Owner`), Pengaturan Toko (`Owner`), & Manajemen Akun `Staff` (`Owner` + *instant session revocation*), & kontrak `docs/api/openapi.json`. (Issue #14)
   - [x] **E2-S2b** *(Mobile Flutter — Depends: E2-S2a)* — Dashboard Operasional nyata di Mode Admin + layar Pengaturan Toko & Kelola Akun Karyawan eksklusif `Owner`. (Issue #15)
