@@ -67,4 +67,25 @@ final class OrderTrackingController extends BaseController
             ),
         );
     }
+
+    public function cancel(int|string $id): ResponseInterface
+    {
+        $user    = $this->requireAuthenticatedUser();
+        $orderId = $this->parsePositiveId($id, 'Pesanan');
+        $payload = $this->parseOptionalJsonObjectBody();
+        $order   = Services::orderCancellationService()->cancelCustomerOrder($user->id, $orderId, $payload);
+
+        $message = ($order['status'] ?? null) === 'cancel_requested'
+            ? 'Pengajuan pembatalan berhasil dikirim dan menunggu persetujuan Pemilik Toko.'
+            : 'Pesanan berhasil dibatalkan dan stok produk telah dikembalikan.';
+
+        return $this->applyNoStoreHeaders(
+            $this->respondSuccess(
+                $order,
+                $message,
+                200,
+                ['self' => "/api/v1/orders/{$orderId}/cancel"],
+            ),
+        );
+    }
 }

@@ -100,6 +100,10 @@
     {
       "name": "Admin Orders",
       "description": "Daftar pesanan masuk, detail pesanan, dan pembaruan status pengiriman/siap diambil/selesai untuk Staff & Owner."
+    },
+    {
+      "name": "Owner Cancellations",
+      "description": "Endpoint eksklusif Pemilik Toko (Owner) untuk meninjau pengajuan pembatalan berbayar dan menyelesaikan status refund."
     }
   ],
   "paths": {
@@ -8377,6 +8381,610 @@
           }
         }
       }
+    },
+    "/api/v1/orders/{id}/cancel": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "ID unik pesanan",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "example": 12
+          }
+        }
+      ],
+      "post": {
+        "tags": [
+          "Customer Orders"
+        ],
+        "summary": "Batalkan Pesanan atau Ajukan Pembatalan oleh Customer",
+        "description": "Membatalkan secara instan pesanan pending_payment yang belum kedaluwarsa (memulihkan stok atomik) atau mengajukan pembatalan ber-alasan (cancel_requested) pada pesanan processing yang sudah lunas.",
+        "operationId": "cancelCustomerOrder",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "description": "Objek JSON opsional untuk menyertakan alasan pembatalan (wajib diisi 5-255 karakter saat pesanan processing).",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomerCancelOrderRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Pembatalan atau pengajuan pembatalan berhasil diproses.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "example": "no-store"
+                }
+              },
+              "X-RateLimit-Limit": {
+                "schema": {
+                  "type": "integer",
+                  "example": 20
+                }
+              },
+              "X-RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer",
+                  "example": 19
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "data",
+                    "links"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Pengajuan pembatalan berhasil dikirim dan menunggu persetujuan Pemilik Toko."
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/OrderDto"
+                    },
+                    "links": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequestError"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedError"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenError"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundError"
+          },
+          "409": {
+            "$ref": "#/components/responses/ConflictError"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimitError"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/owner/cancellations": {
+      "get": {
+        "tags": [
+          "Owner Cancellations"
+        ],
+        "summary": "Daftar Pengajuan Pembatalan & Status Refund Eksklusif Owner",
+        "description": "Menampilkan antrean pengajuan pembatalan dan status pengembalian dana terpaginasi. Hanya dapat diakses oleh Owner (RULE-11).",
+        "operationId": "listOwnerCancellations",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "tab",
+            "in": "query",
+            "required": false,
+            "description": "Filter tab antrean pembatalan & refund Owner",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "pending",
+                "approved_refund_pending",
+                "refund_completed",
+                "all"
+              ],
+              "default": "pending"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "Nomor halaman paginasi (1-100000)",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000,
+              "default": 1
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "required": false,
+            "description": "Jumlah item per halaman (1-50)",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "description": "Kata kunci pencarian kode pesanan, resi, nama penerima/pelanggan, atau item",
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Daftar pengajuan pembatalan dan refund berhasil diambil.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "example": "no-store"
+                }
+              },
+              "X-RateLimit-Limit": {
+                "schema": {
+                  "type": "integer",
+                  "example": 60
+                }
+              },
+              "X-RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer",
+                  "example": 59
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Daftar pengajuan pembatalan dan refund berhasil diambil."
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/OrderDto"
+                      }
+                    },
+                    "links": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/PaginationMeta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedError"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenError"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimitError"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/owner/cancellations/{id}/approve": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "ID unik pesanan",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "example": 12
+          }
+        }
+      ],
+      "post": {
+        "tags": [
+          "Owner Cancellations"
+        ],
+        "summary": "Setujui Pengajuan Pembatalan oleh Owner",
+        "description": "Mengubah status cancel_requested (paid) menjadi cancelled, memulihkan stok secara atomik idempoten, mengatur refund_status ke pending (kecuali sudah completed), serta mencatat reviewer & timestamp.",
+        "operationId": "approveOwnerCancellation",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "description": "Objek JSON kosong opsional.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Pengajuan pembatalan berhasil disetujui.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "example": "no-store"
+                }
+              },
+              "X-RateLimit-Limit": {
+                "schema": {
+                  "type": "integer",
+                  "example": 30
+                }
+              },
+              "X-RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer",
+                  "example": 29
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "data",
+                    "links"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Pengajuan pembatalan disetujui. Stok telah dikembalikan dan refund siap diproses."
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/OrderDto"
+                    },
+                    "links": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequestError"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedError"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenError"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundError"
+          },
+          "409": {
+            "$ref": "#/components/responses/ConflictError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimitError"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/owner/cancellations/{id}/reject": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "ID unik pesanan",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "example": 12
+          }
+        }
+      ],
+      "post": {
+        "tags": [
+          "Owner Cancellations"
+        ],
+        "summary": "Tolak Pengajuan Pembatalan oleh Owner",
+        "description": "Mengembalikan status pesanan dari cancel_requested menjadi processing tanpa memulihkan stok, mempertahankan jejak alasan pengajuan, dan mencatat reviewer & timestamp.",
+        "operationId": "rejectOwnerCancellation",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "description": "Objek JSON kosong opsional.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Pengajuan pembatalan berhasil ditolak.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "example": "no-store"
+                }
+              },
+              "X-RateLimit-Limit": {
+                "schema": {
+                  "type": "integer",
+                  "example": 30
+                }
+              },
+              "X-RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer",
+                  "example": 29
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "data",
+                    "links"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Pengajuan pembatalan ditolak. Pesanan dikembalikan ke status diproses toko."
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/OrderDto"
+                    },
+                    "links": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequestError"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedError"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenError"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundError"
+          },
+          "409": {
+            "$ref": "#/components/responses/ConflictError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimitError"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/owner/cancellations/{id}/refund": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "ID unik pesanan",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "example": 12
+          }
+        }
+      ],
+      "patch": {
+        "tags": [
+          "Owner Cancellations"
+        ],
+        "summary": "Tandai Status Refund Selesai oleh Owner",
+        "description": "Memperbarui refund_status dari pending menjadi completed pada pesanan berbayar yang telah dibatalkan (RULE-8 & RULE-11).",
+        "operationId": "updateOwnerRefundStatus",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "Status target refund selesai.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OwnerRefundUpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Status pengembalian dana berhasil diperbarui.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "example": "no-store"
+                }
+              },
+              "X-RateLimit-Limit": {
+                "schema": {
+                  "type": "integer",
+                  "example": 30
+                }
+              },
+              "X-RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer",
+                  "example": 29
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "data",
+                    "links"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Status refund berhasil diperbarui menjadi selesai."
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/OrderDto"
+                    },
+                    "links": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequestError"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedError"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenError"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundError"
+          },
+          "409": {
+            "$ref": "#/components/responses/ConflictError"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimitError"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -8893,7 +9501,12 @@
               "BUY_AGAIN_UNAVAILABLE",
               "INSUFFICIENT_STOCK",
               "ORDER_UPDATE_FAILED",
-              "CART_UPDATE_FAILED"
+              "CART_UPDATE_FAILED",
+              "ORDER_NOT_CANCELABLE",
+              "REFUND_ALREADY_COMPLETED",
+              "ORDER_CANCELLATION_FAILED",
+              "OWNER_DECISION_FAILED",
+              "REFUND_UPDATE_FAILED"
             ],
             "example": "VALIDATION_ERROR"
           },
@@ -10722,7 +11335,7 @@
           "customer": {
             "type": "object",
             "nullable": true,
-            "description": "Ringkasan profil pelanggan pemilik pesanan (diisi pada endpoint Admin Orders, null pada endpoint Customer).",
+            "description": "Ringkasan profil pelanggan pemilik pesanan (diisi pada endpoint Admin Orders & Owner Cancellations, null pada endpoint Customer).",
             "required": [
               "id",
               "name",
@@ -10751,6 +11364,19 @@
                 "example": "081234567890"
               }
             }
+          },
+          "cancellation_reviewed_by": {
+            "type": "integer",
+            "nullable": true,
+            "description": "ID user Owner yang terakhir meninjau pengajuan pembatalan",
+            "example": 2
+          },
+          "cancellation_reviewed_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "Waktu peninjauan pengajuan pembatalan oleh Owner (UTC ISO-8601)",
+            "example": "2026-12-07T08:30:00Z"
           }
         },
         "description": "Snapshot lengkap pesanan hasil checkout."
@@ -10942,6 +11568,37 @@
             "maxLength": 100,
             "description": "Wajib (3-100 char alfanumerik/spasi/-/_//) saat status target shipped; terlarang untuk status lain",
             "example": "JP-99887766"
+          }
+        }
+      },
+      "CustomerCancelOrderRequest": {
+        "type": "object",
+        "description": "Payload opsional pembatalan pesanan oleh Customer. Wajib menyertakan reason (5-255 karakter) saat status pesanan adalah processing.",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "nullable": true,
+            "minLength": 5,
+            "maxLength": 255,
+            "description": "Alasan pembatalan (opsional pada pending_payment, wajib pada processing).",
+            "example": "Ingin mengganti alamat pengiriman."
+          }
+        }
+      },
+      "OwnerRefundUpdateRequest": {
+        "type": "object",
+        "description": "Payload pembaruan status refund oleh Owner.",
+        "required": [
+          "refund_status"
+        ],
+        "properties": {
+          "refund_status": {
+            "type": "string",
+            "enum": [
+              "completed"
+            ],
+            "description": "Target status refund (hanya completed yang diizinkan).",
+            "example": "completed"
           }
         }
       }

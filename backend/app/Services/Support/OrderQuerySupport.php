@@ -27,10 +27,11 @@ final class OrderQuerySupport
         array $query,
         array $allowedTabs,
         string $errorMessage = 'Parameter filter pesanan tidak valid.',
+        string $defaultTab = 'all',
     ): array {
         $errors = [];
 
-        $tab = 'all';
+        $tab = $defaultTab;
         if (array_key_exists('tab', $query) && $query['tab'] !== null) {
             if (! is_string($query['tab'])) {
                 $errors['tab'] = 'Parameter tab harus berupa teks.';
@@ -167,6 +168,27 @@ final class OrderQuerySupport
             : new DateTimeImmutable('now', new DateTimeZone('UTC'));
 
         return $expiresAt->getTimestamp() <= $resolvedNow->getTimestamp();
+    }
+
+    /**
+     * Mengekstrak ringkasan pelanggan dari hasil JOIN orders + users untuk Admin/Owner DTO.
+     *
+     * @param array<string, mixed> $row
+     *
+     * @return array<string, mixed>|null
+     */
+    public static function extractCustomerSummary(array $row): ?array
+    {
+        if (! isset($row['user_id'])) {
+            return null;
+        }
+
+        return [
+            'id'    => (int) $row['user_id'],
+            'name'  => ($row['customer_name'] ?? null) !== null ? (string) $row['customer_name'] : 'Pelanggan',
+            'email' => ($row['customer_email'] ?? null) !== null ? (string) $row['customer_email'] : '',
+            'phone' => ($row['customer_phone'] ?? null) !== null ? (string) $row['customer_phone'] : null,
+        ];
     }
 
     /**

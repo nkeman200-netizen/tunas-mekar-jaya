@@ -90,6 +90,8 @@ final class OrderDto
             'cancelled_at'              => self::toIso8601($order['cancelled_at'] ?? null),
             'cancellation_reason'       => $order['cancellation_reason'] !== null ? (string) $order['cancellation_reason'] : null,
             'cancellation_requested_at' => self::toIso8601($order['cancellation_requested_at'] ?? null),
+            'cancellation_reviewed_by'  => ($order['cancellation_reviewed_by'] ?? null) !== null ? (int) $order['cancellation_reviewed_by'] : null,
+            'cancellation_reviewed_at'  => self::toIso8601($order['cancellation_reviewed_at'] ?? null),
             'created_at'                => self::toIso8601($order['created_at'] ?? null),
             'updated_at'                => self::toIso8601($order['updated_at'] ?? null),
             'customer'                  => $customer,

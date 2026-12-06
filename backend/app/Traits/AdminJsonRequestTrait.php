@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace App\Traits;
 
-use App\Exceptions\ApiDomainException;
+use App\Services\Support\HttpRequestSupport;
 use CodeIgniter\HTTP\IncomingRequest;
-use stdClass;
 
 trait AdminJsonRequestTrait
 {
@@ -19,21 +18,8 @@ trait AdminJsonRequestTrait
     {
         /** @var IncomingRequest $request */
         $request = $this->request;
-        $rawBody = trim((string) $request->getBody());
 
-        if ($rawBody === '') {
-            throw new ApiDomainException('BAD_REQUEST', 'Payload JSON tidak boleh kosong.', 400);
-        }
-
-        $decoded = json_decode($rawBody, false);
-        if (json_last_error() !== JSON_ERROR_NONE || ! ($decoded instanceof stdClass)) {
-            throw new ApiDomainException('BAD_REQUEST', 'Payload JSON tidak valid atau bukan objek JSON.', 400);
-        }
-
-        /** @var array<string, mixed> $assoc */
-        $assoc = json_decode($rawBody, true);
-
-        return is_array($assoc) ? $assoc : [];
+        return HttpRequestSupport::decodeJsonObjectBody((string) $request->getBody(), false);
     }
 
     /**
@@ -148,18 +134,6 @@ trait AdminJsonRequestTrait
 
     protected function parsePositivePathId(string|int $rawId, string $resourceLabel = 'Sumber daya'): int
     {
-        if (is_int($rawId)) {
-            $id = $rawId;
-        } elseif (strlen($rawId) <= 18 && preg_match('/^[1-9]\d*$/', $rawId) === 1) {
-            $id = (int) $rawId;
-        } else {
-            throw new ApiDomainException('NOT_FOUND', "{$resourceLabel} tidak ditemukan.", 404);
-        }
-
-        if ($id <= 0) {
-            throw new ApiDomainException('NOT_FOUND', "{$resourceLabel} tidak ditemukan.", 404);
-        }
-
-        return $id;
+        return HttpRequestSupport::parsePositiveId($rawId, $resourceLabel);
     }
 }

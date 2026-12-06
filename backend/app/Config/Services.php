@@ -23,6 +23,7 @@ use App\Services\Mail\LogOtpMailer;
 use App\Services\Mail\OtpMailerInterface;
 use App\Services\Mail\SmtpOtpMailer;
 use App\Services\OrderAutoCancelService;
+use App\Services\OrderCancellationService;
 use App\Services\OrderPaymentService;
 use App\Services\OrderTrackingService;
 use App\Services\PasswordResetService;
@@ -327,5 +328,14 @@ class Services extends BaseService
         }
 
         return new AdminOrderService(static::orderPaymentService(), static::orderAutoCancelService());
+    }
+
+    public static function orderCancellationService(bool $getShared = true): OrderCancellationService
+    {
+        if ($getShared) {
+            return static::getSharedInstance('orderCancellationService');
+        }
+
+        return new OrderCancellationService(static::orderPaymentService());
     }
 }
