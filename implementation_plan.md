@@ -1,7 +1,7 @@
-# [TECH SPEC] [FEAT] Issue #26: Mobile Flutter Keranjang Parsial, Koneksi Detail Produk, & Checkout 1 Layar + Cek Ongkir (`E2-S4b`)
-- **Target GitHub Issue:** #26
-- **Branch Terkait:** `feature/issue-26-mobile-cart-checkout-shipping`
-- **Traceability (`PRD.md`):** `[Covers: FR-12, FR-13, FR-14, FR-15, RULE-3, RULE-4, RULE-5, RULE-6, RULE-15]`
-- **Arsip Permanen:** `docs/specs/issue-26-feat-mobile-cart-checkout-shipping.md`
+# [TECH SPEC] [FEAT] Issue #43: Backend API Device Token FCM, Push Notification Real-Time, & Kotak Masuk Notifikasi (`E3-S1a`)
+- **Target GitHub Issue:** `#43`
+- **Branch Terkait:** `feature/issue-43-backend-fcm-notifications-inbox`
+- **Traceability (`PRD.md`):** `[Covers: FR-26, RULE-11]`
+- **Arsip Permanen:** `docs/specs/issue-43-feat-backend-fcm-notifications-inbox.md`
 
-Lihat `docs/specs/issue-26-feat-mobile-cart-checkout-shipping.md` untuk seluruh keputusan arsitektur & Kontrak Antarmuka (`OrderShippingAddress`, `CheckoutCubit` request sequence guard, `CartCubit` null-safe DI, `CartPage` & `CheckoutPage` 5 state wajib + `tabularFigures`).
+Revisi pasca Adversarial Plan Review (`C1`–`C3`, `W1`–`W4`, `N1`) telah diterapkan di arsip permanen (`docs/specs/issue-43-feat-backend-fcm-notifications-inbox.md`): hook post-commit eksplisit di jalur 409/commit, batas 10 token aktif + timeout HTTP, `INSERT IGNORE` + `affectedRows === 1` sebelum push, pencabutan token pasca-revokasi sesi, envelope `respondPaginated()`, serta backward-compatible service constructors.

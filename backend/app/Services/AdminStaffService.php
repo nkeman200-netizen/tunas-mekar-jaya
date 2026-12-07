@@ -234,6 +234,9 @@ final class AdminStaffService
         if ($shouldClearLimit && $staffEmail !== '') {
             Services::authService()->clearLoginThrottle($staffEmail);
         }
+        if ($passwordChanged || ! $nextActive) {
+            Services::notificationService()->revokeAllUserTokens($id);
+        }
 
         return $this->formatStaff((array) $fresh);
     }
@@ -313,6 +316,9 @@ final class AdminStaffService
 
         if ($shouldClearLimit && $staffEmail !== '') {
             Services::authService()->clearLoginThrottle($staffEmail);
+        }
+        if (! $isActive) {
+            Services::notificationService()->revokeAllUserTokens($id);
         }
 
         return $this->formatStaff((array) $fresh);

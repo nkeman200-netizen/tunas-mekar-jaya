@@ -6,6 +6,7 @@ namespace App\Services;
 
 use App\DTO\OrderDto;
 use App\Exceptions\ApiDomainException;
+use App\Services\Notification\NotificationService;
 use App\Services\Support\OrderQuerySupport;
 use CodeIgniter\Database\BaseConnection;
 use Config\Services;
@@ -38,6 +39,7 @@ final class AdminOrderService
 
     /** @var BaseConnection<object, object> */
     private BaseConnection $db;
+    private NotificationService $notificationService;
 
     /**
      * @param BaseConnection<object, object>|null $db
@@ -46,12 +48,14 @@ final class AdminOrderService
         ?OrderPaymentService $orderPaymentService = null,
         ?OrderAutoCancelService $orderAutoCancelService = null,
         ?BaseConnection $db = null,
+        ?NotificationService $notificationService = null,
     ) {
         /** @var BaseConnection<object, object> $conn */
         $conn                         = $db ?? db_connect();
         $this->orderPaymentService    = $orderPaymentService ?? Services::orderPaymentService();
         $this->orderAutoCancelService = $orderAutoCancelService ?? Services::orderAutoCancelService();
         $this->db                     = $conn;
+        $this->notificationService    = $notificationService ?? Services::notificationService();
     }
 
     /**
@@ -292,6 +296,16 @@ final class AdminOrderService
         $updated = $this->findOrderWithCustomer($orderId);
         if ($updated === null) {
             throw new ApiDomainException('ORDER_UPDATE_FAILED', 'Gagal memuat ulang data pesanan setelah pembaruan.', 500);
+        }
+
+        $notifEvent = match ($targetStatus) {
+            'shipped'          => 'order_shipped',
+            'ready_for_pickup' => 'order_ready_for_pickup',
+            'completed'        => 'order_completed',
+            default            => null,
+        };
+        if ($notifEvent !== null) {
+            $this->notificationService->dispatchOrderEvent($notifEvent, $updated);
         }
 
         $items = $this->db->table('order_items')->where('order_id', $orderId)->orderBy('id', 'ASC')->get()->getResultArray();

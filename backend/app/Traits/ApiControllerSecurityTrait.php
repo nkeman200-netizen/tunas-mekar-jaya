@@ -39,6 +39,17 @@ trait ApiControllerSecurityTrait
     /**
      * @return array<string, mixed>
      */
+    protected function parseRequiredJsonObjectBody(): array
+    {
+        /** @var IncomingRequest $request */
+        $request = $this->request;
+
+        return HttpRequestSupport::decodeJsonObjectBody((string) $request->getBody(), false);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
     protected function parseOptionalJsonObjectBody(): array
     {
         /** @var IncomingRequest $request */
