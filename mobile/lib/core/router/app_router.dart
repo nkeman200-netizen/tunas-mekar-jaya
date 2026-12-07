@@ -26,6 +26,9 @@ import 'package:tunas_mekar_jaya/features/admin_ops/presentation/cubit/admin_sto
 import 'package:tunas_mekar_jaya/features/admin_ops/presentation/pages/admin_staff_list_page.dart';
 import 'package:tunas_mekar_jaya/features/admin_ops/presentation/pages/admin_store_settings_page.dart';
 import 'package:tunas_mekar_jaya/features/admin_ops/presentation/widgets/admin_dashboard_section.dart';
+import 'package:tunas_mekar_jaya/features/admin_reports/domain/admin_reports_repository.dart';
+import 'package:tunas_mekar_jaya/features/admin_reports/presentation/cubit/owner_sales_report_cubit.dart';
+import 'package:tunas_mekar_jaya/features/admin_reports/presentation/pages/admin_owner_reports_page.dart';
 import 'package:tunas_mekar_jaya/features/auth/domain/auth_repository.dart';
 import 'package:tunas_mekar_jaya/features/auth/domain/auth_user.dart';
 import 'package:tunas_mekar_jaya/features/auth/presentation/cubit/auth_session_cubit.dart';
@@ -148,6 +151,7 @@ class AppRouter {
     ReviewsRepository? reviewsRepository,
     ReviewPhotoPickerService? reviewPhotoPickerService,
     VouchersRepository? vouchersRepository,
+    AdminReportsRepository? adminReportsRepository,
     ValueNotifier<int>? customerOrdersRefreshSignal,
     ValueNotifier<int>? adminOrdersRefreshSignal,
     GlobalKey<ScaffoldMessengerState>? scaffoldMessengerKey,
@@ -642,6 +646,7 @@ class AppRouter {
           notificationsRepository: notificationsRepository,
           reviewsRepository: reviewsRepository,
           vouchersRepository: vouchersRepository,
+          adminReportsRepository: adminReportsRepository,
           adminOrdersRefreshSignal: adminOrdersRefreshSignal,
           scaffoldMessengerKey: scaffoldMessengerKey,
         ),
@@ -1147,6 +1152,7 @@ class AppRouter {
     NotificationsRepository? notificationsRepository,
     ReviewsRepository? reviewsRepository,
     VouchersRepository? vouchersRepository,
+    AdminReportsRepository? adminReportsRepository,
     ValueNotifier<int>? adminOrdersRefreshSignal,
     GlobalKey<ScaffoldMessengerState>? scaffoldMessengerKey,
   }) {
@@ -1158,7 +1164,7 @@ class AppRouter {
       if (vouchersRepository == null) AppRoutes.adminOwnerVouchers,
       if (adminOpsRepository == null) AppRoutes.adminOwnerStaff,
       if (adminOpsRepository == null) AppRoutes.adminOwnerSettings,
-      AppRoutes.adminOwnerReports,
+      if (adminReportsRepository == null) AppRoutes.adminOwnerReports,
     ];
 
     return [
@@ -1227,6 +1233,20 @@ class AppRouter {
                 OwnerVouchersCubit(repository: vouchersRepository)
                   ..loadVouchers(),
             child: AdminOwnerVouchersPage(
+              onBack: () => context.canPop()
+                  ? context.pop()
+                  : context.go(AppRoutes.admin),
+            ),
+          ),
+        ),
+      if (adminReportsRepository != null)
+        GoRoute(
+          path: AppRoutes.adminOwnerReports,
+          builder: (context, _) => BlocProvider<OwnerSalesReportCubit>(
+            create: (_) =>
+                OwnerSalesReportCubit(repository: adminReportsRepository)
+                  ..loadReport(),
+            child: AdminOwnerReportsPage(
               onBack: () => context.canPop()
                   ? context.pop()
                   : context.go(AppRoutes.admin),

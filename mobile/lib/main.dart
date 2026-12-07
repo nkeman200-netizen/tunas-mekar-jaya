@@ -18,6 +18,7 @@ void main() {
       notificationsRepository: deps.notificationsRepository,
       reviewsRepository: deps.reviewsRepository,
       vouchersRepository: deps.vouchersRepository,
+      adminReportsRepository: deps.adminReportsRepository,
       pushTokenProvider: deps.pushTokenProvider,
       deviceTokenSyncCoordinator: deps.deviceTokenSyncCoordinator,
       tokenStorage: deps.tokenStorage,
