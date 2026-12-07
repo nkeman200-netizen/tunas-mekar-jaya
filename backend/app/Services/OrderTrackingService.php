@@ -175,7 +175,7 @@ final class OrderTrackingService
 
         $this->notificationService->dispatchOrderEvent('order_completed', $updated);
 
-        $items = $this->db->table('order_items')->where('order_id', $orderId)->orderBy('id', 'ASC')->get()->getResultArray();
+        $items = OrderQuerySupport::loadOrderItemsForOrder($this->db, $orderId);
 
         return OrderDto::fromRows($updated, $items);
     }

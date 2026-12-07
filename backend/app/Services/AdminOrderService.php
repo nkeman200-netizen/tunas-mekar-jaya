@@ -136,11 +136,7 @@ final class AdminOrderService
             }
         }
 
-        $items = $this->db->table('order_items')
-            ->where('order_id', $orderId)
-            ->orderBy('id', 'ASC')
-            ->get()
-            ->getResultArray();
+        $items = OrderQuerySupport::loadOrderItemsForOrder($this->db, $orderId);
 
         return OrderDto::fromRows($row, $items, OrderQuerySupport::extractCustomerSummary($row));
     }
@@ -308,7 +304,7 @@ final class AdminOrderService
             $this->notificationService->dispatchOrderEvent($notifEvent, $updated);
         }
 
-        $items = $this->db->table('order_items')->where('order_id', $orderId)->orderBy('id', 'ASC')->get()->getResultArray();
+        $items = OrderQuerySupport::loadOrderItemsForOrder($this->db, $orderId);
 
         return OrderDto::fromRows($updated, $items, OrderQuerySupport::extractCustomerSummary($updated));
     }

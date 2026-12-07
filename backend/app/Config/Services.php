@@ -38,6 +38,7 @@ use App\Services\ProfileService;
 use App\Services\Region\RajaOngkirRegionGateway;
 use App\Services\Region\RegionGatewayInterface;
 use App\Services\Region\RegionService;
+use App\Services\Review\ReviewService;
 use App\Services\Shipping\RajaOngkirShippingRateGateway;
 use App\Services\Shipping\ShippingRateGatewayInterface;
 use App\Services\Shipping\ShippingRateService;
@@ -393,5 +394,26 @@ class Services extends BaseService
         }
 
         return new NotificationService(static::fcmGateway());
+    }
+
+    public static function reviewImageStorage(bool $getShared = true): ProductImageStorageInterface
+    {
+        if ($getShared) {
+            return static::getSharedInstance('reviewImageStorage');
+        }
+
+        return new LocalProductImageStorage(
+            FCPATH . 'uploads' . DIRECTORY_SEPARATOR . 'reviews',
+            '/uploads/reviews',
+        );
+    }
+
+    public static function reviewService(bool $getShared = true): ReviewService
+    {
+        if ($getShared) {
+            return static::getSharedInstance('reviewService');
+        }
+
+        return new ReviewService(static::reviewImageStorage());
     }
 }

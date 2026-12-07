@@ -9,6 +9,7 @@ use App\Exceptions\ApiDomainException;
 use App\Services\Notification\NotificationService;
 use App\Services\Payment\MidtransGatewayException;
 use App\Services\Payment\MidtransGatewayInterface;
+use App\Services\Support\OrderQuerySupport;
 use CodeIgniter\Database\BaseConnection;
 use Config\Services;
 use DateTimeImmutable;
@@ -837,11 +838,7 @@ class OrderPaymentService
      */
     private function loadOrderItems(int $orderId): array
     {
-        return $this->db->table('order_items')
-            ->where('order_id', $orderId)
-            ->orderBy('id', 'ASC')
-            ->get()
-            ->getResultArray();
+        return OrderQuerySupport::loadOrderItemsForOrder($this->db, $orderId);
     }
 
     /**

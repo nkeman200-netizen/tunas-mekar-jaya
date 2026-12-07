@@ -1,7 +1,8 @@
-# [TECH SPEC] [FEAT] Issue #45: Mobile Flutter Sinkronisasi Device Token FCM, Badge App Bar, Notification Inbox, & Deep-Link Navigasi (`E3-S1b`)
-- **Target GitHub Issue:** `#45`
-- **Branch Terkait:** `feature/issue-45-mobile-fcm-notifications-inbox`
-- **Traceability (`PRD.md`):** `[Covers: FR-26, RULE-10, RULE-11, RULE-15]`
-- **Arsip Permanen:** `docs/specs/issue-45-feat-mobile-fcm-notifications-inbox.md`
+# Rencana Implementasi: E3-S2a (Issue #47) — Backend REST API Ulasan, Foto Testimoni, Agregasi Rating, & Moderasi Owner
 
-Revisi pasca Adversarial Plan Review (`F1`–`F7`) diterapkan: holder `beforeLogoutCallback` + timeout 3 detik pada `AuthSessionCubit.logout()`, `_seq` guard & 15s cooldown `UnreadNotificationsCubit`, token sync deduplication, whitelist kanonik `resolveNotificationTargetRoute()`, kebijakan tab *Belum Dibaca*, skeleton `surfaceWarmPaper`, serta langkah implementasi *Bottom-Up*.
+## Urutan Kerja Bottom-Up (Strict TDD)
+1. **Migrasi & Model:** `2026-12-07-000014_CreateReviewsAndRatingColumns.php`, `ReviewModel.php`, `ReviewImageModel.php`.
+2. **DTO & Service:** `ReviewDto.php`, `ReviewService.php`, `Services.php` (`reviewImageStorage`, `reviewService`).
+3. **Controllers & Routing:** `ProductReviewController.php`, `OrderReviewController.php`, `AdminReviewController.php`, `Routes.php`.
+4. **Enrichment Eksisting:** `StorefrontCatalogService.php`, `OrderQuerySupport.php`, `OrderDto.php`.
+5. **Kontrak OpenAPI & Quality Gate:** `docs/api/openapi.json`, PHPUnit (`ReviewServiceTest.php` + `ReviewsAndModerationApiTest.php`), `php -l`, 3 skrip audit OpenAPI, & Adversarial Code Review.

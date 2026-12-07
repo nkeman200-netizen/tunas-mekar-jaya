@@ -9,6 +9,7 @@ use App\Controllers\Api\V1\AdminOrderController;
 use App\Controllers\Api\V1\AdminOwnerCancellationController;
 use App\Controllers\Api\V1\AdminProductController;
 use App\Controllers\Api\V1\AdminProductImageController;
+use App\Controllers\Api\V1\AdminReviewController;
 use App\Controllers\Api\V1\AdminStaffController;
 use App\Controllers\Api\V1\AdminStoreSettingsController;
 use App\Controllers\Api\V1\AuthController;
@@ -20,7 +21,9 @@ use App\Controllers\Api\V1\HealthController;
 use App\Controllers\Api\V1\MidtransWebhookController;
 use App\Controllers\Api\V1\NotificationController;
 use App\Controllers\Api\V1\OrderPaymentController;
+use App\Controllers\Api\V1\OrderReviewController;
 use App\Controllers\Api\V1\OrderTrackingController;
+use App\Controllers\Api\V1\ProductReviewController;
 use App\Controllers\Api\V1\ProfileController;
 use App\Controllers\Api\V1\RegionController;
 use App\Controllers\Api\V1\ShippingController;
@@ -38,6 +41,7 @@ $routes->group('api/v1', static function (RouteCollection $routes): void {
     $routes->get('categories', [StorefrontCatalogController::class, 'categories']);
     $routes->get('products/highlights', [StorefrontCatalogController::class, 'highlights']);
     $routes->get('products', [StorefrontCatalogController::class, 'products']);
+    $routes->get('products/(:segment)/reviews', [ProductReviewController::class, 'index/$1']);
     $routes->get('products/(:segment)', [StorefrontCatalogController::class, 'show/$1']);
 
     // Favorit / Wishlist (Eksklusif Customer)
@@ -64,6 +68,7 @@ $routes->group('api/v1', static function (RouteCollection $routes): void {
     $routes->post('orders/(:num)/confirm-received', [OrderTrackingController::class, 'confirmReceived/$1'], ['filter' => ['auth', 'role:customer', 'ratelimit:30,60,order_confirm']]);
     $routes->post('orders/(:num)/buy-again', [OrderTrackingController::class, 'buyAgain/$1'], ['filter' => ['auth', 'role:customer', 'ratelimit:30,60,order_buy_again']]);
     $routes->post('orders/(:num)/cancel', [OrderTrackingController::class, 'cancel/$1'], ['filter' => ['auth', 'role:customer', 'ratelimit:20,60,order_cancel']]);
+    $routes->post('orders/(:num)/items/(:num)/review', [OrderReviewController::class, 'create/$1/$2'], ['filter' => ['auth', 'role:customer', 'ratelimit:30,60,review_write']]);
 
     // Device Tokens FCM & Kotak Masuk Notifikasi (Seluruh User Terautentikasi — E3-S1a / FR-26)
     $routes->post('device-tokens', [DeviceTokenController::class, 'store'], ['filter' => ['auth', 'ratelimit:30,60,device_token_write']]);
@@ -155,6 +160,10 @@ $routes->group('api/v1', static function (RouteCollection $routes): void {
         $routes->post('owner/cancellations/(:num)/approve', [AdminOwnerCancellationController::class, 'approve/$1'], ['filter' => $ownerOnlyAction]);
         $routes->post('owner/cancellations/(:num)/reject', [AdminOwnerCancellationController::class, 'reject/$1'], ['filter' => $ownerOnlyAction]);
         $routes->patch('owner/cancellations/(:num)/refund', [AdminOwnerCancellationController::class, 'updateRefund/$1'], ['filter' => $ownerOnlyAction]);
+
+        // Pantau Ulasan (Staff & Owner) & Moderasi Sembunyikan (Eksklusif Owner — E3-S2a / RULE-11)
+        $routes->get('reviews', [AdminReviewController::class, 'index'], ['filter' => ['auth', 'role:staff,owner', 'ratelimit:60,60,admin_reviews_list']]);
+        $routes->patch('owner/reviews/(:num)/visibility', [AdminReviewController::class, 'updateVisibility/$1'], ['filter' => ['auth', 'role:owner', 'ratelimit:30,60,owner_review_moderation']]);
     });
     $routes->options('(:any)', static fn () => service('response')->setStatusCode(204));
 });

@@ -56,6 +56,15 @@ Setiap keputusan arsitektur baru dicatat secara berurutan kronologis menggunakan
 
 <!-- ADR_LOG_START -->
 <!-- Catatan: Entri ADR baru ditambahkan tepat di bawah baris ini oleh tim saat evolusi sistem berlangsung. -->
+### [ADR-2026-12-07-H]: Kolom Cache Agregat `rating_avg`/`review_count`, Upload Foto Atomik Ulasan, Anti-Gap-Lock `reviews`, & Masking Pembeli Publik (`E3-S2a`)
+- **Status:** Disahkan
+- **Konteks & Masalah:** Fitur Ulasan & Foto Testimoni (`E3-S2a`, Issue #47) membutuhkan agregasi rating produk real-time yang akurat meski ada moderasi *Sembunyikan* oleh `Owner`, batas ketat maks. 3 foto @2 MB per item (`RULE-13`, `DEC-21`), bebas file yatim saat transaksi ditolak, bebas kebocoran PII pembeli di etalase publik, serta bebas InnoDB Gap-Lock Deadlock (`1213`) saat dua pembeli mengulas bersamaan.
+- **Keputusan:**
+  1. Menambah kolom cache agregat `products.rating_avg` & `products.review_count` (di luar `$allowedFields`) yang dihitung ulang atomik di bawah `SELECT id FROM products WHERE id = ? FOR UPDATE` hanya dari `reviews WHERE is_hidden = 0`.
+  2. Menggunakan endpoint tunggal `POST /api/v1/orders/{orderId}/items/{itemId}/review` (`multipart/form-data` maupun `application/json`) dengan reuse `LocalProductImageStorage` (`/uploads/reviews`) dan pembersihan seluruh `$storedUrls` bila validasi foto ke-2/3 atau transaksi DB gagal.
+  3. Menghindari `FOR UPDATE` pada pre-check `reviews (UNIQUE order_item_id)` dan mengandalkan lock `orders` + tangkapan SQL `1062` (`409 REVIEW_ALREADY_EXISTS`), serta menyamarkan nama pembeli pada DTO etalase publik tanpa PII.
+- **Konsekuensi & Dampak:** Nol deadlock pada concurrency submit ulasan, zero orphan file, rating etalase cepat tanpa agregasi `AVG()` penuh di setiap listing produk, serta seluruh loader `OrderDto` disatukan lewat `OrderQuerySupport::attachReviewsToItems()`.
+
 ### [ADR-2026-12-07-G]: `PushTokenProvider` Graceful Fallback, Badge Global `UnreadNotificationsCubit`, & Role-Scoped `/notifications` Guard (`E3-S1b`)
 - **Status:** Disahkan
 - **Konteks & Masalah:** Di repositori mobile `mobile/android/app/google-services.json` belum tersedia; memaksakan inisialisasi `Firebase.initializeApp()` tanpa config native akan membuat aplikasi crash saat startup di emulator maupun menghambat debug build. Selain itu, backend `E3-S1a` mengirim notifikasi `cancellation_requested` kepada `Owner`, padahal `AppRouter::_guardRedirect` sebelumnya mengalihkan seluruh non-`/admin` dari user `Admin` balik ke `/admin`.

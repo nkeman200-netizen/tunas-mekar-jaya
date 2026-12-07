@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Services\Support;
 
+use App\DTO\ReviewDto;
 use App\Exceptions\ApiDomainException;
+use App\Services\Review\ReviewService;
 use CodeIgniter\Database\BaseConnection;
 use DateTimeImmutable;
 use DateTimeZone;
@@ -138,6 +140,8 @@ final class OrderQuerySupport
             ->get()
             ->getResultArray();
 
+        $itemRows = self::attachReviewsToItems($db, $itemRows);
+
         $map = [];
         foreach ($itemRows as $itemRow) {
             $oid         = (int) $itemRow['order_id'];
@@ -145,6 +149,70 @@ final class OrderQuerySupport
         }
 
         return $map;
+    }
+
+    /**
+     * @param BaseConnection<object, object> $db
+     *
+     * @return list<array<string, mixed>>
+     */
+    public static function loadOrderItemsForOrder(BaseConnection $db, int $orderId): array
+    {
+        $itemRows = $db->table('order_items')
+            ->where('order_id', $orderId)
+            ->orderBy('id', 'ASC')
+            ->get()
+            ->getResultArray();
+
+        return self::attachReviewsToItems($db, $itemRows);
+    }
+
+    /**
+     * @param BaseConnection<object, object> $db
+     * @param list<array<string, mixed>>     $itemRows
+     *
+     * @return list<array<string, mixed>>
+     */
+    public static function attachReviewsToItems(BaseConnection $db, array $itemRows): array
+    {
+        if ($itemRows === []) {
+            return [];
+        }
+
+        $itemIds = array_values(array_unique(array_filter(
+            array_map(static fn (array $r): int => (int) ($r['id'] ?? 0), $itemRows),
+            static fn (int $id): bool => $id > 0,
+        )));
+
+        if ($itemIds === []) {
+            return $itemRows;
+        }
+
+        $reviewRows = $db->table('reviews')
+            ->whereIn('order_item_id', $itemIds)
+            ->get()
+            ->getResultArray();
+
+        if ($reviewRows === []) {
+            return $itemRows;
+        }
+
+        $reviewIds = array_map(static fn (array $r): int => (int) $r['id'], $reviewRows);
+        $imgMap    = ReviewService::fetchReviewImagesMap($db, $reviewIds);
+
+        $reviewsByItemId = [];
+        foreach ($reviewRows as $rev) {
+            $itemId                   = (int) $rev['order_item_id'];
+            $reviewsByItemId[$itemId] = ReviewDto::forCustomerOrder($rev, $imgMap[(int) $rev['id']] ?? []);
+        }
+
+        foreach ($itemRows as &$row) {
+            $id            = (int) ($row['id'] ?? 0);
+            $row['review'] = $reviewsByItemId[$id] ?? null;
+        }
+        unset($row);
+
+        return $itemRows;
     }
 
     /**

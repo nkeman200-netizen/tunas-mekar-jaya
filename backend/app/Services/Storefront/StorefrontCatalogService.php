@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Services\Storefront;
 
+use App\DTO\ReviewDto;
 use App\Exceptions\ApiDomainException;
+use App\Services\Review\ReviewService;
 use CodeIgniter\Database\BaseConnection;
 use Config\Database;
 
@@ -273,6 +275,8 @@ final class StorefrontCatalogService
 
         $formatted                     = $this->formatProduct($row, $imagesMap[$productId] ?? [], isset($favSet[$productId]));
         $formatted['favorite_count']   = (int) ($favCountRow['cnt'] ?? 0);
+        $formatted['rating_breakdown'] = $this->fetchRatingBreakdown($productId);
+        $formatted['recent_reviews']   = $this->fetchRecentVisibleReviews($productId);
         $formatted['related_products'] = $this->formatProductList($relatedRows, $imagesMap, $favSet);
 
         return $formatted;
@@ -384,10 +388,65 @@ final class StorefrontCatalogService
             'growing_medium'          => $row['growing_medium'] !== null ? (string) $row['growing_medium'] : null,
             'care_tips'               => $row['care_tips'] !== null ? (string) $row['care_tips'] : null,
             'butuh_kemasan_protektif' => (int) $row['butuh_kemasan_protektif'] === 1,
+            'rating_avg'              => round((float) ($row['rating_avg'] ?? 0), 2),
+            'review_count'            => (int) ($row['review_count'] ?? 0),
             'primary_image_url'       => $primaryUrl,
             'images'                  => $images,
             'is_favorited'            => $isFavorited,
         ];
+    }
+
+    /**
+     * @return array<string, int>
+     */
+    private function fetchRatingBreakdown(int $productId): array
+    {
+        $breakdown = ['5' => 0, '4' => 0, '3' => 0, '2' => 0, '1' => 0];
+        $rows      = $this->db->query(
+            'SELECT rating, COUNT(*) AS cnt
+             FROM reviews
+             WHERE product_id = ? AND is_hidden = 0
+             GROUP BY rating',
+            [$productId],
+        )->getResultArray();
+
+        foreach ($rows as $r) {
+            $star = (string) ((int) $r['rating']);
+            if (array_key_exists($star, $breakdown)) {
+                $breakdown[$star] = (int) $r['cnt'];
+            }
+        }
+
+        return $breakdown;
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    private function fetchRecentVisibleReviews(int $productId): array
+    {
+        $rows = $this->db->table('reviews r')
+            ->select('r.*, u.name AS reviewer_name')
+            ->join('users u', 'u.id = r.user_id', 'inner')
+            ->where('r.product_id', $productId)
+            ->where('r.is_hidden', 0)
+            ->orderBy('r.created_at', 'DESC')
+            ->orderBy('r.id', 'DESC')
+            ->limit(3)
+            ->get()
+            ->getResultArray();
+
+        if ($rows === []) {
+            return [];
+        }
+
+        $reviewIds = array_map(static fn (array $r): int => (int) $r['id'], $rows);
+        $imgMap    = ReviewService::fetchReviewImagesMap($this->db, $reviewIds);
+
+        return array_map(
+            static fn (array $r): array => ReviewDto::forPublic($r, $imgMap[(int) $r['id']] ?? []),
+            $rows,
+        );
     }
 
     /**
