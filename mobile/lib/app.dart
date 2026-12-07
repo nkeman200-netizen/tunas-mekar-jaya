@@ -43,6 +43,8 @@ import 'package:tunas_mekar_jaya/features/help/data/platform_url_launcher_servic
 import 'package:tunas_mekar_jaya/features/help/domain/help_repository.dart';
 import 'package:tunas_mekar_jaya/features/help/domain/url_launcher_service.dart';
 import 'package:tunas_mekar_jaya/features/notifications/data/device_token_sync_coordinator.dart';
+import 'package:tunas_mekar_jaya/features/notifications/data/firebase_push_token_provider.dart';
+import 'package:tunas_mekar_jaya/features/notifications/domain/push_messaging_client.dart';
 import 'package:tunas_mekar_jaya/features/notifications/data/notifications_remote_datasource.dart';
 import 'package:tunas_mekar_jaya/features/notifications/data/notifications_repository_impl.dart';
 import 'package:tunas_mekar_jaya/features/notifications/domain/notifications_repository.dart';
@@ -93,6 +95,7 @@ class AppAuthDependencies {
     required this.vouchersRepository,
     required this.adminReportsRepository,
     required this.pushTokenProvider,
+    required this.pushMessagingClient,
     required this.deviceTokenSyncCoordinator,
     required this.authSessionCubit,
   });
@@ -117,6 +120,7 @@ class AppAuthDependencies {
   final VouchersRepository vouchersRepository;
   final AdminReportsRepository adminReportsRepository;
   final PushTokenProvider pushTokenProvider;
+  final PushMessagingClient? pushMessagingClient;
   final DeviceTokenSyncCoordinator deviceTokenSyncCoordinator;
   final AuthSessionCubit authSessionCubit;
 
@@ -144,6 +148,8 @@ class AppAuthDependencies {
     SessionExpiryNotifier? sessionExpiryNotifier,
     AuthSessionCubit? authSessionCubit,
     HealthRepository? healthRepository,
+    PushTokenProvider? pushTokenProvider,
+    PushMessagingClient? pushMessagingClient,
     Duration minSplashDuration = const Duration(milliseconds: 1200),
   }) {
     final resolvedStorage = tokenStorage ?? SecureTokenStorage();
@@ -179,10 +185,11 @@ class AppAuthDependencies {
     final notificationsRepo = NotificationsRepositoryImpl(
       NotificationsRemoteDatasource(dioClient.dio),
     );
-    const pushTokenProvider = NoopPushTokenProvider();
+    final resolvedPushTokenProvider =
+        pushTokenProvider ?? const NoopPushTokenProvider();
     final deviceTokenSyncCoordinator = DeviceTokenSyncCoordinator(
       repository: notificationsRepo,
-      tokenProvider: pushTokenProvider,
+      tokenProvider: resolvedPushTokenProvider,
     );
     beforeLogoutCallback = deviceTokenSyncCoordinator.deactivateBeforeLogout;
 
@@ -230,7 +237,8 @@ class AppAuthDependencies {
       adminReportsRepository: AdminReportsRepositoryImpl(
         AdminReportsRemoteDatasource(dioClient.dio),
       ),
-      pushTokenProvider: pushTokenProvider,
+      pushTokenProvider: resolvedPushTokenProvider,
+      pushMessagingClient: pushMessagingClient,
       deviceTokenSyncCoordinator: deviceTokenSyncCoordinator,
       authSessionCubit: resolvedCubit,
     );
@@ -268,6 +276,7 @@ class TunasMekarJayaApp extends StatefulWidget {
     this.vouchersRepository,
     this.adminReportsRepository,
     this.pushTokenProvider,
+    this.pushMessagingClient,
     this.deviceTokenSyncCoordinator,
     this.snapWebViewBuilder,
     this.tokenStorage,
@@ -297,6 +306,7 @@ class TunasMekarJayaApp extends StatefulWidget {
   final VouchersRepository? vouchersRepository;
   final AdminReportsRepository? adminReportsRepository;
   final PushTokenProvider? pushTokenProvider;
+  final PushMessagingClient? pushMessagingClient;
   final DeviceTokenSyncCoordinator? deviceTokenSyncCoordinator;
   final SnapWebViewWidgetBuilder? snapWebViewBuilder;
   final TokenStorage? tokenStorage;
@@ -339,6 +349,9 @@ class _TunasMekarJayaAppState extends State<TunasMekarJayaApp>
   late final AdminReportsRepository? _adminReportsRepository;
   DeviceTokenSyncCoordinator? _deviceTokenSyncCoordinator;
   UnreadNotificationsCubit? _unreadNotificationsCubit;
+  StreamSubscription<IncomingPushMessage>? _fgPushSub;
+  StreamSubscription<IncomingPushMessage>? _openedPushSub;
+  IncomingPushMessage? _pendingInitialPush;
   int? _lastSyncedSessionUserId;
   final ValueNotifier<int> _customerOrdersRefreshSignal = ValueNotifier<int>(0);
   final ValueNotifier<int> _adminOrdersRefreshSignal = ValueNotifier<int>(0);
@@ -499,6 +512,85 @@ class _TunasMekarJayaAppState extends State<TunasMekarJayaApp>
       _syncCartWithSession(_sessionCubit.state);
       _syncNotificationsWithSession(_sessionCubit.state);
     }
+
+    _attachPushMessageListeners();
+  }
+
+  void _attachPushMessageListeners() {
+    final pushClient = widget.pushMessagingClient;
+    if (pushClient == null) {
+      return;
+    }
+    _fgPushSub = pushClient.onForegroundMessage.listen(_onForegroundPush);
+    _openedPushSub = pushClient.onMessageOpenedApp.listen(_onOpenedPush);
+    unawaited(
+      pushClient.getInitialMessage().then((initialMsg) {
+        if (initialMsg == null || !mounted) {
+          return;
+        }
+        if (_sessionCubit.state is AuthSessionAuthenticated) {
+          _onOpenedPush(initialMsg);
+        } else {
+          _pendingInitialPush = initialMsg;
+        }
+      }).catchError((_) {}),
+    );
+  }
+
+  void _onForegroundPush(IncomingPushMessage message) {
+    final session = _sessionCubit.state;
+    if (session is! AuthSessionAuthenticated) {
+      return;
+    }
+    if (_unreadNotificationsCubit != null) {
+      unawaited(
+        _unreadNotificationsCubit!.loadUnreadCount(userId: session.user.id),
+      );
+    }
+    if (session.user.role == AuthUserRole.customer) {
+      _customerOrdersRefreshSignal.value++;
+    } else {
+      _adminOrdersRefreshSignal.value++;
+    }
+
+    final text = message.displayText;
+    if (text.isEmpty) {
+      return;
+    }
+    final targetRoute = resolvePushMessageTargetRoute(
+      role: session.user.role,
+      message: message,
+    );
+    _scaffoldMessengerKey.currentState?.showSnackBar(
+      SnackBar(
+        content: Text(text),
+        action: targetRoute == null
+            ? null
+            : SnackBarAction(
+                label: 'Lihat',
+                onPressed: () => _router.push(targetRoute),
+              ),
+      ),
+    );
+  }
+
+  void _onOpenedPush(IncomingPushMessage message) {
+    final session = _sessionCubit.state;
+    if (session is! AuthSessionAuthenticated) {
+      return;
+    }
+    if (_unreadNotificationsCubit != null) {
+      unawaited(
+        _unreadNotificationsCubit!.loadUnreadCount(userId: session.user.id),
+      );
+    }
+    final targetRoute = resolvePushMessageTargetRoute(
+      role: session.user.role,
+      message: message,
+    );
+    if (targetRoute != null) {
+      _router.push(targetRoute);
+    }
   }
 
   @override
@@ -539,6 +631,15 @@ class _TunasMekarJayaAppState extends State<TunasMekarJayaApp>
           unawaited(tokenCoordinator.syncForUser(userId: userId));
         }
       }
+      final pendingPush = _pendingInitialPush;
+      if (pendingPush != null) {
+        _pendingInitialPush = null;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) {
+            _onOpenedPush(pendingPush);
+          }
+        });
+      }
     } else if (state is AuthSessionGuest) {
       _lastSyncedSessionUserId = null;
       unreadCubit?.reset();
@@ -548,6 +649,8 @@ class _TunasMekarJayaAppState extends State<TunasMekarJayaApp>
 
   @override
   void dispose() {
+    unawaited(_fgPushSub?.cancel());
+    unawaited(_openedPushSub?.cancel());
     WidgetsBinding.instance.removeObserver(this);
     _router.dispose();
     _refreshStream.dispose();
