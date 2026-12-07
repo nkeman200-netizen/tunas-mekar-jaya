@@ -61,6 +61,14 @@ class CheckoutSummaryCard extends StatelessWidget {
                 : 'Biaya Kemasan Protektif (${state.args.protectiveUnitCount} tanaman)',
             value: packagingValueText,
           ),
+          if (state.discountAmount > 0 && state.appliedVoucher != null) ...[
+            const SizedBox(height: AppSpacing.sm),
+            _SummaryRow(
+              label: 'Diskon Voucher (${state.appliedVoucher!.voucher.code})',
+              value: '-${formatRupiah(state.discountAmount)}',
+              valueColor: AppColors.stateSuccess,
+            ),
+          ],
           const Padding(
             padding: EdgeInsets.symmetric(vertical: AppSpacing.smMd),
             child: Divider(height: 1, color: AppColors.borderSubtle),
@@ -81,11 +89,13 @@ class _SummaryRow extends StatelessWidget {
     required this.label,
     required this.value,
     this.emphasize = false,
+    this.valueColor,
   });
 
   final String label;
   final String value;
   final bool emphasize;
+  final Color? valueColor;
 
   @override
   Widget build(BuildContext context) {
@@ -104,10 +114,11 @@ class _SummaryRow extends StatelessWidget {
         Text(
           value,
           style: emphasize
-              ? AppTypography.price.copyWith(fontSize: 16)
+              ? AppTypography.price.copyWith(fontSize: 16, color: valueColor)
               : AppTypography.price.copyWith(
                   fontSize: 14,
                   fontWeight: FontWeight.w500,
+                  color: valueColor,
                 ),
         ),
       ],
