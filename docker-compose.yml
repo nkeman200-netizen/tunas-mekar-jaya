@@ -1,0 +1,76 @@
+# Docker Compose Produksi/Staging — Tunas Mekar Jaya (/opt/tunas-mekar-jaya)
+# Dirancang untuk VM Proxmox di balik Cloudflare Tunnel (https://tmj-api.sofyan.app -> http://localhost:8085)
+
+services:
+  tmj-db:
+    image: mysql:8.0
+    container_name: tmj-db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${TMJ_DB_DATABASE:-tunas_mekar_jaya}
+      MYSQL_USER: ${TMJ_DB_USER:-tmj_user}
+      MYSQL_PASSWORD: ${TMJ_DB_PASSWORD:?Set TMJ_DB_PASSWORD di .env root}
+      MYSQL_ROOT_PASSWORD: ${TMJ_DB_ROOT_PASSWORD:?Set TMJ_DB_ROOT_PASSWORD di .env root}
+      TZ: Asia/Jakarta
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    volumes:
+      - tmj_mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u$$MYSQL_USER -p$$MYSQL_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - tmj_net
+
+  tmj-api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    image: tunas-mekar-jaya-api:latest
+    container_name: tmj-api
+    restart: unless-stopped
+    environment:
+      AUTO_MIGRATE: "true"
+      TZ: Asia/Jakarta
+    ports:
+      - "127.0.0.1:${TMJ_API_PORT:-8085}:80"
+    volumes:
+      - ./backend/.env:/var/www/html/.env:ro
+      - ./backend/writable/secrets:/var/www/html/writable/secrets:ro
+      - tmj_uploads:/var/www/html/public/uploads
+    depends_on:
+      tmj-db:
+        condition: service_healthy
+    networks:
+      - tmj_net
+
+  tmj-scheduler:
+    image: tunas-mekar-jaya-api:latest
+    container_name: tmj-scheduler
+    restart: unless-stopped
+    environment:
+      AUTO_MIGRATE: "false"
+      TZ: Asia/Jakarta
+    command:
+      - /bin/bash
+      - -c
+      - "while true; do php /var/www/html/spark orders:auto-cancel; sleep 300; done"
+    volumes:
+      - ./backend/.env:/var/www/html/.env:ro
+      - ./backend/writable/secrets:/var/www/html/writable/secrets:ro
+    depends_on:
+      tmj-api:
+        condition: service_healthy
+    networks:
+      - tmj_net
+
+volumes:
+  tmj_mysql_data:
+  tmj_uploads:
+
+networks:
+  tmj_net:
+    driver: bridge
