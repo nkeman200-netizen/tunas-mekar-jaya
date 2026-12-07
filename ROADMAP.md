@@ -77,7 +77,7 @@
 - [x] **E3-S4** `[P]` *(Depends: E2-S7 — Dipecah 2 sub-tiket; lihat [Prasasti Epik E3-S4](./docs/epics/e3-s4-owner-sales-reports.md))* **[Covers: FR-25, RULE-11]** — **Laporan Ringkas Penjualan (`Owner`):** Dashboard ringkasan omzet, total pesanan sukses, & filter periode khusus `Owner`.
   - [x] **E3-S4a** *(Backend + `OwnerSalesReportService` + Index `orders` + OpenAPI)* — REST API Laporan Ringkas Penjualan Eksklusif `Owner` berbasis batas hari WIB➔UTC, pemisahan omzet kotor/bersih/refund, top 5 produk terlaris, & tren harian. (Issue #55)
   - [x] **E3-S4b** *(Mobile Flutter — Depends: E3-S4a)* — Layar Laporan Ringkas Penjualan `Owner` (`/admin/owner/reports`) dengan filter periode preset/custom, ringkasan KPI, top produk terlaris, & tren harian. (Issue #57)
-- [ ] **E3-S5** *(Depends: E3-S1, E3-S2, E3-S3, E3-S4)* **[Covers: FR-1..FR-28, RULE-1..RULE-15]** — **Uji *End-to-End*, Hardening Rilis & Pembungkusan `/ship`:** Verifikasi seluruh skenario `UJ-1`–`UJ-5`, *secret hygiene* `.env`, generasi `CHANGELOG.md` SemVer, serta penyusunan *Cheat Sheet* Demo UAS.
+- [x] **E3-S5** *(Depends: E3-S1, E3-S2, E3-S3, E3-S4)* **[Covers: FR-1..FR-28, RULE-1..RULE-15]** — **Uji *End-to-End*, Hardening Rilis & Pembungkusan `/ship`:** Verifikasi seluruh skenario `UJ-1`–`UJ-5`, *secret hygiene* `.env`, generasi `CHANGELOG.md` SemVer, serta penyusunan *Cheat Sheet* Demo UAS. (Issue #59)
 - **🏁 Checkpoint Demo Epik 3:** Aplikasi **Tunas Mekar Jaya v1.0.0** siap dipresentasikan pada demo UAS Januari secara utuh (lengkap dengan API Cek Ongkir, Midtrans Snap + Webhook, Push Notification FCM, Ulasan berfoto, Voucher Diskon, Laporan Penjualan, dan dokumentasi rilis profesional).
 
 ---
