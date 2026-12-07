@@ -22,6 +22,9 @@
      - Callback `onWriteReview` bersifat opsional agar backward-compatible. Jika `order.status == 'completed'`: setiap item menampilkan tombol **"Tulis Ulasan"** (`item.review == null`) atau status **"Sudah Diulas • ★ X"** (`item.review != null`). Setelah `WriteReviewPage` kembali dengan `true`/`OrderItemReview`, detail pesanan memuat ulang state.
   5. **`AdminReviewsPage` (`/admin/reviews`):**
      - Dapat diakses oleh `Staff` & `Owner`. Menampilkan search bar `q` (maks `100` char — komentar, produk, kode order, pembeli), filter chip (`Semua`, `Tampil`, `Disembunyikan`), daftar `AdminReviewCard` lengkap dengan status moderasi & alasan, serta tombol **"Sembunyikan"** / **"Tampilkan Lagi"** **eksklusif `Owner`** (`isOwner == true`, dialog `hidden_reason` melakukan collapse whitespace dan validasi `5..255` karakter saat menyembunyikan).
+- **Prototype Manifest Penpot (Bagian Etalase Publik — Batch 2 di `v2 — Customer App`):**
+  - `B2-02 — Detail Produk (Biologis, Rating & Pelengkap)` (ringkasan rating & ulasan terbaru + tautan `Lihat Semua Ulasan`) dan `B2-03 — Ulasan Produk (Filter Foto & Bintang)` (strip filter `Semua`, `Dengan Foto`, `★ 5`..`★ 3`, penyamaran nama pembeli bebas PII, dan thumbnail foto testimoni).
+  - Status bagian etalase publik: `✅ VISUAL CONTRACT: PASS` *(Diaudit via ekspor PNG Penpot; layar `WriteReviewPage` & `AdminReviewsPage` menyusul di Batch 4 & Batch 6).*
 
 ---
 
@@ -49,3 +52,17 @@
   4. `mobile/test/widget/reviews_pages_and_rbac_test.dart`
   5. `mobile/test/golden/admin_and_write_review_golden_test.dart` (`402 × 874 px` Light Mode + inspeksi fisik PNG via `read_file`).
 - **4-Tier Gate:** `flutter analyze` (0 issues), `flutter test`, `flutter build apk --debug --android-skip-build-dependency-validation`, Golden PNG `402×874`, & Adversarial Code Review `CLEAN`.
+
+## 🖼️ Prototype Manifest (Penpot — Batch 4: Tulis Ulasan Customer)
+- **Page Penpot:** `v2 — Customer App` (`402 × 874 px`, Light Mode `#FFFFFF`, token `DESIGN.md`)
+- **Status Visual Contract Gate:** `✅ VISUAL CONTRACT: PASS` *(porsi Admin `A6-01` ditambahkan di Batch 6 pada `v2 — Mode Admin`)*
+- **Daftar Board & Wiring (`0 missing`):**
+  - `B4-04 — Tulis Ulasan Berfoto (Maks 3 Foto)` (`24e0a147-b533-80e0-8009-0f7214b359b3`): rating 5 bintang, komentar 500 char, unggah maks 3 foto (`+ Galeri` / `+ Kamera`), terhubung dari `08c` & `B4-02`, submit `Kirim Ulasan` -> `B2-03`.
+
+## 🖼️ Prototype Manifest (Penpot — Batch 6: Moderasi Ulasan Admin/Owner)
+- **Page Penpot:** `v2 — Mode Admin` (`402 × 874 px`, Light Mode `#FFFFFF`, token `DESIGN.md`)
+- **Status Visual Contract Gate:** `✅ VISUAL CONTRACT: PASS`
+- **Daftar Board & Wiring (`0 missing`):**
+  - `A6-01 — Pantau & Moderasi Ulasan` (`24e0a147-b533-80e0-8009-0f74d4f69182`): masuk dari `09` (Staff — read-only) & `10` (Owner — moderasi); filter `Semua`/`Tampil`/`Disembunyikan`/`Berfoto`, kartu ulasan berfoto & aksi `Sembunyikan Ulasan (Owner)` / `Tampilkan Kembali (Owner)`.
+
+

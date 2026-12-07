@@ -41,3 +41,12 @@
 - **Red Phase:** `test/fixtures/admin_catalog_fixtures.dart`, `test/unit/admin_catalog_models_test.dart`, `test/bloc/admin_catalog_cubits_test.dart`, `test/widget/admin_catalog_pages_test.dart`.
 - **Green Phase:** Domain ➔ Data ➔ Cubits ➔ Modular Widgets & Pages ➔ Router/DI wiring.
 - **Visual & Review:** `test/golden/admin_catalog_golden_test.dart` (3 Golden PNG diinspeksi via `read_file`), `flutter analyze` (0 issues), `flutter test` (100% pass), `flutter build bundle` (Exit 0), dan Adversarial Code Review 3-Lensa.
+
+## 🖼️ Prototype Manifest (Penpot — Batch 5: Admin Katalog & Stok)
+- **Page Penpot:** `v2 — Mode Admin` (`402 × 874 px`, Light Mode `#FFFFFF`, token `DESIGN.md`)
+- **Status Visual Contract Gate:** `✅ VISUAL CONTRACT: PASS` (Audit PNG via `penpot/export_shape` + inspeksi fisik `read_file`)
+- **Daftar Board & Wiring (`0 missing`):**
+  - `A5-02 — Kelola Katalog & Stok` (`24e0a147-b533-80e0-8009-0f73863a8ae4`): masuk dari `09` (Staff), `10` (Owner), & `A5-01`; chip filter, aksi `Ubah Stok`/`Edit Produk`/`Arsipkan` Soft Delete, tombol `Kategori` -> `A5-03`, `+ Tambah Produk Baru` -> `A5-04`.
+  - `A5-03 — Kelola Kategori Produk` (`24e0a147-b533-80e0-8009-0f73b1ffb664`): 6 kategori florikultura + guard integritas relasi.
+  - `A5-04 — Form Produk & Spesifikasi Biologis` (`24e0a147-b533-80e0-8009-0f73b5135487`): field harga/stok/berat, toggle `Butuh Kemasan Protektif`, dan spesifikasi biologis lengkap (`Ukuran Pot`, `Kondisi Daun`, `Media Tanam`, `Tips Perawatan`).
+
