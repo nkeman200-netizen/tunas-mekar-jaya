@@ -15,6 +15,7 @@ class AuthSessionCubit extends Cubit<AuthSessionState> {
     required this._repository,
     required this._tokenStorage,
     required SessionExpiryNotifier sessionExpiryNotifier,
+    this._onBeforeLogout,
     this._minSplashDuration = const Duration(milliseconds: 1200),
   }) : super(const AuthSessionBootstrapping()) {
     _expirySub = sessionExpiryNotifier.stream.listen(_onSessionExpired);
@@ -22,6 +23,7 @@ class AuthSessionCubit extends Cubit<AuthSessionState> {
 
   final AuthRepository _repository;
   final TokenStorage _tokenStorage;
+  final Future<void> Function()? _onBeforeLogout;
   final Duration _minSplashDuration;
   late final StreamSubscription<SessionExpiredEvent> _expirySub;
 
@@ -124,6 +126,11 @@ class AuthSessionCubit extends Cubit<AuthSessionState> {
     _isLoggingOut = true;
     _pendingBootstrapNotice = null;
     try {
+      try {
+        await _onBeforeLogout?.call().timeout(const Duration(seconds: 3));
+      } catch (_) {
+        // Kegagalan deaktivasi FCM token tidak boleh memblokir proses logout.
+      }
       await _repository.logout();
       if (!isClosed) {
         emit(const AuthSessionGuest());

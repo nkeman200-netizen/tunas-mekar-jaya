@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:tunas_mekar_jaya/core/router/app_routes.dart';
 import 'package:tunas_mekar_jaya/core/theme/app_colors.dart';
 import 'package:tunas_mekar_jaya/core/theme/app_spacing.dart';
 import 'package:tunas_mekar_jaya/core/theme/app_typography.dart';
 import 'package:tunas_mekar_jaya/features/auth/domain/auth_user.dart';
+import 'package:tunas_mekar_jaya/features/notifications/presentation/cubit/unread_notifications_cubit.dart';
 
 class _AdminMenuItem {
   const _AdminMenuItem({
@@ -25,6 +27,7 @@ class AdminShellPage extends StatelessWidget {
     required this.onSelectModule,
     required this.onChangePassword,
     required this.onLogout,
+    this.onOpenNotifications,
     this.dashboardSection,
     super.key,
   });
@@ -34,6 +37,7 @@ class AdminShellPage extends StatelessWidget {
   final ValueChanged<String> onSelectModule;
   final VoidCallback onChangePassword;
   final VoidCallback onLogout;
+  final VoidCallback? onOpenNotifications;
   final Widget? dashboardSection;
 
   static const List<_AdminMenuItem> _staffModules = [
@@ -62,16 +66,41 @@ class AdminShellPage extends StatelessWidget {
     return '${parts.first[0]}${parts.last[0]}'.toUpperCase();
   }
 
+  int _resolveUnreadCount(BuildContext context) {
+    try {
+      return context.select<UnreadNotificationsCubit, int>(
+        (cubit) => cubit.state.unreadCount,
+      );
+    } catch (_) {
+      return 0;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final isOwner = user.role == AuthUserRole.owner;
     final roleLabel = isOwner ? 'Pemilik Toko' : 'Staff Operasional';
     final roleColor = isOwner ? AppColors.brandSecondary : AppColors.stateSuccess;
+    final unreadCount = onOpenNotifications != null ? _resolveUnreadCount(context) : 0;
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('Mode Admin'),
         actions: [
+          if (onOpenNotifications != null)
+            IconButton(
+              tooltip: 'Notifikasi',
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+              onPressed: onOpenNotifications,
+              icon: unreadCount > 0
+                  ? Badge(
+                      label: Text(
+                        unreadCount > 99 ? '99+' : '$unreadCount',
+                      ),
+                      child: const Icon(Icons.notifications_outlined),
+                    )
+                  : const Icon(Icons.notifications_outlined),
+            ),
           Padding(
             padding: const EdgeInsets.only(right: AppSpacing.screenMargin),
             child: Center(

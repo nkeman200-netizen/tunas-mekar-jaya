@@ -55,6 +55,10 @@ import 'package:tunas_mekar_jaya/features/help/domain/help_repository.dart';
 import 'package:tunas_mekar_jaya/features/help/domain/url_launcher_service.dart';
 import 'package:tunas_mekar_jaya/features/help/presentation/cubit/help_cubit.dart';
 import 'package:tunas_mekar_jaya/features/help/presentation/pages/help_center_page.dart';
+import 'package:tunas_mekar_jaya/features/notifications/domain/notifications_repository.dart';
+import 'package:tunas_mekar_jaya/features/notifications/presentation/cubit/notifications_inbox_cubit.dart';
+import 'package:tunas_mekar_jaya/features/notifications/presentation/cubit/unread_notifications_cubit.dart';
+import 'package:tunas_mekar_jaya/features/notifications/presentation/pages/notifications_inbox_page.dart';
 import 'package:tunas_mekar_jaya/features/orders/domain/orders_repository.dart';
 import 'package:tunas_mekar_jaya/features/orders/presentation/cubit/admin_order_detail_cubit.dart';
 import 'package:tunas_mekar_jaya/features/orders/presentation/cubit/admin_orders_cubit.dart';
@@ -127,6 +131,8 @@ class AppRouter {
     PaymentRepository? paymentRepository,
     SnapWebViewWidgetBuilder? snapWebViewBuilder,
     OrdersRepository? ordersRepository,
+    NotificationsRepository? notificationsRepository,
+    UnreadNotificationsCubit? unreadNotificationsCubit,
     ValueNotifier<int>? customerOrdersRefreshSignal,
     ValueNotifier<int>? adminOrdersRefreshSignal,
     GlobalKey<ScaffoldMessengerState>? scaffoldMessengerKey,
@@ -493,13 +499,45 @@ class AppRouter {
         ),
         GoRoute(
           path: AppRoutes.notifications,
-          builder: (context, _) => _SecondaryCustomerPage(
-            title: 'Notifikasi',
-            icon: Icons.notifications_outlined,
-            heading: 'Belum Ada Notifikasi',
-            subtitle: 'Pembaruan status pesanan dan informasi pengiriman akan muncul di sini.',
-            onBack: () => context.canPop() ? context.pop() : context.go(AppRoutes.home),
-          ),
+          builder: (context, _) {
+            final session = context.read<AuthSessionCubit>().state;
+            final isAdmin =
+                session is AuthSessionAuthenticated && session.user.isAdmin;
+            final userRole = session is AuthSessionAuthenticated
+                ? session.user.role
+                : AuthUserRole.customer;
+            final repo = notificationsRepository;
+            void handleBack() {
+              if (context.canPop()) {
+                context.pop();
+              } else {
+                context.go(isAdmin ? AppRoutes.admin : AppRoutes.home);
+              }
+            }
+
+            if (repo == null) {
+              return _SecondaryCustomerPage(
+                title: 'Notifikasi',
+                icon: Icons.notifications_outlined,
+                heading: 'Belum Ada Notifikasi',
+                subtitle:
+                    'Pembaruan status pesanan dan informasi pengiriman akan muncul di sini.',
+                onBack: handleBack,
+              );
+            }
+
+            return BlocProvider<NotificationsInboxCubit>(
+              create: (_) => NotificationsInboxCubit(
+                repo,
+                unreadCubit: unreadNotificationsCubit,
+              )..loadNotifications(),
+              child: NotificationsInboxPage(
+                userRole: userRole,
+                onBack: handleBack,
+                onNavigateToTarget: (route) => context.push(route),
+              ),
+            );
+          },
         ),
         ..._buildAdminRoutes(
           authSessionCubit: authSessionCubit,
@@ -508,6 +546,7 @@ class AppRouter {
           productImagePickerService: productImagePickerService,
           adminOpsRepository: adminOpsRepository,
           ordersRepository: ordersRepository,
+          notificationsRepository: notificationsRepository,
           adminOrdersRefreshSignal: adminOrdersRefreshSignal,
           scaffoldMessengerKey: scaffoldMessengerKey,
         ),
@@ -557,7 +596,14 @@ class AppRouter {
     if (sessionState is AuthSessionAuthenticated) {
       final user = sessionState.user;
       if (user.isAdmin) {
-        if (!_isAdminPath(location)) {
+        if (location == AppRoutes.splash) {
+          final redirect = state.uri.queryParameters['redirect'];
+          if (redirect == AppRoutes.notifications) {
+            return AppRoutes.notifications;
+          }
+          return AppRoutes.admin;
+        }
+        if (!_isAdminPath(location) && location != AppRoutes.notifications) {
           return AppRoutes.admin;
         }
         if (user.role == AuthUserRole.staff &&
@@ -1003,6 +1049,7 @@ class AppRouter {
     required ProductImagePickerService productImagePickerService,
     AdminOpsRepository? adminOpsRepository,
     OrdersRepository? ordersRepository,
+    NotificationsRepository? notificationsRepository,
     ValueNotifier<int>? adminOrdersRefreshSignal,
     GlobalKey<ScaffoldMessengerState>? scaffoldMessengerKey,
   }) {
@@ -1043,6 +1090,9 @@ class AppRouter {
               onSelectModule: (target) => context.go(target),
               onChangePassword: () =>
                   context.push(AppRoutes.adminChangePassword),
+              onOpenNotifications: notificationsRepository != null
+                  ? () => context.push(AppRoutes.notifications)
+                  : null,
               onLogout: authSessionCubit.logout,
             );
           },

@@ -9,6 +9,7 @@ import 'package:tunas_mekar_jaya/features/auth/presentation/cubit/auth_session_c
 import 'package:tunas_mekar_jaya/features/auth/presentation/cubit/auth_session_state.dart';
 import 'package:tunas_mekar_jaya/features/auth/presentation/widgets/guest_prompt_view.dart';
 import 'package:tunas_mekar_jaya/features/cart_checkout/presentation/cubit/cart_cubit.dart';
+import 'package:tunas_mekar_jaya/features/notifications/presentation/cubit/unread_notifications_cubit.dart';
 
 /// Shell Etalase 4 Tab (Beranda | Favorit | Pesanan | Akun) + Banner Offline Opsi B.
 class CustomerShellPage extends StatelessWidget {
@@ -58,6 +59,7 @@ class CustomerShellPage extends StatelessWidget {
     final isRetrying =
         sessionState is AuthSessionGuest && sessionState.isRetryingOffline;
     final cartBadgeCount = _resolveCartBadgeCount(context, sessionState);
+    final unreadNotifCount = _resolveUnreadNotifCount(context, sessionState);
 
     return Scaffold(
       appBar: AppBar(
@@ -80,7 +82,14 @@ class CustomerShellPage extends StatelessWidget {
             tooltip: 'Notifikasi',
             constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
             onPressed: onOpenNotifications,
-            icon: const Icon(Icons.notifications_outlined),
+            icon: unreadNotifCount > 0
+                ? Badge(
+                    label: Text(
+                      unreadNotifCount > 99 ? '99+' : '$unreadNotifCount',
+                    ),
+                    child: const Icon(Icons.notifications_outlined),
+                  )
+                : const Icon(Icons.notifications_outlined),
           ),
           const SizedBox(width: AppSpacing.xs),
         ],
@@ -188,6 +197,22 @@ class CustomerShellPage extends StatelessWidget {
     try {
       return context.select<CartCubit, int>(
         (cubit) => cubit.state.totalBadgeQuantity,
+      );
+    } catch (_) {
+      return 0;
+    }
+  }
+
+  int _resolveUnreadNotifCount(
+    BuildContext context,
+    AuthSessionState sessionState,
+  ) {
+    if (sessionState is! AuthSessionAuthenticated) {
+      return 0;
+    }
+    try {
+      return context.select<UnreadNotificationsCubit, int>(
+        (cubit) => cubit.state.unreadCount,
       );
     } catch (_) {
       return 0;
