@@ -60,10 +60,12 @@ import 'package:tunas_mekar_jaya/features/orders/presentation/cubit/admin_order_
 import 'package:tunas_mekar_jaya/features/orders/presentation/cubit/admin_orders_cubit.dart';
 import 'package:tunas_mekar_jaya/features/orders/presentation/cubit/customer_order_detail_cubit.dart';
 import 'package:tunas_mekar_jaya/features/orders/presentation/cubit/customer_orders_cubit.dart';
+import 'package:tunas_mekar_jaya/features/orders/presentation/cubit/owner_cancellations_cubit.dart';
 import 'package:tunas_mekar_jaya/features/orders/presentation/pages/admin_order_detail_page.dart';
 import 'package:tunas_mekar_jaya/features/orders/presentation/pages/admin_orders_page.dart';
 import 'package:tunas_mekar_jaya/features/orders/presentation/pages/customer_order_detail_page.dart';
 import 'package:tunas_mekar_jaya/features/orders/presentation/pages/customer_orders_page.dart';
+import 'package:tunas_mekar_jaya/features/orders/presentation/pages/owner_cancellations_page.dart';
 import 'package:tunas_mekar_jaya/features/payment/domain/payment_entities.dart';
 import 'package:tunas_mekar_jaya/features/payment/domain/payment_repository.dart';
 import 'package:tunas_mekar_jaya/features/payment/presentation/cubit/payment_status_cubit.dart';
@@ -1008,7 +1010,7 @@ class AppRouter {
       AppRoutes.admin,
       if (ordersRepository == null) AppRoutes.adminOrders,
       AppRoutes.adminReviews,
-      AppRoutes.adminOwnerCancellations,
+      if (ordersRepository == null) AppRoutes.adminOwnerCancellations,
       AppRoutes.adminOwnerVouchers,
       if (adminOpsRepository == null) AppRoutes.adminOwnerStaff,
       if (adminOpsRepository == null) AppRoutes.adminOwnerSettings,
@@ -1071,6 +1073,19 @@ class AppRouter {
         ),
       ],
       if (ordersRepository != null) ...[
+        GoRoute(
+          path: AppRoutes.adminOwnerCancellations,
+          builder: (context, _) => BlocProvider<OwnerCancellationsCubit>(
+            create: (_) =>
+                OwnerCancellationsCubit(ordersRepository)..loadCancellations(),
+            child: OwnerCancellationsPage(
+              onBack: () => context.canPop()
+                  ? context.pop()
+                  : context.go(AppRoutes.admin),
+              onMutationSuccess: () => adminOrdersRefreshSignal?.value++,
+            ),
+          ),
+        ),
         GoRoute(
           path: AppRoutes.adminOrders,
           builder: (_, _) => BlocProvider<AdminOrdersCubit>(

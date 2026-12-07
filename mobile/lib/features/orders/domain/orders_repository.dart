@@ -30,4 +30,22 @@ abstract class OrdersRepository {
     required String status,
     String? trackingNumber,
   });
+
+  Future<ApiResult<OrderSummary>> cancelCustomerOrder({
+    required int orderId,
+    String? reason,
+  });
+
+  Future<ApiResult<PaginatedOrdersResult>> fetchOwnerCancellations({
+    OwnerCancellationTab tab = OwnerCancellationTab.pending,
+    int page = 1,
+    int perPage = 20,
+    String query = '',
+  });
+
+  Future<ApiResult<OrderSummary>> approveCancellation(int orderId);
+
+  Future<ApiResult<OrderSummary>> rejectCancellation(int orderId);
+
+  Future<ApiResult<OrderSummary>> markRefundCompleted(int orderId);
 }

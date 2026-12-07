@@ -191,6 +191,10 @@ class OrderModel {
       cancelledAt: json['cancelled_at'] as String?,
       cancellationReason: json['cancellation_reason'] as String?,
       cancellationRequestedAt: json['cancellation_requested_at'] as String?,
+      cancellationReviewedBy: json['cancellation_reviewed_by'] == null
+          ? null
+          : _optionalInt(json, 'cancellation_reviewed_by'),
+      cancellationReviewedAt: json['cancellation_reviewed_at'] as String?,
       createdAt: json['created_at'] as String?,
       customer: rawCustomer is Map<String, dynamic>
           ? OrderCustomerModel.fromJson(rawCustomer)

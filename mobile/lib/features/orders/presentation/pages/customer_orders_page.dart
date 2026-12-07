@@ -95,6 +95,21 @@ class _CustomerOrdersPageState extends State<CustomerOrdersPage> {
     }
   }
 
+  Future<void> _handleCancelOrder(OrderSummary order) async {
+    final choice = await promptCustomerCancellationReason(
+      context,
+      order: order,
+    );
+    if (!choice.proceed || !mounted) {
+      return;
+    }
+
+    await context.read<CustomerOrdersCubit>().cancelOrder(
+          orderId: order.id,
+          reason: choice.reason,
+        );
+  }
+
   @override
   Widget build(BuildContext context) {
     final tabs = CustomerOrderTab.values
@@ -193,6 +208,7 @@ class _CustomerOrdersPageState extends State<CustomerOrdersPage> {
                 isBusy: state.busyOrderId == order.id,
                 onTapDetail: () => widget.onOpenDetail(order),
                 onPayNow: () => widget.onPayOrder(order),
+                onCancelOrder: () => _handleCancelOrder(order),
                 onConfirmReceived: () => _confirmAndComplete(order),
                 onBuyAgain: () => _handleBuyAgain(order),
               );

@@ -85,6 +85,63 @@ class OrdersRemoteDatasource {
     return OrderModel.fromJson(_extractDataMap(res.data));
   }
 
+  Future<OrderSummary> cancelCustomerOrder({
+    required int orderId,
+    String? reason,
+  }) async {
+    final trimmed = reason?.trim();
+    final body = <String, dynamic>{
+      if (trimmed != null && trimmed.isNotEmpty) 'reason': trimmed,
+    };
+    final res = await _dio.post<dynamic>(
+      '/orders/$orderId/cancel',
+      data: body,
+    );
+    return OrderModel.fromJson(_extractDataMap(res.data));
+  }
+
+  Future<PaginatedOrdersResult> fetchOwnerCancellations({
+    OwnerCancellationTab tab = OwnerCancellationTab.pending,
+    int page = 1,
+    int perPage = 20,
+    String query = '',
+  }) async {
+    final res = await _dio.get<dynamic>(
+      '/admin/owner/cancellations',
+      queryParameters: _buildListQuery(
+        tab: tab.apiValue,
+        page: page,
+        perPage: perPage,
+        query: query,
+      ),
+    );
+    return PaginatedOrdersResultModel.fromJson(_extractRootMap(res.data));
+  }
+
+  Future<OrderSummary> approveCancellation(int orderId) async {
+    final res = await _dio.post<dynamic>(
+      '/admin/owner/cancellations/$orderId/approve',
+      data: <String, dynamic>{},
+    );
+    return OrderModel.fromJson(_extractDataMap(res.data));
+  }
+
+  Future<OrderSummary> rejectCancellation(int orderId) async {
+    final res = await _dio.post<dynamic>(
+      '/admin/owner/cancellations/$orderId/reject',
+      data: <String, dynamic>{},
+    );
+    return OrderModel.fromJson(_extractDataMap(res.data));
+  }
+
+  Future<OrderSummary> markRefundCompleted(int orderId) async {
+    final res = await _dio.patch<dynamic>(
+      '/admin/owner/cancellations/$orderId/refund',
+      data: const <String, dynamic>{'refund_status': 'completed'},
+    );
+    return OrderModel.fromJson(_extractDataMap(res.data));
+  }
+
   Map<String, dynamic> _buildListQuery({
     required String tab,
     required int page,

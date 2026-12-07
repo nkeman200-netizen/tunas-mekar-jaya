@@ -56,6 +56,15 @@ Setiap keputusan arsitektur baru dicatat secara berurutan kronologis menggunakan
 
 <!-- ADR_LOG_START -->
 <!-- Catatan: Entri ADR baru ditambahkan tepat di bawah baris ini oleh tim saat evolusi sistem berlangsung. -->
+### [ADR-2026-12-07-E]: Normalisasi Alasan UTF-8 Runes, Race Guard Mutasi Tab `OwnerCancellationsCubit`, & Layout CTA Anti-Overflow (`E2-S8b`)
+- **Status:** Disahkan
+- **Konteks & Masalah:** Implementasi mobile `E2-S8b` (Issue #41) harus menyelaraskan validasi alasan pembatalan (`5..255` karakter UTF-8 setelah strip karakter kontrol) dengan backend `E2-S8a`, mencegah tab-switch race saat mutasi `approve`/`reject`/`refund` atau `cancelOrder` sedang berjalan, dan menjaga layout `402 × 874 px` bebas `BoxConstraints` error maupun overflow di bawah `AppTheme.light`.
+- **Keputusan:**
+  1. Normalisasi alasan di `order_list_utils.dart` (`normalizeCancellationReason` + `.runes.length` `5..255`) dan helper tunggal `promptCustomerCancellationReason()` untuk `CustomerOrdersPage` & `CustomerOrderDetailPage`.
+  2. Menambahkan `originSeq` & `originTab` guard pada `OwnerCancellationsCubit._runDecision()` dan `CustomerOrdersCubit.cancelOrder()` agar mutasi yang selesai setelah pengguna berpindah tab tidak mencemari daftar tab aktif, serta auto-refresh saat `409 ORDER_PAYMENT_EXPIRED`.
+  3. Memisahkan baris tombol aksi `pending_payment` di `CustomerOrderCard` dan menyusun tombol `Setujui & Pulihkan Stok` + `Tolak Ajuan` secara vertikal di `OwnerCancellationCard`, dengan `minimumSize: Size(88, 44)` pada semua `AlertDialog.actions`.
+- **Konsekuensi & Dampak:** Sinkron 100% dengan `OrderCancellationService.php`, bebas race condition antar-tab, serta `0` overflow pada viewport `402 px`.
+
 ### [ADR-2026-12-07-D]: Pembatalan Bertingkat (`409 ORDER_PAYMENT_EXPIRED`), Idempotensi `restoreLockedOrderStock`, Anti-TOCTOU, & Isolasi RBAC `Owner` (`E2-S8a`)
 - **Status:** Disahkan
 - **Konteks & Masalah:** Fitur pembatalan bertingkat (`E2-S8a`, Issue #38) mempertemukan beberapa transaksi sensitif: pelanggan membatalkan pesanan `pending_payment` tepat saat/setelah batas 1 jam (`expires_at`), webhook Midtrans melunasi atau me-refund pesanan berdekatan dengan aksi `cancel`/`approve`, serta pemisahan wewenang keras antara `Staff` dan `Owner` (`RULE-7`, `RULE-8`, `RULE-11`).

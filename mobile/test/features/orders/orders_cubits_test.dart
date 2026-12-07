@@ -5,6 +5,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:tunas_mekar_jaya/core/error/api_result.dart';
 import 'package:tunas_mekar_jaya/core/error/app_failure.dart';
 import 'package:tunas_mekar_jaya/features/cart_checkout/data/cart_checkout_models.dart';
+import 'package:tunas_mekar_jaya/features/cart_checkout/domain/cart_checkout_entities.dart';
 import 'package:tunas_mekar_jaya/features/cart_checkout/domain/cart_checkout_repository.dart';
 import 'package:tunas_mekar_jaya/features/cart_checkout/presentation/cubit/cart_cubit.dart';
 import 'package:tunas_mekar_jaya/features/cart_checkout/presentation/cubit/cart_state.dart';
@@ -19,6 +20,8 @@ import 'package:tunas_mekar_jaya/features/orders/presentation/cubit/customer_ord
 import 'package:tunas_mekar_jaya/features/orders/presentation/cubit/customer_order_detail_state.dart';
 import 'package:tunas_mekar_jaya/features/orders/presentation/cubit/customer_orders_cubit.dart';
 import 'package:tunas_mekar_jaya/features/orders/presentation/cubit/customer_orders_state.dart';
+import 'package:tunas_mekar_jaya/features/orders/presentation/cubit/owner_cancellations_cubit.dart';
+import 'package:tunas_mekar_jaya/features/orders/presentation/cubit/owner_cancellations_state.dart';
 
 import '../../fixtures/orders_fixtures.dart';
 
@@ -433,6 +436,231 @@ void main() {
       expect(cubit.state.status, CustomerOrdersStatus.populated);
       expect(cubit.state.orders.single.id, 49);
       await cubit.close();
+    });
+
+    test('CustomerOrderDetailCubit.cancelOrder me-refresh detail saat 409 ORDER_PAYMENT_EXPIRED', () async {
+      var loadCount = 0;
+      when(() => repo.fetchCustomerOrderDetail(42)).thenAnswer((_) async {
+        loadCount++;
+        if (loadCount == 1) {
+          return ApiSuccess(OrderModel.fromJson(OrdersFixtures.unpaidOrderJson));
+        }
+        return ApiSuccess(
+          OrderModel.fromJson({
+            ...OrdersFixtures.instantCancelledUnpaidOrderJson,
+            'payment_status': 'expired',
+            'cancellation_reason': 'Melewati batas waktu pembayaran 1 jam.',
+          }),
+        );
+      });
+      when(
+        () => repo.cancelCustomerOrder(orderId: 42, reason: null),
+      ).thenAnswer(
+        (_) async => const ApiError(
+          ServerFailure(
+            code: 'ORDER_PAYMENT_EXPIRED',
+            message: 'Batas waktu pembayaran telah berakhir.',
+            statusCode: 409,
+          ),
+        ),
+      );
+
+      final detailCubit = CustomerOrderDetailCubit(orderId: 42, repository: repo);
+      await detailCubit.loadDetail();
+      final ok = await detailCubit.cancelOrder();
+      expect(ok, isFalse);
+      expect(detailCubit.state.order?.paymentStatus, 'expired');
+      expect(detailCubit.state.actionError, contains('Batas waktu pembayaran'));
+      await detailCubit.close();
+    });
+
+    test('OwnerCancellationsCubit memfilter tab, approve, reject, dan markRefundCompleted', () async {
+      when(
+        () => repo.fetchOwnerCancellations(
+          tab: OwnerCancellationTab.pending,
+          page: 1,
+          perPage: 20,
+          query: '',
+        ),
+      ).thenAnswer(
+        (_) async => ApiSuccess(
+          PaginatedOrdersResult(
+            items: [OrderModel.fromJson(OrdersFixtures.cancelRequestedAdminOrderJson)],
+            page: 1,
+            perPage: 20,
+            total: 1,
+            totalPages: 1,
+          ),
+        ),
+      );
+      when(() => repo.approveCancellation(46)).thenAnswer(
+        (_) async => ApiSuccess(
+          OrderModel.fromJson(OrdersFixtures.approvedRefundPendingOrderJson),
+        ),
+      );
+
+      final ownerCubit = OwnerCancellationsCubit(repo);
+      await ownerCubit.loadCancellations();
+      expect(ownerCubit.state.orders, hasLength(1));
+
+      final approved = await ownerCubit.approveCancellation(46);
+      expect(approved, isTrue);
+      // Di tab pending, order yang sudah di-approve otomatis dikeluarkan sehingga jadi empty
+      expect(ownerCubit.state.orders, isEmpty);
+      expect(ownerCubit.state.status, OwnerCancellationsStatus.empty);
+
+      when(
+        () => repo.fetchOwnerCancellations(
+          tab: OwnerCancellationTab.approvedRefundPending,
+          page: 1,
+          perPage: 20,
+          query: '',
+        ),
+      ).thenAnswer(
+        (_) async => ApiSuccess(
+          PaginatedOrdersResult(
+            items: [OrderModel.fromJson(OrdersFixtures.approvedRefundPendingOrderJson)],
+            page: 1,
+            perPage: 20,
+            total: 1,
+            totalPages: 1,
+          ),
+        ),
+      );
+      when(() => repo.markRefundCompleted(46)).thenAnswer(
+        (_) async => ApiSuccess(
+          OrderModel.fromJson({
+            ...OrdersFixtures.refundCompletedOrderJson,
+            'id': 46,
+          }),
+        ),
+      );
+
+      await ownerCubit.selectTab(OwnerCancellationTab.approvedRefundPending);
+      expect(ownerCubit.state.orders, hasLength(1));
+
+      final refunded = await ownerCubit.markRefundCompleted(46);
+      expect(refunded, isTrue);
+      expect(ownerCubit.state.orders, isEmpty);
+      await ownerCubit.close();
+    });
+
+    test('CustomerOrdersCubit.cancelOrder menangani batal instan, 409 ORDER_PAYMENT_EXPIRED, & OwnerCancellationsCubit reject/error/race-guard', () async {
+      final custCubit = CustomerOrdersCubit(repo);
+      var custFetchCount = 0;
+      when(
+        () => repo.fetchCustomerOrders(
+          tab: CustomerOrderTab.unpaid,
+          page: 1,
+          perPage: 20,
+          query: '',
+        ),
+      ).thenAnswer((_) async {
+        custFetchCount++;
+        if (custFetchCount == 1) {
+          return ApiSuccess(
+            PaginatedOrdersResult(
+              items: [OrderModel.fromJson(OrdersFixtures.unpaidOrderJson)],
+              page: 1,
+              perPage: 20,
+              total: 1,
+              totalPages: 1,
+            ),
+          );
+        }
+        return ApiSuccess(
+          PaginatedOrdersResult(
+            items: const [],
+            page: 1,
+            perPage: 20,
+            total: 0,
+            totalPages: 0,
+          ),
+        );
+      });
+
+      await custCubit.selectTab(CustomerOrderTab.unpaid);
+      expect(custCubit.state.orders, hasLength(1));
+
+      when(() => repo.cancelCustomerOrder(orderId: 42, reason: null))
+          .thenAnswer(
+        (_) async => const ApiError(
+          ServerFailure(
+            code: 'ORDER_PAYMENT_EXPIRED',
+            message: 'Pesanan sudah kedaluwarsa.',
+            statusCode: 409,
+          ),
+        ),
+      );
+      final okExpired = await custCubit.cancelOrder(orderId: 42);
+      expect(okExpired, isFalse);
+      expect(custCubit.state.actionError, contains('kedaluwarsa'));
+      expect(custCubit.state.orders, isEmpty);
+      await custCubit.close();
+
+      // OwnerCancellationsCubit rejectCancellation + error + race guard pindah tab
+      final ownerCubit = OwnerCancellationsCubit(repo);
+      when(
+        () => repo.fetchOwnerCancellations(
+          tab: OwnerCancellationTab.pending,
+          page: 1,
+          perPage: 20,
+          query: '',
+        ),
+      ).thenAnswer(
+        (_) async => ApiSuccess(
+          PaginatedOrdersResult(
+            items: [OrderModel.fromJson(OrdersFixtures.cancelRequestedAdminOrderJson)],
+            page: 1,
+            perPage: 20,
+            total: 1,
+            totalPages: 1,
+          ),
+        ),
+      );
+      await ownerCubit.loadCancellations();
+
+      when(() => repo.rejectCancellation(46)).thenAnswer(
+        (_) async => const ApiError(
+          ServerFailure(code: 'CONFLICT', message: 'Status sudah berubah'),
+        ),
+      );
+      expect(await ownerCubit.rejectCancellation(46), isFalse);
+      expect(ownerCubit.state.actionError, 'Status sudah berubah');
+
+      // Race guard: pindah tab saat approve sedang in-flight tidak menimpa list tab baru
+      final completer = Completer<ApiResult<OrderSummary>>();
+      when(() => repo.approveCancellation(46)).thenAnswer((_) => completer.future);
+      when(
+        () => repo.fetchOwnerCancellations(
+          tab: OwnerCancellationTab.refundCompleted,
+          page: 1,
+          perPage: 20,
+          query: '',
+        ),
+      ).thenAnswer(
+        (_) async => ApiSuccess(
+          PaginatedOrdersResult(
+            items: [OrderModel.fromJson(OrdersFixtures.refundCompletedOrderJson)],
+            page: 1,
+            perPage: 20,
+            total: 1,
+            totalPages: 1,
+          ),
+        ),
+      );
+
+      final approveFuture = ownerCubit.approveCancellation(46);
+      await ownerCubit.selectTab(OwnerCancellationTab.refundCompleted);
+      completer.complete(
+        ApiSuccess(
+          OrderModel.fromJson(OrdersFixtures.approvedRefundPendingOrderJson),
+        ),
+      );
+      expect(await approveFuture, isTrue);
+      expect(ownerCubit.state.activeTab, OwnerCancellationTab.refundCompleted);
+      expect(ownerCubit.state.orders.single.id, 48);
+      await ownerCubit.close();
     });
   });
 }

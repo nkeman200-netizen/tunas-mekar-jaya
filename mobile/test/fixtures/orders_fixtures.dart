@@ -134,4 +134,40 @@ class OrdersFixtures {
       'subtotal': 300000,
     },
   };
+
+  static final Map<String, dynamic> instantCancelledUnpaidOrderJson = {
+    ...unpaidOrderJson,
+    'status': 'cancelled',
+    'payment_status': 'cancelled',
+    'refund_status': null,
+    'snap_token': null,
+    'snap_redirect_url': null,
+    'cancelled_at': '2026-12-07T03:00:00Z',
+    'cancellation_reason': 'Dibatalkan oleh pelanggan sebelum pembayaran.',
+  };
+
+  static final Map<String, dynamic> approvedRefundPendingOrderJson = {
+    ...cancelRequestedAdminOrderJson,
+    'status': 'cancelled',
+    'payment_status': 'paid',
+    'refund_status': 'pending',
+    'cancelled_at': '2026-12-07T04:10:00Z',
+    'cancellation_reviewed_by': 2,
+    'cancellation_reviewed_at': '2026-12-07T04:10:00Z',
+  };
+
+  static final Map<String, dynamic> refundCompletedOrderJson = {
+    ...approvedRefundPendingOrderJson,
+    'id': 48,
+    'order_code': 'TMJ-20261207-RFND0048',
+    'refund_status': 'completed',
+  };
+
+  static final Map<String, dynamic> rejectedProcessingOrderJson = {
+    ...processingPickupOrderJson,
+    'cancellation_reason': 'Salah pilih ukuran pot',
+    'cancellation_requested_at': '2026-12-07T03:30:00Z',
+    'cancellation_reviewed_by': 2,
+    'cancellation_reviewed_at': '2026-12-07T04:05:00Z',
+  };
 }
