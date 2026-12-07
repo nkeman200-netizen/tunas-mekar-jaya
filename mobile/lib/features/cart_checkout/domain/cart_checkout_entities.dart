@@ -354,6 +354,8 @@ class OrderSummary extends Equatable {
     this.cancelledAt,
     this.cancellationReason,
     this.cancellationRequestedAt,
+    this.cancellationReviewedBy,
+    this.cancellationReviewedAt,
     this.createdAt,
     this.customer,
   });
@@ -391,6 +393,8 @@ class OrderSummary extends Equatable {
   final String? cancelledAt;
   final String? cancellationReason;
   final String? cancellationRequestedAt;
+  final int? cancellationReviewedBy;
+  final String? cancellationReviewedAt;
   final String? createdAt;
   final OrderCustomerSummary? customer;
   final List<OrderItemSummary> items;
@@ -430,6 +434,8 @@ class OrderSummary extends Equatable {
         cancelledAt,
         cancellationReason,
         cancellationRequestedAt,
+        cancellationReviewedBy,
+        cancellationReviewedAt,
         createdAt,
         customer,
         items,

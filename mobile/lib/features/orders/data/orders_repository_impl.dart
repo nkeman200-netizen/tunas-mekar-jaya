@@ -70,4 +70,41 @@ class OrdersRepositoryImpl implements OrdersRepository {
           trackingNumber: trackingNumber,
         ),
       );
+
+  @override
+  Future<ApiResult<OrderSummary>> cancelCustomerOrder({
+    required int orderId,
+    String? reason,
+  }) =>
+      guardApiCall(
+        () => _remote.cancelCustomerOrder(orderId: orderId, reason: reason),
+      );
+
+  @override
+  Future<ApiResult<PaginatedOrdersResult>> fetchOwnerCancellations({
+    OwnerCancellationTab tab = OwnerCancellationTab.pending,
+    int page = 1,
+    int perPage = 20,
+    String query = '',
+  }) =>
+      guardApiCall(
+        () => _remote.fetchOwnerCancellations(
+          tab: tab,
+          page: page,
+          perPage: perPage,
+          query: query,
+        ),
+      );
+
+  @override
+  Future<ApiResult<OrderSummary>> approveCancellation(int orderId) =>
+      guardApiCall(() => _remote.approveCancellation(orderId));
+
+  @override
+  Future<ApiResult<OrderSummary>> rejectCancellation(int orderId) =>
+      guardApiCall(() => _remote.rejectCancellation(orderId));
+
+  @override
+  Future<ApiResult<OrderSummary>> markRefundCompleted(int orderId) =>
+      guardApiCall(() => _remote.markRefundCompleted(orderId));
 }

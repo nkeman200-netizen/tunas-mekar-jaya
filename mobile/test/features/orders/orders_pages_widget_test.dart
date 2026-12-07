@@ -22,10 +22,12 @@ import 'package:tunas_mekar_jaya/features/orders/presentation/cubit/admin_order_
 import 'package:tunas_mekar_jaya/features/orders/presentation/cubit/admin_orders_cubit.dart';
 import 'package:tunas_mekar_jaya/features/orders/presentation/cubit/customer_order_detail_cubit.dart';
 import 'package:tunas_mekar_jaya/features/orders/presentation/cubit/customer_orders_cubit.dart';
+import 'package:tunas_mekar_jaya/features/orders/presentation/cubit/owner_cancellations_cubit.dart';
 import 'package:tunas_mekar_jaya/features/orders/presentation/pages/admin_order_detail_page.dart';
 import 'package:tunas_mekar_jaya/features/orders/presentation/pages/admin_orders_page.dart';
 import 'package:tunas_mekar_jaya/features/orders/presentation/pages/customer_order_detail_page.dart';
 import 'package:tunas_mekar_jaya/features/orders/presentation/pages/customer_orders_page.dart';
+import 'package:tunas_mekar_jaya/features/orders/presentation/pages/owner_cancellations_page.dart';
 import 'package:tunas_mekar_jaya/features/shell/presentation/pages/admin_shell_page.dart';
 import 'package:tunas_mekar_jaya/features/shell/presentation/pages/customer_shell_page.dart';
 
@@ -77,6 +79,7 @@ void main() {
   setUpAll(() {
     registerFallbackValue(CustomerOrderTab.all);
     registerFallbackValue(AdminOrderTab.all);
+    registerFallbackValue(OwnerCancellationTab.pending);
   });
 
   setUp(() {
@@ -652,5 +655,261 @@ void main() {
     await tester.tap(find.text('Pesanan Masuk'));
     await tester.pumpAndSettle();
     expect(find.byType(AdminOrdersPage), findsOneWidget);
+  });
+
+  testWidgets('CustomerOrderDetailPage: batal instan pending_payment & validasi alasan 5..255 runes pada processing', (tester) async {
+    when(() => repo.fetchCustomerOrderDetail(42)).thenAnswer(
+      (_) async => ApiSuccess(OrderModel.fromJson(OrdersFixtures.unpaidOrderJson)),
+    );
+    when(() => repo.cancelCustomerOrder(orderId: 42, reason: null)).thenAnswer(
+      (_) async => ApiSuccess(
+        OrderModel.fromJson(OrdersFixtures.instantCancelledUnpaidOrderJson),
+      ),
+    );
+
+    final cubit42 = CustomerOrderDetailCubit(orderId: 42, repository: repo)
+      ..loadDetail();
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: BlocProvider<CustomerOrderDetailCubit>.value(
+          value: cubit42,
+          child: CustomerOrderDetailPage(onBack: () {}, onPayOrder: (_) {}),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Batalkan'));
+    await tester.pumpAndSettle();
+    expect(find.text('Batalkan Pesanan?'), findsOneWidget);
+
+    await tester.tap(find.text('Ya, Batalkan'));
+    await tester.pumpAndSettle();
+    verify(() => repo.cancelCustomerOrder(orderId: 42, reason: null)).called(1);
+    expect(cubit42.state.order?.status, 'cancelled');
+    await cubit42.close();
+
+    // Processing paid: wajib alasan >= 5 runes setelah normalisasi whitespace
+    when(() => repo.fetchCustomerOrderDetail(43)).thenAnswer(
+      (_) async => ApiSuccess(
+        OrderModel.fromJson(OrdersFixtures.processingPickupOrderJson),
+      ),
+    );
+    when(
+      () => repo.cancelCustomerOrder(
+        orderId: 43,
+        reason: 'Salah pilih ukuran pot',
+      ),
+    ).thenAnswer(
+      (_) async => ApiSuccess(
+        OrderModel.fromJson({
+          ...OrdersFixtures.cancelRequestedAdminOrderJson,
+          'id': 43,
+          'cancellation_reason': 'Salah pilih ukuran pot',
+        }),
+      ),
+    );
+
+    final cubit43 = CustomerOrderDetailCubit(orderId: 43, repository: repo)
+      ..loadDetail();
+    await tester.pumpWidget(
+      MaterialApp(
+        key: const ValueKey('detail_43'),
+        theme: AppTheme.light,
+        home: BlocProvider<CustomerOrderDetailCubit>.value(
+          value: cubit43,
+          child: CustomerOrderDetailPage(onBack: () {}, onPayOrder: (_) {}),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Ajukan Pembatalan'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextFormField), 'a   b');
+    await tester.tap(find.text('Kirim Pengajuan'));
+    await tester.pump();
+    expect(find.textContaining('minimal 5 karakter'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextFormField), '  Salah   pilih\nukuran  pot  ');
+    await tester.tap(find.text('Kirim Pengajuan'));
+    await tester.pumpAndSettle();
+
+    verify(
+      () => repo.cancelCustomerOrder(
+        orderId: 43,
+        reason: 'Salah pilih ukuran pot',
+      ),
+    ).called(1);
+    expect(cubit43.state.order?.status, 'cancel_requested');
+    await cubit43.close();
+  });
+
+  testWidgets('GoRouter RBAC: Staff ditolak dari /admin/owner/cancellations ke /admin, Owner masuk OwnerCancellationsPage & bisa approve', (tester) async {
+    final healthRepo = _MockHealthRepository();
+    final authRepo = _MockAuthRepository();
+
+    when(
+      () => repo.fetchOwnerCancellations(
+        tab: any(named: 'tab'),
+        page: any(named: 'page'),
+        perPage: any(named: 'perPage'),
+        query: any(named: 'query'),
+      ),
+    ).thenAnswer(
+      (_) async => ApiSuccess(
+        PaginatedOrdersResult(
+          items: [OrderModel.fromJson(OrdersFixtures.cancelRequestedAdminOrderJson)],
+          page: 1,
+          perPage: 20,
+          total: 1,
+          totalPages: 1,
+        ),
+      ),
+    );
+    when(() => repo.approveCancellation(46)).thenAnswer(
+      (_) async => ApiSuccess(
+        OrderModel.fromJson(OrdersFixtures.approvedRefundPendingOrderJson),
+      ),
+    );
+
+    // 1. Staff diblokir ke AdminShellPage
+    final staffUser = AuthUserModel.fromJson(AuthResponseFixtures.staffUserJson);
+    when(() => authRepo.fetchCurrentUser())
+        .thenAnswer((_) async => ApiSuccess(staffUser));
+
+    await tester.pumpWidget(
+      TunasMekarJayaApp(
+        key: const ValueKey('staff_blocked_owner_cancel'),
+        healthRepository: healthRepo,
+        authRepository: authRepo,
+        ordersRepository: repo,
+        tokenStorage: _FakeTokenStorage(
+          accessToken: AuthResponseFixtures.accessToken,
+          refreshToken: AuthResponseFixtures.refreshToken,
+        ),
+        sessionExpiryNotifier: SessionExpiryNotifier(),
+        minSplashDuration: Duration.zero,
+        initialLocation: AppRoutes.adminOwnerCancellations,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(AdminShellPage), findsOneWidget);
+    expect(find.byType(OwnerCancellationsPage), findsNothing);
+
+    // 2. Owner mengakses Pusat Persetujuan Batal & Refund lalu approve
+    final ownerUser = AuthUserModel.fromJson(AuthResponseFixtures.ownerUserJson);
+    when(() => authRepo.fetchCurrentUser())
+        .thenAnswer((_) async => ApiSuccess(ownerUser));
+
+    await tester.pumpWidget(
+      TunasMekarJayaApp(
+        key: const ValueKey('owner_cancellations_allowed'),
+        healthRepository: healthRepo,
+        authRepository: authRepo,
+        ordersRepository: repo,
+        tokenStorage: _FakeTokenStorage(
+          accessToken: AuthResponseFixtures.accessToken,
+          refreshToken: AuthResponseFixtures.refreshToken,
+        ),
+        sessionExpiryNotifier: SessionExpiryNotifier(),
+        minSplashDuration: Duration.zero,
+        initialLocation: AppRoutes.admin,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Persetujuan Batal & Refund'));
+    await tester.tap(find.text('Persetujuan Batal & Refund'));
+    await tester.pumpAndSettle();
+    expect(find.byType(OwnerCancellationsPage), findsOneWidget);
+
+    await tester.tap(find.text('Setujui & Pulihkan Stok'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Ya, Setujui'));
+    await tester.pumpAndSettle();
+    verify(() => repo.approveCancellation(46)).called(1);
+  });
+
+  testWidgets('OwnerCancellationsPage mendukung Tolak Ajuan dan Tandai Refund Selesai via dialog konfirmasi', (tester) async {
+    when(
+      () => repo.fetchOwnerCancellations(
+        tab: OwnerCancellationTab.pending,
+        page: 1,
+        perPage: 20,
+        query: '',
+      ),
+    ).thenAnswer(
+      (_) async => ApiSuccess(
+        PaginatedOrdersResult(
+          items: [OrderModel.fromJson(OrdersFixtures.cancelRequestedAdminOrderJson)],
+          page: 1,
+          perPage: 20,
+          total: 1,
+          totalPages: 1,
+        ),
+      ),
+    );
+    when(() => repo.rejectCancellation(46)).thenAnswer(
+      (_) async => ApiSuccess(
+        OrderModel.fromJson(OrdersFixtures.rejectedProcessingOrderJson),
+      ),
+    );
+    when(
+      () => repo.fetchOwnerCancellations(
+        tab: OwnerCancellationTab.approvedRefundPending,
+        page: 1,
+        perPage: 20,
+        query: '',
+      ),
+    ).thenAnswer(
+      (_) async => ApiSuccess(
+        PaginatedOrdersResult(
+          items: [OrderModel.fromJson(OrdersFixtures.approvedRefundPendingOrderJson)],
+          page: 1,
+          perPage: 20,
+          total: 1,
+          totalPages: 1,
+        ),
+      ),
+    );
+    when(() => repo.markRefundCompleted(46)).thenAnswer(
+      (_) async => ApiSuccess(
+        OrderModel.fromJson({
+          ...OrdersFixtures.refundCompletedOrderJson,
+          'id': 46,
+        }),
+      ),
+    );
+
+    final cubit = OwnerCancellationsCubit(repo)..loadCancellations();
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: BlocProvider<OwnerCancellationsCubit>.value(
+          value: cubit,
+          child: OwnerCancellationsPage(onBack: () {}),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Tolak Ajuan'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Ya, Tolak'));
+    await tester.pumpAndSettle();
+    verify(() => repo.rejectCancellation(46)).called(1);
+
+    await tester.tap(find.text('Menunggu Refund'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Tandai Refund Selesai'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Ya, Refund Selesai'));
+    await tester.pumpAndSettle();
+    verify(() => repo.markRefundCompleted(46)).called(1);
+    await cubit.close();
   });
 }

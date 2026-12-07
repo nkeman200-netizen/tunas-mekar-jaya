@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:tunas_mekar_jaya/core/error/api_result.dart';
+import 'package:tunas_mekar_jaya/core/error/app_failure.dart';
 import 'package:tunas_mekar_jaya/features/orders/domain/order_tracking_entities.dart';
 import 'package:tunas_mekar_jaya/features/orders/domain/orders_repository.dart';
 import 'package:tunas_mekar_jaya/features/orders/presentation/cubit/customer_order_detail_state.dart';
@@ -129,6 +130,60 @@ class CustomerOrderDetailCubit extends Cubit<CustomerOrderDetailState> {
           ),
         );
         return null;
+    }
+  }
+
+  Future<bool> cancelOrder({String? reason}) async {
+    if (state.isActionSubmitting) {
+      return false;
+    }
+
+    emit(
+      state.copyWith(
+        isActionSubmitting: true,
+        clearActionError: true,
+        clearActionMessage: true,
+      ),
+    );
+
+    final result = await repository.cancelCustomerOrder(
+      orderId: orderId,
+      reason: reason,
+    );
+    if (isClosed) {
+      return false;
+    }
+
+    switch (result) {
+      case ApiSuccess(:final data):
+        final msg = data.status == 'cancel_requested'
+            ? 'Pengajuan pembatalan dikirim ke Owner Toko.'
+            : 'Pesanan berhasil dibatalkan dan stok dikembalikan.';
+        emit(
+          state.copyWith(
+            status: CustomerOrderDetailStatus.populated,
+            order: data,
+            isActionSubmitting: false,
+            actionMessage: msg,
+          ),
+        );
+        return true;
+      case ApiError(:final failure):
+        final isExpired = failure is ServerFailure &&
+            failure.code == 'ORDER_PAYMENT_EXPIRED';
+        if (isExpired) {
+          await loadDetail(showLoading: false);
+          if (isClosed) {
+            return false;
+          }
+        }
+        emit(
+          state.copyWith(
+            isActionSubmitting: false,
+            actionError: failure.message,
+          ),
+        );
+        return false;
     }
   }
 

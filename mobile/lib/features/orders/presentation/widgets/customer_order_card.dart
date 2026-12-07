@@ -12,6 +12,7 @@ class CustomerOrderCard extends StatelessWidget {
     required this.isBusy,
     required this.onTapDetail,
     this.onPayNow,
+    this.onCancelOrder,
     this.onConfirmReceived,
     this.onBuyAgain,
     super.key,
@@ -21,6 +22,7 @@ class CustomerOrderCard extends StatelessWidget {
   final bool isBusy;
   final VoidCallback onTapDetail;
   final VoidCallback? onPayNow;
+  final VoidCallback? onCancelOrder;
   final VoidCallback? onConfirmReceived;
   final VoidCallback? onBuyAgain;
 
@@ -131,16 +133,26 @@ class CustomerOrderCard extends StatelessWidget {
                       ],
                     ),
                   ),
-                  if (order.status == 'pending_payment' && onPayNow != null)
-                    ElevatedButton(
-                      style: ElevatedButton.styleFrom(
+                  if (order.status == 'processing' &&
+                      order.paymentStatus == 'paid' &&
+                      onCancelOrder != null)
+                    OutlinedButton(
+                      style: OutlinedButton.styleFrom(
                         minimumSize: const Size(44, 44),
                         padding: const EdgeInsets.symmetric(
                           horizontal: AppSpacing.md,
                         ),
                       ),
-                      onPressed: isBusy ? null : onPayNow,
-                      child: const Text('Bayar Sekarang'),
+                      onPressed: isBusy ? null : onCancelOrder,
+                      child: isBusy
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                              ),
+                            )
+                          : const Text('Ajukan Batal'),
                     ),
                   if ((order.status == 'shipped' ||
                           order.status == 'ready_for_pickup') &&
@@ -184,6 +196,42 @@ class CustomerOrderCard extends StatelessWidget {
                     ),
                 ],
               ),
+              if (order.status == 'pending_payment' &&
+                  (onPayNow != null || onCancelOrder != null)) ...[
+                const SizedBox(height: AppSpacing.smMd),
+                Row(
+                  children: [
+                    if (onCancelOrder != null)
+                      Expanded(
+                        child: OutlinedButton(
+                          style: OutlinedButton.styleFrom(
+                            minimumSize: const Size(44, 44),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.smMd,
+                            ),
+                          ),
+                          onPressed: isBusy ? null : onCancelOrder,
+                          child: const Text('Batalkan'),
+                        ),
+                      ),
+                    if (onCancelOrder != null && onPayNow != null)
+                      const SizedBox(width: AppSpacing.sm),
+                    if (onPayNow != null)
+                      Expanded(
+                        child: ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            minimumSize: const Size(44, 44),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.smMd,
+                            ),
+                          ),
+                          onPressed: isBusy ? null : onPayNow,
+                          child: const Text('Bayar Sekarang'),
+                        ),
+                      ),
+                  ],
+                ),
+              ],
             ],
           ),
         ),

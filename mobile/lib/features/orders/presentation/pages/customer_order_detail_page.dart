@@ -49,6 +49,26 @@ class CustomerOrderDetailPage extends StatelessWidget {
     }
   }
 
+  Future<void> _handleCancelOrder(
+    BuildContext context,
+    OrderSummary order,
+  ) async {
+    final choice = await promptCustomerCancellationReason(
+      context,
+      order: order,
+    );
+    if (!choice.proceed || !context.mounted) {
+      return;
+    }
+
+    final ok = await context
+        .read<CustomerOrderDetailCubit>()
+        .cancelOrder(reason: choice.reason);
+    if (ok) {
+      onOrderUpdated?.call();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -129,11 +149,13 @@ class CustomerOrderDetailPage extends StatelessWidget {
     OrderSummary order,
   ) {
     final canPay = order.status == 'pending_payment';
+    final canRequestCancel =
+        order.status == 'processing' && order.paymentStatus == 'paid';
     final canConfirm =
         order.status == 'shipped' || order.status == 'ready_for_pickup';
     final canBuyAgain = order.status == 'completed';
 
-    if (!canPay && !canConfirm && !canBuyAgain) {
+    if (!canPay && !canRequestCancel && !canConfirm && !canBuyAgain) {
       return const SizedBox.shrink();
     }
 
@@ -145,27 +167,85 @@ class CustomerOrderDetailPage extends StatelessWidget {
           color: AppColors.canvasBg,
           border: Border(top: BorderSide(color: AppColors.borderSubtle)),
         ),
-        child: SizedBox(
-          width: double.infinity,
-          height: 48,
-          child: canBuyAgain
-              ? OutlinedButton(
-                  onPressed: state.isActionSubmitting
-                      ? null
-                      : () => _handleBuyAgain(context),
-                  child: state.isActionSubmitting
-                      ? const CircularProgressIndicator(strokeWidth: 2)
-                      : const Text('Beli Lagi'),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: canPay
+              ? Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size(44, 48),
+                        ),
+                        onPressed: state.isActionSubmitting
+                            ? null
+                            : () => _handleCancelOrder(context, order),
+                        child: const Text('Batalkan'),
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          minimumSize: const Size(44, 48),
+                        ),
+                        onPressed: state.isActionSubmitting
+                            ? null
+                            : () => onPayOrder(order),
+                        child: state.isActionSubmitting
+                            ? const SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(strokeWidth: 2),
+                              )
+                            : const Text('Bayar Sekarang'),
+                      ),
+                    ),
+                  ],
                 )
-              : ElevatedButton(
-                  onPressed: state.isActionSubmitting
-                      ? null
-                      : canPay
-                          ? () => onPayOrder(order)
-                          : () => _confirmReceived(context, order),
-                  child: state.isActionSubmitting
-                      ? const CircularProgressIndicator(strokeWidth: 2)
-                      : Text(canPay ? 'Bayar Sekarang' : 'Pesanan Diterima'),
+              : SizedBox(
+                  width: double.infinity,
+                  child: canRequestCancel
+                      ? OutlinedButton(
+                          onPressed: state.isActionSubmitting
+                              ? null
+                              : () => _handleCancelOrder(context, order),
+                          child: state.isActionSubmitting
+                              ? const SizedBox(
+                                  width: 18,
+                                  height: 18,
+                                  child:
+                                      CircularProgressIndicator(strokeWidth: 2),
+                                )
+                              : const Text('Ajukan Pembatalan'),
+                        )
+                      : canBuyAgain
+                          ? OutlinedButton(
+                              onPressed: state.isActionSubmitting
+                                  ? null
+                                  : () => _handleBuyAgain(context),
+                              child: state.isActionSubmitting
+                                  ? const SizedBox(
+                                      width: 18,
+                                      height: 18,
+                                      child: CircularProgressIndicator(
+                                          strokeWidth: 2),
+                                    )
+                                  : const Text('Beli Lagi'),
+                            )
+                          : ElevatedButton(
+                              onPressed: state.isActionSubmitting
+                                  ? null
+                                  : () => _confirmReceived(context, order),
+                              child: state.isActionSubmitting
+                                  ? const SizedBox(
+                                      width: 18,
+                                      height: 18,
+                                      child: CircularProgressIndicator(
+                                          strokeWidth: 2),
+                                    )
+                                  : const Text('Pesanan Diterima'),
+                            ),
                 ),
         ),
       ),

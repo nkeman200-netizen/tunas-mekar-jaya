@@ -5,6 +5,7 @@ import 'package:tunas_mekar_jaya/core/error/api_result.dart';
 import 'package:tunas_mekar_jaya/core/router/app_routes.dart';
 import 'package:tunas_mekar_jaya/core/router/redirect_sanitizer.dart';
 import 'package:tunas_mekar_jaya/features/cart_checkout/data/cart_checkout_models.dart';
+import 'package:tunas_mekar_jaya/features/cart_checkout/domain/cart_checkout_entities.dart';
 import 'package:tunas_mekar_jaya/features/orders/data/orders_models.dart';
 import 'package:tunas_mekar_jaya/features/orders/data/orders_remote_datasource.dart';
 import 'package:tunas_mekar_jaya/features/orders/data/orders_repository_impl.dart';
@@ -179,6 +180,113 @@ void main() {
         sanitizeCustomerRedirect('/orders/1234567890123456789'),
         AppRoutes.home,
       );
+    });
+
+    test('OrderModel memetakan cancellation_reviewed_by & cancellation_reviewed_at', () {
+      final order = OrderModel.fromJson(OrdersFixtures.approvedRefundPendingOrderJson);
+      expect(order.cancellationReviewedBy, 2);
+      expect(order.cancellationReviewedAt, '2026-12-07T04:10:00Z');
+      expect(order.refundStatus, 'pending');
+    });
+
+    test('cancelCustomerOrder, fetchOwnerCancellations, approve, reject, & markRefundCompleted mengirim payload sesuai OpenAPI E2-S8a', () async {
+      when(
+        () => dio.post<dynamic>('/orders/42/cancel', data: any(named: 'data')),
+      ).thenAnswer(
+        (_) async => Response<dynamic>(
+          requestOptions: RequestOptions(path: '/orders/42/cancel'),
+          statusCode: 200,
+          data: {'data': OrdersFixtures.instantCancelledUnpaidOrderJson},
+        ),
+      );
+
+      final cancelRes = await repository.cancelCustomerOrder(orderId: 42);
+      expect(cancelRes, isA<ApiSuccess<OrderSummary>>());
+      final cancelPayload = verify(
+        () => dio.post<dynamic>(
+          '/orders/42/cancel',
+          data: captureAny(named: 'data'),
+        ),
+      ).captured.single as Map<String, dynamic>;
+      expect(cancelPayload, isEmpty);
+
+      when(
+        () => dio.get<dynamic>(
+          '/admin/owner/cancellations',
+          queryParameters: any(named: 'queryParameters'),
+        ),
+      ).thenAnswer(
+        (_) async => Response<dynamic>(
+          requestOptions: RequestOptions(path: '/admin/owner/cancellations'),
+          statusCode: 200,
+          data: {
+            'data': [OrdersFixtures.cancelRequestedAdminOrderJson],
+            'meta': {'page': 1, 'perPage': 20, 'total': 1, 'totalPages': 1},
+          },
+        ),
+      );
+
+      final listRes = await repository.fetchOwnerCancellations(
+        tab: OwnerCancellationTab.pending,
+        query: 'Rina',
+      );
+      expect(listRes, isA<ApiSuccess<PaginatedOrdersResult>>());
+
+      when(
+        () => dio.post<dynamic>(
+          '/admin/owner/cancellations/46/approve',
+          data: any(named: 'data'),
+        ),
+      ).thenAnswer(
+        (_) async => Response<dynamic>(
+          requestOptions: RequestOptions(path: '/admin/owner/cancellations/46/approve'),
+          statusCode: 200,
+          data: {'data': OrdersFixtures.approvedRefundPendingOrderJson},
+        ),
+      );
+      expect(
+        await repository.approveCancellation(46),
+        isA<ApiSuccess<OrderSummary>>(),
+      );
+
+      when(
+        () => dio.post<dynamic>(
+          '/admin/owner/cancellations/46/reject',
+          data: any(named: 'data'),
+        ),
+      ).thenAnswer(
+        (_) async => Response<dynamic>(
+          requestOptions: RequestOptions(path: '/admin/owner/cancellations/46/reject'),
+          statusCode: 200,
+          data: {'data': OrdersFixtures.rejectedProcessingOrderJson},
+        ),
+      );
+      expect(
+        await repository.rejectCancellation(46),
+        isA<ApiSuccess<OrderSummary>>(),
+      );
+
+      when(
+        () => dio.patch<dynamic>(
+          '/admin/owner/cancellations/46/refund',
+          data: any(named: 'data'),
+        ),
+      ).thenAnswer(
+        (_) async => Response<dynamic>(
+          requestOptions: RequestOptions(path: '/admin/owner/cancellations/46/refund'),
+          statusCode: 200,
+          data: {'data': OrdersFixtures.refundCompletedOrderJson},
+        ),
+      );
+      final refundRes = await repository.markRefundCompleted(46);
+      expect(refundRes, isA<ApiSuccess<OrderSummary>>());
+      final refundPayload = verify(
+        () => dio.patch<dynamic>(
+          '/admin/owner/cancellations/46/refund',
+          data: captureAny(named: 'data'),
+        ),
+      ).captured.single as Map<String, dynamic>;
+      expect(refundPayload, {'refund_status': 'completed'});
     });
   });
 }

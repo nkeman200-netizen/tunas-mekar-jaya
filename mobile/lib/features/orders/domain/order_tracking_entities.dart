@@ -28,6 +28,17 @@ enum AdminOrderTab {
   final String label;
 }
 
+enum OwnerCancellationTab {
+  pending('pending', 'Menunggu Keputusan'),
+  approvedRefundPending('approved_refund_pending', 'Menunggu Refund'),
+  refundCompleted('refund_completed', 'Refund Selesai'),
+  all('all', 'Semua');
+
+  const OwnerCancellationTab(this.apiValue, this.label);
+  final String apiValue;
+  final String label;
+}
+
 class PaginatedOrdersResult extends Equatable {
   const PaginatedOrdersResult({
     required this.items,

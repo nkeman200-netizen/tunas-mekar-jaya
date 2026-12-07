@@ -78,6 +78,57 @@ class OrderDetailStatusSection extends StatelessWidget {
               ),
             ),
           ],
+          if (order.status == 'cancelled' &&
+              (order.cancellationReason != null ||
+                  order.cancellationReviewedAt != null)) ...[
+            const SizedBox(height: AppSpacing.smMd),
+            Container(
+              padding: const EdgeInsets.all(AppSpacing.smMd),
+              decoration: BoxDecoration(
+                color: AppColors.surfaceWarmPaper,
+                borderRadius: BorderRadius.circular(AppSpacing.radiusButton),
+                border: Border.all(color: AppColors.borderSubtle),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (order.cancellationReason != null)
+                    Text(
+                      'Alasan Pembatalan: ${order.cancellationReason}',
+                      style: AppTypography.body.copyWith(fontSize: 13),
+                    ),
+                  if (order.cancellationReviewedAt != null) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      'Disetujui Owner: ${OrderStatusHelper.formatShortDate(order.cancellationReviewedAt)}',
+                      style: AppTypography.caption.copyWith(
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+          if (order.status == 'processing' &&
+              order.cancellationReviewedAt != null) ...[
+            const SizedBox(height: AppSpacing.smMd),
+            Container(
+              padding: const EdgeInsets.all(AppSpacing.smMd),
+              decoration: BoxDecoration(
+                color: AppColors.surfaceWarmPaper,
+                borderRadius: BorderRadius.circular(AppSpacing.radiusButton),
+                border: Border.all(color: AppColors.borderSubtle),
+              ),
+              child: Text(
+                'Pengajuan batal sebelumnya ditolak Owner pada ${OrderStatusHelper.formatShortDate(order.cancellationReviewedAt)}. Pesanan tetap dilanjutkan.',
+                style: AppTypography.caption.copyWith(
+                  color: AppColors.inkSecondary,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ),
+          ],
           if (refundText != null) ...[
             const SizedBox(height: AppSpacing.sm),
             Text(
