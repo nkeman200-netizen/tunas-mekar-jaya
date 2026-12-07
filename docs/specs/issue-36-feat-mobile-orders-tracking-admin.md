@@ -71,3 +71,20 @@
   - `customer_order_detail_page.dart`
   - `admin_orders_page.dart`
   - `admin_order_detail_page.dart`
+
+## 🖼️ Prototype Manifest (Penpot — Batch 4: Customer Orders Tracking)
+- **Page Penpot:** `v2 — Customer App` (`402 × 874 px`, Light Mode `#FFFFFF`, token `DESIGN.md`)
+- **Status Visual Contract Gate:** `✅ VISUAL CONTRACT: PASS` *(porsi Admin `A5-05` & `A5-06` ditambahkan di Batch 5 pada `v2 — Mode Admin`)*
+- **Daftar Board & Wiring (`0 missing`):**
+  - `08c — Etalase: Pesanan (Customer)` (`124ff3e0-d72b-80f8-8009-0d2314fb8636`): upgrade penuh dari placeholder ke Search Bar + 5 Tab Status + 3 kartu pesanan nyata (`Diproses`, `Selesai`, `Menunggu Refund`) + Bottom Nav aktif `Pesanan`.
+  - `B4-01 — Detail Pesanan Diproses (Ajukan Pembatalan)` (`24e0a147-b533-80e0-8009-0f71574aed9a`): rincian pembayaran + form ajuan pembatalan ber-alasan -> `B4-03`.
+  - `B4-02 — Detail Pesanan Selesai (Ulasan & Beli Lagi)` (`24e0a147-b533-80e0-8009-0f719c5fa1ee`): status selesai, tombol `Tulis Ulasan Produk Ini` -> `B4-04`, `Beli Lagi ke Keranjang` -> `B3-01a`.
+
+## 🖼️ Prototype Manifest (Penpot — Batch 5: Pesanan Masuk Admin & Resi)
+- **Page Penpot:** `v2 — Mode Admin` (`402 × 874 px`, Light Mode `#FFFFFF`, token `DESIGN.md`)
+- **Status Visual Contract Gate:** `✅ VISUAL CONTRACT: PASS`
+- **Daftar Board & Wiring (`0 missing`):**
+  - `A5-05 — Pesanan Masuk Admin (7 Tab)` (`24e0a147-b533-80e0-8009-0f73ec520d12`): masuk dari `09` (Staff), `10` (Owner), & `A5-01`; search bar, tab status (`Diproses`, `Ajuan Batal`, `Dikirim`), kartu pesanan -> `A5-06`.
+  - `A5-06 — Detail Pesanan Admin & Input Resi` (`24e0a147-b533-80e0-8009-0f73f0a13ce3`): info pelanggan, catatan penanganan, rincian item & kemasan protektif, input resi `JNE88291044512`, CTA `Kirim Pesanan & Simpan Resi` -> `A5-05`.
+
+

@@ -78,3 +78,18 @@
   - `mobile/lib/features/orders/presentation/widgets/owner_cancellation_card.dart`
   - `mobile/lib/features/orders/presentation/pages/owner_cancellations_page.dart`
   - `mobile/test/golden/owner_cancellations_golden_test.dart` + Golden PNG (`402 × 874 px`)
+
+## 🖼️ Prototype Manifest (Penpot — Batch 4: Customer Cancellation & Refund)
+- **Page Penpot:** `v2 — Customer App` (`402 × 874 px`, Light Mode `#FFFFFF`, token `DESIGN.md`)
+- **Status Visual Contract Gate:** `✅ VISUAL CONTRACT: PASS` *(porsi Owner `A6-02` ditambahkan di Batch 6 pada `v2 — Mode Admin`)*
+- **Daftar Board & Wiring (`0 missing`):**
+  - `B4-01 — Detail Pesanan Diproses (Ajukan Pembatalan)` (`24e0a147-b533-80e0-8009-0f71574aed9a`): pengajuan pembatalan pesanan lunas ber-alasan (perlu persetujuan Owner) -> `B4-03`.
+  - `B4-03 — Detail Pesanan Dibatalkan (Status Refund)` (`24e0a147-b533-80e0-8009-0f71d4b5eff8`): status `Dibatalkan`, kartu pelacakan `Menunggu Refund` (`Rp195.000`), tombol `Hubungi Bantuan` -> `B1-04`, `Beli Lagi` -> `B3-01a`.
+
+## 🖼️ Prototype Manifest (Penpot — Batch 6: Persetujuan Batal & Refund Owner)
+- **Page Penpot:** `v2 — Mode Admin` (`402 × 874 px`, Light Mode `#FFFFFF`, token `DESIGN.md`)
+- **Status Visual Contract Gate:** `✅ VISUAL CONTRACT: PASS`
+- **Daftar Board & Wiring (`0 missing`):**
+  - `A6-02 — Persetujuan Batal & Refund (Owner)` (`24e0a147-b533-80e0-8009-0f74d835c90f`): eksklusif `10` (Owner) & tautan lintas dari `A5-05` (`Ajuan Batal`); 4 tab (`Menunggu`, `Refund`, `Selesai`, `Semua`), aksi `Setujui & Pulihkan Stok` / `Tolak Ajuan Pembatalan` & `Tandai Refund Selesai`.
+
+

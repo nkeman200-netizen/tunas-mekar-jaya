@@ -56,6 +56,16 @@ Setiap keputusan arsitektur baru dicatat secara berurutan kronologis menggunakan
 
 <!-- ADR_LOG_START -->
 <!-- Catatan: Entri ADR baru ditambahkan tepat di bawah baris ini oleh tim saat evolusi sistem berlangsung. -->
+### [ADR-2026-12-07-I]: Aktivasi Push Notification FCM Native (`firebase_core` + `firebase_messaging`) dengan Kondisional Gradle & Abstraksi `PushMessagingClient`
+- **Status:** Disahkan
+- **Konteks & Masalah:** Menutup utang teknis sadar dari `ADR-2026-12-07-G`: `mobile/android/app/google-services.json` (`project_id: tunas-mekar-jaya`, `applicationId: id.tunasmekarjaya.tunas_mekar_jaya`) dan `backend/writable/secrets/firebase-service-account.json` kini telah tersedia. Push notification native Android 13+ harus aktif penuh (registrasi token, pop-up background, refresh & banner foreground, serta deep-link berbasis role saat notifikasi diklik) tanpa merusak 330+ tes Flutter maupun build di lingkungan tanpa file rahasia lokal.
+- **Keputusan:**
+  1. Memasang `firebase_core` & `firebase_messaging`, menambahkan `<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>`, dan menerapkan plugin `com.google.gms.google-services` secara **kondisional** di `mobile/android/app/build.gradle.kts` (`if (file("google-services.json").exists())`).
+  2. Membungkus `FirebaseMessaging` di balik interface `PushMessagingClient` + `FirebasePushTokenProvider` serta inisialisasi fail-safe `initializeFirebaseSafely()` di `main.dart` (otomatis fallback ke `NoopPushTokenProvider` pada desktop/test).
+  3. Menangani `onForegroundMessage` (refresh `UnreadNotificationsCubit` + order refresh signal + `SnackBar` aksi `Lihat`) serta `onMessageOpenedApp` / `getInitialMessage` melalui `resolvePushMessageTargetRoute()` yang me-reuse whitelist role dari `resolveNotificationTargetRoute()`.
+  4. Menambahkan `mobile/android/app/google-services.json` ke `.gitignore` (bersama `backend/writable/secrets/`).
+- **Konsekuensi & Dampak:** Pop-up FCM native aktif penuh di APK Android (`id.tunasmekarjaya.tunas_mekar_jaya`), 100% unit/widget/golden tests bebas ketergantungan native channel, dan rahasia Firebase tetap terlindungi dari Git.
+
 ### [ADR-2026-12-07-H]: Kolom Cache Agregat `rating_avg`/`review_count`, Upload Foto Atomik Ulasan, Anti-Gap-Lock `reviews`, & Masking Pembeli Publik (`E3-S2a`)
 - **Status:** Disahkan
 - **Konteks & Masalah:** Fitur Ulasan & Foto Testimoni (`E3-S2a`, Issue #47) membutuhkan agregasi rating produk real-time yang akurat meski ada moderasi *Sembunyikan* oleh `Owner`, batas ketat maks. 3 foto @2 MB per item (`RULE-13`, `DEC-21`), bebas file yatim saat transaksi ditolak, bebas kebocoran PII pembeli di etalase publik, serta bebas InnoDB Gap-Lock Deadlock (`1213`) saat dua pembeli mengulas bersamaan.

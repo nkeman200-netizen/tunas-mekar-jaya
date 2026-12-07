@@ -169,7 +169,7 @@ Membangun fondasi autentikasi mobile, penyimpanan token terenkripsi, *auto-refre
   - `OTP_COOLDOWN_SECONDS = 60` (`backend/app/Services/PasswordResetService.php:40`) ➔ selaras dengan `Kirim ulang dalam 00:45` ➔ `Kirim Ulang Kode` pada `05a`/`05b`.
   - Validasi panjang sandi `8–72` & OTP `6 digit` (`backend/app/Validation/AuthValidationRules.php`) ➔ selaras dengan label & helper text `03a`/`05a`/`06a`.
 - **Pengecualian Non-Kontrak (`[PROTOTYPE-ONLY]`):** Panel `[PROTOTYPE-ONLY] Simulasi Flow Demo` (tombol simulasi state & pengalih peran cepat di `01`, `02a`–`02c`, `03a`–`03b`, `05a`–`05b`, `06a`–`06b`, `07a`–`07b`, `07e`, `08a`, `08d`, `09`, `10`) hanya dipakai untuk simulasi Play Mode di Penpot dan **DILARANG** masuk ke kode produksi Flutter.
-- **Status Visual Contract Gate:** `✅ VISUAL CONTRACT: PASS` *(Terverifikasi terhadap `DESIGN.md` & `docs/specs/issue-05-feat-mobile-auth-shell-navigation.md`)*.
+- **Status Visual Contract Gate:** `✅ VISUAL CONTRACT: PASS` *(Terverifikasi terhadap `DESIGN.md` & `docs/specs/issue-05-feat-mobile-auth-shell-navigation.md`. **Pembaruan Struktur P1 + R1 (2026-12-07):** Halaman lama `v2 — E1-S2b Auth & Shell` dipecah berdasarkan peran menjadi `v2 — Customer App` [Flow `1. Customer App (Etalase, Auth, Akun)`, tanpa tombol lintas-Admin] dan `v2 — Mode Admin` [diawali klon 1:1 `01 — Splash (Loading)` & `02a — Login (Default)` identik dengan 1 APK tunggal menuju `09 — Mode Admin (Staff — 4 Modul)` dan `10 — Mode Admin (Owner — 9 Modul)` dalam Flow `Mode Admin (Staff vs Owner)`, tanpa tombol `Mode Customer`]).*
 
 ---
 

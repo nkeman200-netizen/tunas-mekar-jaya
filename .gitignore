@@ -7,6 +7,7 @@ backend/.env.testing
 backend/env
 backend/phpunit.xml
 backend/writable/secrets/
+mobile/android/app/google-services.json
 *.pem
 *.key
 *service-account*.json

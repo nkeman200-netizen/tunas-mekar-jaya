@@ -79,3 +79,13 @@
 1. **Red Phase (`/tdd`):** Tulis `payment_models_and_cubit_test.dart` (model baru, repo, `PaymentStatusCubit` dengan fake clock countdown `60:00` -> `00:00` + bounded backoff, `409` fallback reload, `deny` -> `Ubah Metode`, `autoOpenSnap` 1x) + `payment_status_pages_test.dart` (URL sanitizer Snap, 3 layar status, & GoRouter guard `/orders/:id/payment`) + `payment_status_golden_test.dart`. Jalankan `flutter test` -> pastikan gagal (**Red**).
 2. **Green Phase (`/execute`):** Pasang `webview_flutter`, perluas `OrderSummary`/`OrderModel`, bangun `features/payment/`, sambungkan di `app.dart`, `app_routes.dart`, `app_router.dart`, `redirect_sanitizer.dart`.
 3. **Quality Gate & Adversarial Review (`/review`):** `flutter analyze`, `flutter test` (+ golden PNG `read_file`), `flutter build apk --debug --android-skip-build-dependency-validation`, `classify_blast_radius.py`, & Adversarial Code Review 3-lensa.
+
+## 🖼️ Prototype Manifest (Penpot — Batch 3)
+- **Page Penpot:** `v2 — Customer App` (`402 × 874 px`, Light Mode `#FFFFFF`, token `DESIGN.md`)
+- **Status Visual Contract Gate:** `✅ VISUAL CONTRACT: PASS` (Audit PNG via `penpot/export_shape` + inspeksi fisik `read_file`)
+- **Daftar Board & Wiring (`0 missing`):**
+  - `B3-03 — Pesanan Dibuat (Menunggu Pembayaran)` (`24e0a147-b533-80e0-8009-0f6ea9ca64f2`): countdown `00 : 58 : 14`, `Bayar via Midtrans Snap` -> `B3-04`, `Periksa Status Pembayaran` -> `B3-05a`.
+  - `B3-04 — Pembayaran Midtrans Snap (Sandbox)` (`24e0a147-b533-80e0-8009-0f6ed0b12627`): WebView HTTPS `app.sandbox.midtrans.com`, kanal VA/QRIS/Kartu + tombol `[PROTOTYPE-ONLY]` `Simulasi Lunas` -> `B3-05a` & `Simulasi Gagal` -> `B3-05b`.
+  - `B3-05a — Status Pembayaran (Lunas)` (`24e0a147-b533-80e0-8009-0f6ee21b90da`): hero sukses, bukti BCA VA, tombol `Lihat Pesanan Saya` -> `08c` & `Kembali ke Beranda` -> `08a`.
+  - `B3-05b — Status Pembayaran (Gagal & Ubah Metode)` (`24e0a147-b533-80e0-8009-0f6f18eb0e69`): hero ditolak, sisa waktu pesanan, tombol `Ubah Metode Pembayaran` -> `B3-04` (tanpa checkout ulang) & `Periksa Status Pembayaran` -> `B3-05a`.
+

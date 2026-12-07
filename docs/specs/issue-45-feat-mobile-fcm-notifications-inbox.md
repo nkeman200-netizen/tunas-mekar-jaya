@@ -38,6 +38,11 @@
    - **Error:** Pesan ramah bebas stack trace + tombol *Coba Lagi*.
    - **Disabled:** *Tandai Semua* nonaktif saat `unreadCount == 0` / `isMarkingAll`; item terkunci saat `markingIds.contains(id)`.
 3. **Tata Letak `AdminShellPage` `AppBar` (`402 px`, `F7`):** Chip role dibatasi kompak dengan spasi aman di sebelah ikon lonceng `48 × 48 px` (parameter `VoidCallback? onOpenNotifications` opsional agar test eksisting tetap terkompilasi).
+4. **Prototype Manifest Penpot (`v2 — Customer App` — Baris 6):**
+   - **Nama *Page* Penpot:** `v2 — Customer App`
+   - **Daftar *Board/Frame* (`402 × 874 px`):** `B1-05a — Kotak Masuk Notifikasi (Terisi)` (`Semua` & `Belum Dibaca`, dot `#19499F` + tint `#F5F8F5`) dan `B1-05b — Kotak Masuk Notifikasi (Belum Dibaca Kosong)` (`Semua Notifikasi Sudah Dibaca` + CTA `Lihat Semua Notifikasi`), tersambung langsung dari `Ikon Notifikasi` pada `08a`–`08d`.
+   - **Play Flow:** Terhubung dalam `1. Customer App (Etalase, Auth, Akun)`.
+   - **Status Visual Contract Gate:** `✅ VISUAL CONTRACT: PASS` *(Seluruh frame diaudit via ekspor PNG Penpot).*
 
 ---
 

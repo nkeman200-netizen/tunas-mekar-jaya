@@ -1,0 +1,27 @@
+# Rahasia & environment lokal (JANGAN pernah dibakar ke Docker image)
+.env
+.env.*
+env
+writable/secrets/
+*service-account*.json
+*.pem
+*.key
+
+# Cache, log, vendor & artefak uji
+vendor/
+tests/
+build/
+phpunit.xml
+.phpunit*
+writable/cache/*
+!writable/cache/index.html
+writable/logs/*
+!writable/logs/index.html
+writable/session/*
+!writable/session/index.html
+writable/debugbar/*
+!writable/debugbar/index.html
+writable/uploads/*
+!writable/uploads/index.html
+public/uploads/*
+.git/

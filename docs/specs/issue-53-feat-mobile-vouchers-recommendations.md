@@ -58,3 +58,18 @@
   4. `mobile/test/widget/vouchers_pages_and_checkout_test.dart` (mencakup CRUD Owner, dialog error 409/422, Checkout voucher + guard belum klik Terapkan, dan tap rekomendasi produk pelengkap `StorefrontHomePage` & `StorefrontProductDetailContent`)
   5. `mobile/test/golden/vouchers_golden_test.dart` (`AdminOwnerVouchersPage` & `CheckoutPage` dengan voucher diterapkan pada `402×874 px` Light Mode) + pembaruan & inspeksi fisik PNG `mobile/test/golden/goldens/checkout_page_expedition.png` pada `cart_checkout_golden_test.dart`.
 - **4-Tier Gate:** `flutter analyze` (0 issues), `flutter test` penuh, `flutter build apk --debug --android-skip-build-dependency-validation`, Golden PNG `402×874` (inspeksi fisik via `read_file`), & Adversarial Code Review `CLEAN`.
+
+## 🖼️ Prototype Manifest (Penpot — Batch 3: Voucher Checkout Customer)
+- **Page Penpot:** `v2 — Customer App` (`402 × 874 px`, Light Mode `#FFFFFF`)
+- **Status Visual Contract Gate:** `✅ VISUAL CONTRACT: PASS` *(porsi Owner `AdminOwnerVouchersPage` akan ditambahkan pada Batch 6 di `v2 — Mode Admin`)*
+- **Daftar Board Terkait (Customer):**
+  - `B3-02a — Checkout 1 Layar (Ekspedisi & Voucher)` (`24e0a147-b533-80e0-8009-0f6e4f109cd8`): kartu voucher aktif `HIJAU20 diterapkan (-Rp25.000)`, tombol `Hapus`, dan baris `Diskon Voucher (HIJAU20)` pada `Rincian Pembayaran`.
+  - `B3-02b — Checkout 1 Layar (Ambil di Toko Rp0)` (`24e0a147-b533-80e0-8009-0f6ea45cc619`): state input voucher kosong + tombol `Terapkan`.
+
+## 🖼️ Prototype Manifest (Penpot — Batch 6: Kelola Voucher Owner)
+- **Page Penpot:** `v2 — Mode Admin` (`402 × 874 px`, Light Mode `#FFFFFF`, token `DESIGN.md`)
+- **Status Visual Contract Gate:** `✅ VISUAL CONTRACT: PASS`
+- **Daftar Board & Wiring (`0 missing`):**
+  - `A6-03 — Kelola Voucher Diskon (Owner)` (`24e0a147-b533-80e0-8009-0f750cf63047`): eksklusif `10` (Owner); search, filter `Semua`/`Aktif`/`Nonaktif`/`Kedaluwarsa`, kartu voucher (`HIJAU20`, `POTONG15K`, `PANENOKT`), aksi `Ubah`, `Nonaktifkan`, & `+ Tambah Voucher Baru`.
+
+

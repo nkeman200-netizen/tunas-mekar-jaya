@@ -38,3 +38,18 @@
   1. `admin_dashboard_loaded.png`
   2. `admin_store_settings_loaded.png`
   3. `admin_staff_list_loaded.png`
+
+## 🖼️ Prototype Manifest (Penpot — Batch 5: Dashboard Operasional)
+- **Page Penpot:** `v2 — Mode Admin` (`402 × 874 px`, Light Mode `#FFFFFF`, token `DESIGN.md`)
+- **Status Visual Contract Gate:** `✅ VISUAL CONTRACT: PASS` *(porsi Owner `A6-04` Akun Karyawan & `A6-05` Pengaturan Toko ditambahkan di Batch 6)*
+- **Daftar Board & Wiring (`0 missing`):**
+  - `A5-01 — Dashboard KPI Operasional` (`24e0a147-b533-80e0-8009-0f7379f6c107`): masuk dari `09` (Staff) & `10` (Owner); 4 kartu KPI operasional (`Perlu Diproses`, `Ajuan Batal`, `Stok Menipis`, `Pesanan Selesai`), daftar stok menipis -> `A5-02`, antrean pesanan -> `A5-05`.
+
+## 🖼️ Prototype Manifest (Penpot — Batch 6: Akun Karyawan & Pengaturan Toko Owner)
+- **Page Penpot:** `v2 — Mode Admin` (`402 × 874 px`, Light Mode `#FFFFFF`, token `DESIGN.md`)
+- **Status Visual Contract Gate:** `✅ VISUAL CONTRACT: PASS`
+- **Daftar Board & Wiring (`0 missing`):**
+  - `A6-04 — Kelola Akun Karyawan (Owner)` (`24e0a147-b533-80e0-8009-0f751148e25c`): eksklusif `10` (Owner), search, peringatan cabut refresh token, daftar akun Staff + toggle Aktif/Nonaktif.
+  - `A6-05 — Pengaturan Toko & Ongkir (Owner)` (`24e0a147-b533-80e0-8009-0f7566880425`): eksklusif `10` (Owner), nama toko, WA bantuan, biaya kemasan protektif (`Rp15.000`), kecamatan asal RajaOngkir, alamat kios.
+
+

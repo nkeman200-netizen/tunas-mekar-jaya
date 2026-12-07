@@ -34,3 +34,15 @@
   1. `storefront_home_loaded.png`
   2. `storefront_explore_loaded.png`
   3. `storefront_product_detail_loaded.png`
+
+## 4. Prototype Manifest Penpot (`v2 — Customer App` — Baris 4 & 7)
+- **Nama *Page* Penpot:** `v2 — Customer App`
+- **Upgrade Board Eksisting (Baris 4):**
+  - `08a — Etalase: Beranda (Customer)` (sapaan, search bar, chip kategori, grid `Tanaman Populer` & `Rekomendasi Produk Pelengkap`)
+  - `08b — Etalase: Favorit (Customer)` (kartu daftar favorit vertikal + chip `[PROTOTYPE-ONLY] State Kosong`)
+- **Board Baru (Baris 7, `402 × 874 px`, *Satu Frame = Satu State*):**
+  - `B2-01a — Eksplorasi Katalog (Default)` & `B2-01b — Filter Katalog (Bottom Sheet)`
+  - `B2-02 — Detail Produk (Biologis, Rating & Pelengkap)`
+  - `B2-04 — Favorit (Kosong)`
+- **Play Flow & Cakupan Wiring:** Terhubung dalam `1. Customer App (Etalase, Auth, Akun)` (**29 kabel interaksi baru Batch 2**, `0 missing`).
+- **Status Visual Contract Gate:** `✅ VISUAL CONTRACT: PASS` *(Seluruh 7 layar Batch 2 diaudit via ekspor PNG Penpot).*

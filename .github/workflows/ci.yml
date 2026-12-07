@@ -1,0 +1,116 @@
+name: CI — Backend PHPUnit, Flutter Tests, & Docker Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend-phpunit:
+    name: Backend CI4 (PHP 8.2 + MySQL 8 + PHPUnit)
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+          MYSQL_DATABASE: tunas_mekar_jaya_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 --silent"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup PHP 8.2
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+          extensions: intl, mysqli, pdo_mysql, mbstring, gd, curl, openssl, zip
+          coverage: none
+
+      - name: Cache Composer packages
+        uses: actions/cache@v4
+        with:
+          path: backend/vendor
+          key: composer-${{ hashFiles('backend/composer.lock') }}
+          restore-keys: composer-
+
+      - name: Install Backend dependencies
+        working-directory: backend
+        run: composer install --no-interaction --prefer-dist
+
+      - name: Prepare CI testing environment
+        working-directory: backend
+        run: |
+          cp .env.example .env
+          mkdir -p writable/cache writable/logs writable/session writable/uploads writable/debugbar public/uploads
+
+      - name: Run PHPUnit Suite
+        working-directory: backend
+        env:
+          CI_ENVIRONMENT: testing
+          JWT_SECRET: "ci_testing_jwt_secret_key_minimal_64_characters_long_0123456789abcdef"
+          MAIL_DRIVER: log
+          FCM_DRIVER: "null"
+          MIDTRANS_IS_PRODUCTION: "false"
+          MIDTRANS_SERVER_KEY: "SB-Mid-server-ci-test-key"
+          MIDTRANS_CLIENT_KEY: "SB-Mid-client-ci-test-key"
+          RAJAONGKIR_API_KEY: "ci-test-rajaongkir-key"
+          SEED_DEFAULT_PASSWORD: "CiTestPassword123!"
+        run: vendor/bin/phpunit
+
+  mobile-flutter:
+    name: Mobile Flutter (Analyze + 338 Tests)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter (stable)
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install Flutter packages
+        working-directory: mobile
+        run: flutter pub get
+
+      - name: Run Flutter Analyze (0 issues gate)
+        working-directory: mobile
+        run: flutter analyze
+
+      - name: Run Full Flutter Test Suite
+        working-directory: mobile
+        run: flutter test
+
+  docker-build-check:
+    name: Docker Image Build Sanity (backend/Dockerfile)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build Backend Docker Image (no push)
+        uses: docker/build-push-action@v6
+        with:
+          context: ./backend
+          file: ./backend/Dockerfile
+          push: false
+          load: false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

@@ -1,0 +1,1491 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panduan Sistem & Alur Data — Tunas Mekar Jaya (v1.0.0)</title>
+  <style>
+    :root {
+      --bg: #FFFFFF;
+      --botanical: #F5F8F5;
+      --warm: #FAFAF8;
+      --border: #E5E5E5;
+      --ink: #20242A;
+      --muted: #666666;
+      --black: #000000;
+      --blue: #19499F;
+      --blue-bg: #EEF4FF;
+      --blue-bd: #B2DDFF;
+      --success: #067647;
+      --success-bg: #ECFDF3;
+      --success-bd: #ABEFC6;
+      --warn: #B54708;
+      --warn-bg: #FFFAEB;
+      --warn-bd: #FEDF89;
+      --danger: #B42318;
+      --danger-bg: #FEF3F2;
+      --danger-bd: #FECDCA;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --sidebar-w: 300px;
+      --header-h: 60px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+    button { font-family: inherit; cursor: pointer; }
+    button:focus-visible, a:focus-visible, input:focus-visible {
+      outline: 2px solid var(--blue);
+      outline-offset: 2px;
+    }
+
+    /* Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: var(--header-h);
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 20px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--botanical);
+      border: 1px solid var(--success-bd);
+      display: grid;
+      place-items: center;
+      color: var(--success);
+      flex: none;
+    }
+    .brand-title {
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: none;
+    }
+    .nav-pill {
+      height: 38px;
+      padding: 0 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .nav-pill:hover { background: var(--warm); }
+    .nav-pill.active {
+      background: var(--black);
+      color: var(--bg);
+      border-color: var(--black);
+    }
+    .menu-toggle {
+      display: none;
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Main Layout */
+    .layout {
+      display: grid;
+      grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+      min-height: calc(100vh - var(--header-h));
+    }
+
+    /* Sidebar */
+    .sidebar {
+      border-right: 1px solid var(--border);
+      background: var(--warm);
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - var(--header-h));
+      position: sticky;
+      top: var(--header-h);
+      overflow: hidden;
+    }
+    .sidebar-controls {
+      padding: 14px 14px 10px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .search-box svg {
+      position: absolute;
+      left: 10px;
+      color: var(--muted);
+      pointer-events: none;
+    }
+    .search-box input {
+      width: 100%;
+      height: 38px;
+      padding: 0 32px 0 34px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--warm);
+      font-size: 13px;
+      color: var(--ink);
+    }
+    .search-clear {
+      position: absolute;
+      right: 6px;
+      width: 24px;
+      height: 24px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      border-radius: 6px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .search-clear.show { display: inline-flex; }
+    .role-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .role-chip {
+      flex: none;
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .role-chip.active {
+      background: var(--black);
+      color: var(--bg);
+      border-color: var(--black);
+    }
+    .sidebar-list {
+      overflow-y: auto;
+      padding: 10px 10px 24px;
+      flex: 1;
+    }
+    .group-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      padding: 12px 10px 6px;
+    }
+    .feat-item {
+      width: 100%;
+      text-align: left;
+      border: 1px solid transparent;
+      background: transparent;
+      border-radius: var(--radius-sm);
+      padding: 9px 10px;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      color: var(--ink);
+      transition: background 0.12s, border-color 0.12s;
+    }
+    .feat-item:hover {
+      background: var(--bg);
+      border-color: var(--border);
+    }
+    .feat-item.active {
+      background: var(--bg);
+      border-color: var(--black);
+      box-shadow: inset 3px 0 0 var(--black);
+    }
+    .feat-item-title {
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+    .feat-item-meta {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .count-pill {
+      flex: none;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 99px;
+      background: var(--botanical);
+      border: 1px solid var(--border);
+      color: var(--ink);
+    }
+    .feat-item.active .count-pill {
+      background: var(--black);
+      color: var(--bg);
+      border-color: var(--black);
+    }
+
+    /* Content Area */
+    .main {
+      padding: 24px 28px 48px;
+      min-width: 0;
+      max-width: 1320px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--warm);
+      color: var(--ink);
+    }
+    .badge-guest { background: var(--warm); border-color: var(--border); color: var(--muted); }
+    .badge-customer { background: var(--success-bg); border-color: var(--success-bd); color: var(--success); }
+    .badge-staff { background: var(--blue-bg); border-color: var(--blue-bd); color: var(--blue); }
+    .badge-owner { background: var(--warn-bg); border-color: var(--warn-bd); color: var(--warn); }
+    .badge-system { background: var(--botanical); border-color: var(--success-bd); color: var(--ink); }
+    .badge-rule { background: var(--blue-bg); border-color: var(--blue-bd); color: var(--blue); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+    /* Overview View */
+    .hero {
+      background: var(--botanical);
+      border: 1px solid var(--success-bd);
+      border-radius: var(--radius-lg);
+      padding: 22px 24px;
+      margin-bottom: 22px;
+    }
+    .hero h1 {
+      margin: 0 0 6px;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .hero p {
+      margin: 0 0 14px;
+      color: var(--ink);
+      max-width: 78ch;
+    }
+    .stat-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .stat-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+      min-width: 145px;
+    }
+    .stat-box strong { display: block; font-size: 16px; color: var(--ink); }
+    .stat-box span { font-size: 11px; color: var(--muted); }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 24px 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* Interactive System Map */
+    .flow-map {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      overflow-x: auto;
+    }
+    .flow-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .flow-node {
+      border: 1px solid var(--border);
+      background: var(--warm);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      text-align: left;
+      min-width: 148px;
+      transition: border-color 0.15s, background 0.15s, transform 0.12s;
+    }
+    .flow-node:hover {
+      border-color: var(--blue);
+      background: var(--blue-bg);
+      transform: translateY(-1px);
+    }
+    .flow-node strong { display: block; font-size: 12px; color: var(--ink); }
+    .flow-node span { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .flow-arrow { color: var(--muted); font-weight: 700; font-size: 14px; }
+
+    /* Tours Grid */
+    .tours-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 14px;
+    }
+    .tour-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--bg);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .tour-card h3 { margin: 0; font-size: 14px; font-weight: 700; }
+    .tour-card p { margin: 0; font-size: 12.5px; color: var(--muted); }
+    .tour-steps {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: auto;
+    }
+    .tour-step-btn {
+      border: 1px solid var(--border);
+      background: var(--warm);
+      color: var(--ink);
+      border-radius: 6px;
+      padding: 5px 9px;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    .tour-step-btn:hover {
+      border-color: var(--black);
+      background: var(--black);
+      color: var(--bg);
+    }
+
+    /* Actors Grid */
+    .actors-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+    .actor-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      background: var(--bg);
+    }
+    .actor-card p { margin: 8px 0 0; font-size: 12.5px; color: var(--muted); }
+
+    /* Feature Detail Split View */
+    .feat-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+    .feat-header h1 {
+      margin: 6px 0 4px;
+      font-size: 21px;
+      font-weight: 700;
+    }
+    .feat-header p { margin: 0; color: var(--muted); font-size: 13.5px; }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+    .split-grid {
+      display: grid;
+      grid-template-columns: 360px minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    /* Left Panel: Phone Preview + State Switcher */
+    .preview-panel {
+      position: sticky;
+      top: calc(var(--header-h) + 18px);
+      background: var(--warm);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Accessible Scrollable Single-Row Tablist (Modern Web Guidance) */
+    .state-tablist {
+      display: flex;
+      overflow-x: auto;
+      gap: 4px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 2px;
+      scroll-snap-type: inline proximity;
+      scrollbar-width: none;
+    }
+    .state-tablist::-webkit-scrollbar { display: none; }
+    .state-tab {
+      position: relative;
+      flex: none;
+      scroll-snap-align: start;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 10px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      border-radius: 6px 6px 0 0;
+    }
+    .state-tab:hover { color: var(--ink); background: rgba(0,0,0,0.03); }
+    .state-tab[aria-selected="true"] {
+      color: var(--black);
+    }
+    /* Non-color indicator (WCAG 1.4.1) via border pseudo-element */
+    .state-tab[aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      inset: auto 4px 0 4px;
+      border-block-end: 3px solid var(--black);
+    }
+
+    .phone-frame {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 8px;
+      display: flex;
+      justify-content: center;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.05);
+    }
+    .phone-btn {
+      border: none;
+      background: transparent;
+      padding: 0;
+      border-radius: 12px;
+      overflow: hidden;
+      display: block;
+      width: 100%;
+    }
+    .phone-btn img {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 560px;
+      object-fit: contain;
+      border-radius: 12px;
+    }
+    .screen-caption {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+    .screen-caption-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .screen-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--blue);
+    }
+    .screen-caption p {
+      margin: 0;
+      font-size: 12px;
+      color: var(--ink);
+    }
+    .preview-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .ctrl-btn {
+      height: 36px;
+      padding: 0 11px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .ctrl-btn:hover:not(:disabled) { border-color: var(--black); }
+    .ctrl-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .ctrl-btn-primary {
+      background: var(--black);
+      color: var(--bg);
+      border-color: var(--black);
+    }
+
+    /* Right Panel: 3 Technical Blocks */
+    .detail-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .info-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+    }
+    .info-card.botanical {
+      background: var(--botanical);
+      border-color: var(--success-bd);
+    }
+    .info-card h2 {
+      margin: 0 0 10px;
+      font-size: 14.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .step-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--black);
+      color: var(--bg);
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-grid;
+      place-items: center;
+      flex: none;
+    }
+    .cap-list {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .why-text {
+      margin: 0 0 12px;
+      color: var(--ink);
+    }
+
+    /* Data Flow Pipeline */
+    .pipeline {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .pipe-step {
+      display: grid;
+      grid-template-columns: 148px minmax(0, 1fr);
+      gap: 10px;
+      align-items: baseline;
+      padding: 9px 12px;
+      background: var(--warm);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+    .pipe-actor {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--blue);
+    }
+    .pipe-action {
+      font-size: 12.5px;
+      color: var(--ink);
+    }
+    .tech-meta {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+    .meta-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .code-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .code-chip {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--warm);
+      border: 1px solid var(--border);
+      color: var(--ink);
+    }
+    .code-chip.db {
+      background: var(--botanical);
+      border-color: var(--success-bd);
+      color: var(--success);
+    }
+
+    /* Cross-Role Links */
+    .cross-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .cross-btn {
+      min-height: 40px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--blue-bd);
+      background: var(--blue-bg);
+      color: var(--blue);
+      font-size: 12.5px;
+      font-weight: 600;
+      text-align: left;
+    }
+    .cross-btn:hover {
+      background: var(--blue);
+      color: var(--bg);
+      border-color: var(--blue);
+    }
+
+    /* Bottom Feature Prev/Next */
+    .feat-footer {
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    /* Full 61 Gallery View */
+    .gallery-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+      gap: 14px;
+    }
+    .gal-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--bg);
+      padding: 10px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: border-color 0.15s, transform 0.12s;
+    }
+    .gal-card:hover {
+      border-color: var(--black);
+      transform: translateY(-2px);
+    }
+    .gal-card img {
+      width: 100%;
+      aspect-ratio: 402 / 874;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--warm);
+    }
+    .gal-card-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+    .gal-card-sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* Native Modal Dialog Lightbox (Modern Web Guidance) */
+    dialog#lightboxDialog {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 0;
+      max-width: min(92vw, 520px);
+      max-height: 92vh;
+      background: var(--bg);
+      color: var(--ink);
+      box-shadow: 0 24px 60px rgba(0,0,0,0.28);
+    }
+    dialog#lightboxDialog::backdrop {
+      background: rgba(15, 23, 42, 0.58);
+      backdrop-filter: blur(2px);
+    }
+    .dlg-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .dlg-head h2 { margin: 0; font-size: 14px; font-weight: 700; }
+    .dlg-body {
+      padding: 14px 16px 16px;
+      overflow-y: auto;
+      max-height: calc(92vh - 60px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .dlg-body img {
+      width: 100%;
+      max-width: 402px;
+      height: auto;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+    }
+    .dlg-note {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin: 0;
+      text-align: center;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--black);
+      color: var(--bg);
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: opacity 0.18s, transform 0.18s;
+      z-index: 60;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* Responsive */
+    @media (max-width: 1040px) {
+      .split-grid { grid-template-columns: 1fr; }
+      .preview-panel { position: static; max-width: 420px; margin: 0 auto; width: 100%; }
+    }
+    @media (max-width: 820px) {
+      .layout { grid-template-columns: 1fr; }
+      .menu-toggle { display: inline-flex; }
+      .sidebar {
+        position: fixed;
+        top: var(--header-h);
+        left: 0;
+        width: min(86vw, 320px);
+        z-index: 50;
+        transform: translateX(-100%);
+        transition: transform 0.2s ease;
+        box-shadow: 8px 0 30px rgba(0,0,0,0.14);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .main { padding: 18px 16px 40px; }
+      .pipe-step { grid-template-columns: 1fr; gap: 3px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <button type="button" class="menu-toggle" id="menuToggle" aria-label="Buka daftar modul">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18"/><path d="M3 12h18"/><path d="M3 18h18"/></svg>
+      </button>
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+      </div>
+      <div>
+        <div class="brand-title">Tunas Mekar Jaya — Technical System Guide</div>
+        <div class="brand-sub tabular">v1.0.0 • 18 Modul Fitur • 61 Layar Asli Penpot (45 Customer + 16 Admin)</div>
+      </div>
+    </div>
+    <nav class="topbar-actions" aria-label="Mode tampilan panduan">
+      <button type="button" class="nav-pill active" id="btnOverview">Peta Besar</button>
+      <button type="button" class="nav-pill" id="btnGallery">Galeri 61 Layar</button>
+    </nav>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar" aria-label="Daftar modul sistem">
+      <div class="sidebar-controls">
+        <div class="search-box">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="search" id="searchInput" placeholder="Cari fitur, RULE, endpoint, layar..." aria-label="Cari fitur atau aturan bisnis" />
+          <button type="button" class="search-clear" id="searchClear" aria-label="Hapus pencarian">✕</button>
+        </div>
+        <div class="role-filters" id="roleFilters" role="group" aria-label="Filter berdasarkan peran">
+          <button type="button" class="role-chip active" data-role="ALL">Semua</button>
+          <button type="button" class="role-chip" data-role="Guest">Guest</button>
+          <button type="button" class="role-chip" data-role="Customer">Customer</button>
+          <button type="button" class="role-chip" data-role="Staff">Staff</button>
+          <button type="button" class="role-chip" data-role="Owner">Owner</button>
+        </div>
+      </div>
+      <div class="sidebar-list" id="sidebarList"></div>
+    </aside>
+
+    <main class="main" id="mainContent" tabindex="-1"></main>
+  </div>
+
+  <!-- Native Modal Lightbox with closedby="any" (Modern Web Guidance) -->
+  <dialog id="lightboxDialog" closedby="any" aria-labelledby="lightboxTitle">
+    <div class="dlg-head">
+      <h2 id="lightboxTitle">Pratinjau Layar</h2>
+      <form method="dialog">
+        <button type="submit" class="ctrl-btn" aria-label="Tutup pratinjau">Tutup ✕</button>
+      </form>
+    </div>
+    <div class="dlg-body">
+      <img id="lightboxImg" src="" alt="" />
+      <p class="dlg-note" id="lightboxNote"></p>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="./data.js"></script>
+  <script>
+    (function () {
+      const DATA = window.TMJ_GUIDE_DATA;
+      const state = {
+        view: "overview", // 'overview' | 'feature' | 'gallery'
+        roleFilter: "ALL",
+        query: "",
+        featureId: DATA.features[0].id,
+        screenId: DATA.features[0].screens[0].id,
+        galleryFilter: "ALL" // 'ALL' | 'CUSTOMER' | 'ADMIN'
+      };
+
+      const $sidebar = document.getElementById("sidebar");
+      const $sidebarList = document.getElementById("sidebarList");
+      const $main = document.getElementById("mainContent");
+      const $search = document.getElementById("searchInput");
+      const $searchClear = document.getElementById("searchClear");
+      const $btnOverview = document.getElementById("btnOverview");
+      const $btnGallery = document.getElementById("btnGallery");
+      const $menuToggle = document.getElementById("menuToggle");
+      const $dialog = document.getElementById("lightboxDialog");
+      const $dlgTitle = document.getElementById("lightboxTitle");
+      const $dlgImg = document.getElementById("lightboxImg");
+      const $dlgNote = document.getElementById("lightboxNote");
+      const $toast = document.getElementById("toast");
+
+      // Mandatory Safari fallback for <dialog closedby="any">
+      if (!("closedBy" in HTMLDialogElement.prototype)) {
+        $dialog.addEventListener("click", (event) => {
+          if (event.target !== $dialog) return;
+          const rect = $dialog.getBoundingClientRect();
+          const inside =
+            rect.top <= event.clientY &&
+            event.clientY <= rect.top + rect.height &&
+            rect.left <= event.clientX &&
+            event.clientX <= rect.left + rect.width;
+          if (!inside) $dialog.close();
+        });
+      }
+
+      function showToast(msg) {
+        $toast.textContent = msg;
+        $toast.classList.add("show");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => $toast.classList.remove("show"), 2000);
+      }
+
+      function esc(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function roleBadgeHtml(role) {
+        const cls = "badge-" + role.toLowerCase();
+        return `<span class="badge ${cls}">${esc(role)}</span>`;
+      }
+
+      function getFilteredFeatures() {
+        const q = state.query.trim().toLowerCase();
+        return DATA.features.filter((f) => {
+          if (state.roleFilter !== "ALL" && !f.roles.includes(state.roleFilter)) {
+            return false;
+          }
+          if (!q) return true;
+          const hay = [
+            f.title,
+            f.subtitle,
+            f.group,
+            f.why,
+            ...f.roles,
+            ...f.rules,
+            ...f.endpoints,
+            ...f.tables,
+            ...f.screens.map((s) => s.code + " " + s.label + " " + s.note)
+          ].join(" ").toLowerCase();
+          return hay.includes(q);
+        });
+      }
+
+      function renderSidebar() {
+        const list = getFilteredFeatures();
+        const groups = new Map();
+        for (const f of list) {
+          if (!groups.has(f.group)) groups.set(f.group, []);
+          groups.get(f.group).push(f);
+        }
+
+        if (list.length === 0) {
+          $sidebarList.innerHTML = `<div style="padding:18px 12px;color:var(--muted);font-size:12.5px;">Tidak ada modul yang cocok dengan pencarian <strong>"${esc(state.query)}"</strong>.</div>`;
+          return;
+        }
+
+        let html = "";
+        for (const [grp, items] of groups.entries()) {
+          html += `<div class="group-label">${esc(grp)}</div>`;
+          for (const f of items) {
+            const active = state.view === "feature" && state.featureId === f.id;
+            html += `
+              <button type="button" class="feat-item ${active ? "active" : ""}" data-feat="${esc(f.id)}" ${active ? 'aria-current="page"' : ""}>
+                <div>
+                  <div class="feat-item-title">${esc(f.title)}</div>
+                  <div class="feat-item-meta">${esc(f.roles.join(" • "))}</div>
+                </div>
+                <span class="count-pill tabular">${f.screens.length}</span>
+              </button>
+            `;
+          }
+        }
+        $sidebarList.innerHTML = html;
+
+        $sidebarList.querySelectorAll("[data-feat]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            openFeature(btn.dataset.feat);
+            $sidebar.classList.remove("open");
+          });
+        });
+      }
+
+      function renderOverview() {
+        const flowSteps = [
+          { feat: "guest-mode", scr: "c-07a", t: "1. Guest / Etalase", s: "Bebas lihat & cari" },
+          { feat: "product-detail", scr: "c-B2-02", t: "2. Detail Biologis", s: "Pot, daun, perawatan" },
+          { feat: "cart", scr: "c-B3-01a", t: "3. Keranjang Parsial", s: "Stok belum dikunci" },
+          { feat: "checkout", scr: "c-B3-02a", t: "4. Checkout 1 Layar", s: "Ekspedisi / Toko + Voucher" },
+          { feat: "payment", scr: "c-B3-04", t: "5. Midtrans Snap", s: "Timer 1 jam + Webhook" },
+          { feat: "admin-orders", scr: "a-A5-06", t: "6. Proses Admin", s: "Input resi / Siap Diambil" },
+          { feat: "orders-review", scr: "c-B4-04", t: "7. Selesai & Ulasan", s: "Bintang + maks 3 foto" }
+        ];
+
+        const actors = [
+          { role: "Guest", desc: "Akses baca publik ke Beranda, Eksplorasi/Filter, Detail Biologis, Ulasan, & Bantuan WA. Aksi transaksi otomatis diarahkan ke Login (RULE-10)." },
+          { role: "Customer", desc: "Profil, Buku Alamat Kecamatan, Favorit, Keranjang Parsial, Checkout 1 Layar, Midtrans Snap, Pesanan bertab, Batal/Refund, Beli Lagi, & Ulasan berfoto." },
+          { role: "Staff", desc: "Mode Admin terbatas 4 modul harian: Dashboard KPI, Katalog & Stok (Soft Delete), Pesanan Masuk + Resi, & pantau Ulasan read-only (RULE-11)." },
+          { role: "Owner", desc: "Seluruh akses Staff + 5 modul eksklusif: Persetujuan Batal & Refund, Voucher Diskon, Akun Karyawan, Pengaturan Toko/Ongkir, & Laporan Penjualan WIB." },
+          { role: "System", desc: "Otomasi Backend CI4: kunci stok FOR UPDATE, Webhook Midtrans SHA-512, Auto-Cancel 1 jam, cache wilayah RajaOngkir, agregasi rating, & push FCM." }
+        ];
+
+        $main.innerHTML = `
+          <section class="hero">
+            <div class="badge-row" style="margin-bottom:8px;">
+              <span class="badge badge-customer">Single-Store Florikultura</span>
+              <span class="badge badge-staff">1 APK Tunggal (Adaptif Role)</span>
+              <span class="badge badge-owner">Zero Client-Trust Backend</span>
+            </div>
+            <h1>Peta Sistem, User Flow & Alur Data — ${esc(DATA.meta.project)}</h1>
+            <p>${esc(DATA.meta.tagline)}. Panduan teknikal ini dirancang agar tim cepat memahami <strong>apa kapabilitas setiap fitur</strong>, <strong>latar belakang aturan bisnisnya (RULE-1 s.d. RULE-15)</strong>, dan <strong>bagaimana alur datanya berjalan</strong> — lengkap dengan seluruh <strong>${DATA.meta.totalScreens} foto layar asli Penpot</strong> yang dikelompokkan rapi per fitur.</p>
+            <div class="stat-strip tabular">
+              <div class="stat-box"><strong>18 Modul</strong><span>Terstruktur per peran</span></div>
+              <div class="stat-box"><strong>45 Layar</strong><span>v2 — Customer App</span></div>
+              <div class="stat-box"><strong>16 Layar</strong><span>v2 — Mode Admin</span></div>
+              <div class="stat-box"><strong>5 Aktor</strong><span>Guest, Customer, Staff, Owner, System</span></div>
+            </div>
+          </section>
+
+          <div class="section-title">
+            <span>Alur End-to-End Sistem (Klik kotak untuk langsung membuka modul)</span>
+          </div>
+          <div class="flow-map">
+            <div class="flow-row">
+              ${flowSteps.map((st, idx) => `
+                <button type="button" class="flow-node" data-jump-feat="${esc(st.feat)}" data-jump-scr="${esc(st.scr)}">
+                  <strong>${esc(st.t)}</strong>
+                  <span>${esc(st.s)}</span>
+                </button>
+                ${idx < flowSteps.length - 1 ? '<span class="flow-arrow" aria-hidden="true">→</span>' : ''}
+              `).join("")}
+            </div>
+          </div>
+
+          <div class="section-title">
+            <span>4 Cerita Lintas-Peran (Guided Tours — Mulai Dari Sini)</span>
+          </div>
+          <div class="tours-grid">
+            ${DATA.tours.map((tour) => `
+              <article class="tour-card">
+                <div class="badge-row">
+                  <span class="badge badge-rule">${esc(tour.code)}</span>
+                </div>
+                <h3>${esc(tour.title)}</h3>
+                <p>${esc(tour.summary)}</p>
+                <div class="tour-steps">
+                  ${tour.steps.map((s, i) => `
+                    <button type="button" class="tour-step-btn" data-jump-feat="${esc(s.featureId)}" data-jump-scr="${esc(s.screenId)}">
+                      ${i + 1}. ${esc(s.label)}
+                    </button>
+                  `).join("")}
+                </div>
+              </article>
+            `).join("")}
+          </div>
+
+          <div class="section-title">
+            <span>Peta 5 Aktor & Batas Kewenangan (RBAC)</span>
+          </div>
+          <div class="actors-grid">
+            ${actors.map((a) => `
+              <div class="actor-card">
+                ${roleBadgeHtml(a.role)}
+                <p>${esc(a.desc)}</p>
+              </div>
+            `).join("")}
+          </div>
+
+          <div class="section-title">
+            <span>Arsitektur Teknis Ringkas</span>
+          </div>
+          <div class="info-card">
+            <p style="margin:0 0 10px;color:var(--ink);"><strong>Stack Monorepo:</strong> ${esc(DATA.meta.stack)}</p>
+            <div class="pipeline" style="margin-bottom:0;">
+              <div class="pipe-step"><div class="pipe-actor">Client (Flutter)</div><div class="pipe-action">Feature-First Clean Architecture (BLoC/Cubit + Dio JWT Interceptor + GoRouter Role Guard + flutter_secure_storage).</div></div>
+              <div class="pipe-step"><div class="pipe-actor">API (CodeIgniter 4)</div><div class="pipe-action">REST JSON murni /api/v1/* terkunci di docs/api/openapi.json. Filters (Auth, Role, RateLimit) → Thin Controllers → Services (DB Transactions) → MySQL.</div></div>
+              <div class="pipe-step"><div class="pipe-actor">Integrasi Eksternal</div><div class="pipe-action">Midtrans Snap Sandbox (SHA-512 Webhook + 1h expiry), RajaOngkir Komerce V2 (cached di MySQL region_cache), FCM HTTP v1 (post-commit non-blocking), & WhatsApp Deep Link.</div></div>
+            </div>
+          </div>
+        `;
+
+        $main.querySelectorAll("[data-jump-feat]").forEach((el) => {
+          el.addEventListener("click", () => openFeature(el.dataset.jumpFeat, el.dataset.jumpScr));
+        });
+      }
+
+      function renderFeature() {
+        const featIdx = DATA.features.findIndex((f) => f.id === state.featureId);
+        const feat = DATA.features[featIdx] || DATA.features[0];
+        let scrIdx = feat.screens.findIndex((s) => s.id === state.screenId);
+        if (scrIdx < 0) {
+          scrIdx = 0;
+          state.screenId = feat.screens[0].id;
+        }
+        const scr = feat.screens[scrIdx];
+        const prevFeat = featIdx > 0 ? DATA.features[featIdx - 1] : null;
+        const nextFeat = featIdx < DATA.features.length - 1 ? DATA.features[featIdx + 1] : null;
+
+        $main.innerHTML = `
+          <div class="feat-header">
+            <div>
+              <div class="badge-row">
+                <span class="badge">${esc(feat.group)}</span>
+                ${feat.roles.map(roleBadgeHtml).join("")}
+                ${feat.rules.map((r) => `<span class="badge badge-rule">${esc(r)}</span>`).join("")}
+              </div>
+              <h1>${esc(feat.title)}</h1>
+              <p>${esc(feat.subtitle)}</p>
+            </div>
+            <div style="display:flex;gap:8px;flex:none;">
+              <button type="button" class="ctrl-btn" id="btnCopyLink">Salin Tautan Layar</button>
+            </div>
+          </div>
+
+          <div class="split-grid">
+            <section class="preview-panel" aria-label="Pratinjau foto layar Penpot">
+              <div class="state-tablist" role="tablist" aria-label="Variasi state layar ${esc(feat.title)}" id="stateTablist">
+                ${feat.screens.map((s, idx) => `
+                  <button
+                    type="button"
+                    role="tab"
+                    class="state-tab"
+                    id="tab-${esc(s.id)}"
+                    data-scr="${esc(s.id)}"
+                    aria-selected="${idx === scrIdx ? "true" : "false"}"
+                    tabindex="${idx === scrIdx ? "0" : "-1"}"
+                  >${esc(s.label)}</button>
+                `).join("")}
+              </div>
+
+              <div role="tabpanel" aria-labelledby="tab-${esc(scr.id)}">
+                <div class="phone-frame">
+                  <button type="button" class="phone-btn" id="btnZoomImg" aria-label="Perbesar foto layar ${esc(scr.code)} ${esc(scr.label)}">
+                    <img src="${esc(scr.img)}" alt="Layar Penpot ${esc(scr.code)} — ${esc(scr.label)}" loading="eager" />
+                  </button>
+                </div>
+
+                <div class="screen-caption" style="margin-top:10px;">
+                  <div class="screen-caption-top">
+                    <span class="screen-code tabular">Board ${esc(scr.code)} • ${scrIdx + 1}/${feat.screens.length}</span>
+                    <span style="font-size:11px;color:var(--muted);">Klik gambar untuk zoom</span>
+                  </div>
+                  <p>${esc(scr.note)}</p>
+                </div>
+              </div>
+
+              <div class="preview-controls">
+                <button type="button" class="ctrl-btn" id="btnPrevScr" ${scrIdx === 0 ? "disabled" : ""}>← State Sebelumnya</button>
+                <button type="button" class="ctrl-btn ctrl-btn-primary" id="btnZoom">Perbesar</button>
+                <button type="button" class="ctrl-btn" id="btnNextScr" ${scrIdx === feat.screens.length - 1 ? "disabled" : ""}>Berikutnya →</button>
+              </div>
+            </section>
+
+            <section class="detail-stack" aria-label="Penjelasan teknikal dan alur data">
+              <article class="info-card">
+                <h2><span class="step-num">1</span> Sistem Bisa Apa? (Kapabilitas Fitur)</h2>
+                <ul class="cap-list">
+                  ${feat.capabilities.map((c) => `<li>${esc(c)}</li>`).join("")}
+                </ul>
+              </article>
+
+              <article class="info-card botanical">
+                <h2><span class="step-num">2</span> Latar Belakang & Aturan Bisnis (The Why)</h2>
+                <p class="why-text">${esc(feat.why)}</p>
+                <div class="badge-row">
+                  ${feat.rules.map((r) => `<span class="badge badge-rule">${esc(r)}</span>`).join("")}
+                </div>
+              </article>
+
+              <article class="info-card">
+                <h2><span class="step-num">3</span> Alur Data di Balik Layar (UI → API → DB / 3rd Party)</h2>
+                <div class="pipeline">
+                  ${feat.dataFlow.map((step) => `
+                    <div class="pipe-step">
+                      <div class="pipe-actor">${esc(step.actor)}</div>
+                      <div class="pipe-action">${esc(step.action)}</div>
+                    </div>
+                  `).join("")}
+                </div>
+                <div class="tech-meta">
+                  <div>
+                    <div class="meta-label">Endpoint API (/api/v1)</div>
+                    <div class="code-chips">
+                      ${feat.endpoints.map((ep) => `<span class="code-chip">${esc(ep)}</span>`).join("")}
+                    </div>
+                  </div>
+                  <div>
+                    <div class="meta-label">Tabel MySQL Terkait</div>
+                    <div class="code-chips">
+                      ${feat.tables.map((tb) => `<span class="code-chip db">${esc(tb)}</span>`).join("")}
+                    </div>
+                  </div>
+                </div>
+              </article>
+
+              ${feat.crossLinks && feat.crossLinks.length ? `
+                <article class="info-card">
+                  <h2>Efek Lintas-Peran & Tautan Terkait</h2>
+                  <div class="cross-links">
+                    ${feat.crossLinks.map((cl) => `
+                      <button type="button" class="cross-btn" data-jump-feat="${esc(cl.featureId)}" data-jump-scr="${esc(cl.screenId)}">
+                        ${esc(cl.label)}
+                      </button>
+                    `).join("")}
+                  </div>
+                </article>
+              ` : ""}
+            </section>
+          </div>
+
+          <footer class="feat-footer">
+            ${prevFeat ? `<button type="button" class="ctrl-btn" data-jump-feat="${esc(prevFeat.id)}">← Modul: ${esc(prevFeat.title)}</button>` : "<span></span>"}
+            ${nextFeat ? `<button type="button" class="ctrl-btn ctrl-btn-primary" data-jump-feat="${esc(nextFeat.id)}">Modul Berikutnya: ${esc(nextFeat.title)} →</button>` : ""}
+          </footer>
+        `;
+
+        // Wire state tabs + keyboard ArrowLeft/ArrowRight/Home/End + scrollIntoView
+        const tablist = document.getElementById("stateTablist");
+        const tabs = Array.from(tablist.querySelectorAll('[role="tab"]'));
+        const activeTab = tabs[scrIdx];
+        if (activeTab) {
+          activeTab.scrollIntoView({ block: "nearest", inline: "nearest" });
+        }
+        tabs.forEach((tab, idx) => {
+          tab.addEventListener("click", () => openFeature(feat.id, tab.dataset.scr));
+          tab.addEventListener("keydown", (e) => {
+            let nextIdx = null;
+            if (e.key === "ArrowRight") nextIdx = (idx + 1) % tabs.length;
+            else if (e.key === "ArrowLeft") nextIdx = (idx - 1 + tabs.length) % tabs.length;
+            else if (e.key === "Home") nextIdx = 0;
+            else if (e.key === "End") nextIdx = tabs.length - 1;
+            if (nextIdx !== null) {
+              e.preventDefault();
+              openFeature(feat.id, tabs[nextIdx].dataset.scr);
+              const target = document.getElementById("tab-" + tabs[nextIdx].dataset.scr);
+              if (target) target.focus();
+            }
+          });
+        });
+
+        document.getElementById("btnPrevScr").addEventListener("click", () => {
+          if (scrIdx > 0) openFeature(feat.id, feat.screens[scrIdx - 1].id);
+        });
+        document.getElementById("btnNextScr").addEventListener("click", () => {
+          if (scrIdx < feat.screens.length - 1) openFeature(feat.id, feat.screens[scrIdx + 1].id);
+        });
+
+        function openZoom() {
+          $dlgTitle.textContent = `Board ${scr.code} — ${scr.label} (${feat.title})`;
+          $dlgImg.src = scr.img;
+          $dlgImg.alt = `Layar ${scr.code} ${scr.label}`;
+          $dlgNote.textContent = scr.note;
+          $dialog.showModal();
+        }
+        document.getElementById("btnZoom").addEventListener("click", openZoom);
+        document.getElementById("btnZoomImg").addEventListener("click", openZoom);
+
+        document.getElementById("btnCopyLink").addEventListener("click", () => {
+          const url = location.href;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(url).then(() => showToast("Tautan layar berhasil disalin!"));
+          } else {
+            showToast("Hash tautan: " + location.hash);
+          }
+        });
+
+        $main.querySelectorAll("[data-jump-feat]").forEach((el) => {
+          el.addEventListener("click", () => openFeature(el.dataset.jumpFeat, el.dataset.jumpScr || null));
+        });
+      }
+
+      function renderGallery() {
+        const all = [];
+        for (const f of DATA.features) {
+          for (const s of f.screens) {
+            const isAdmin = s.id.startsWith("a-");
+            if (state.galleryFilter === "CUSTOMER" && isAdmin) continue;
+            if (state.galleryFilter === "ADMIN" && !isAdmin) continue;
+            all.push({ feat: f, scr: s, isAdmin });
+          }
+        }
+
+        $main.innerHTML = `
+          <div class="gallery-toolbar">
+            <div>
+              <h1 style="margin:0 0 4px;font-size:20px;">Galeri Lengkap 61 Layar Penpot</h1>
+              <div style="font-size:13px;color:var(--muted);">Klik layar mana pun untuk langsung membuka penjelasan kapabilitas, aturan bisnis, & alur datanya.</div>
+            </div>
+            <div style="display:flex;gap:6px;" role="group" aria-label="Filter galeri">
+              <button type="button" class="nav-pill ${state.galleryFilter === "ALL" ? "active" : ""}" data-gf="ALL">Semua (61)</button>
+              <button type="button" class="nav-pill ${state.galleryFilter === "CUSTOMER" ? "active" : ""}" data-gf="CUSTOMER">Customer App (45)</button>
+              <button type="button" class="nav-pill ${state.galleryFilter === "ADMIN" ? "active" : ""}" data-gf="ADMIN">Mode Admin (16)</button>
+            </div>
+          </div>
+
+          <div class="gallery-grid">
+            ${all.map(({ feat, scr, isAdmin }) => `
+              <button type="button" class="gal-card" data-jump-feat="${esc(feat.id)}" data-jump-scr="${esc(scr.id)}">
+                <img src="${esc(scr.img)}" alt="${esc(scr.code)} ${esc(scr.label)}" loading="lazy" />
+                <div>
+                  <div class="badge-row" style="margin-bottom:4px;">
+                    <span class="screen-code tabular">${esc(scr.code)}</span>
+                    <span class="badge ${isAdmin ? "badge-owner" : "badge-customer"}">${isAdmin ? "Admin" : "Customer"}</span>
+                  </div>
+                  <div class="gal-card-title">${esc(scr.label)}</div>
+                  <div class="gal-card-sub">${esc(feat.title)}</div>
+                </div>
+              </button>
+            `).join("")}
+          </div>
+        `;
+
+        $main.querySelectorAll("[data-gf]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.galleryFilter = btn.dataset.gf;
+            renderGallery();
+          });
+        });
+        $main.querySelectorAll("[data-jump-feat]").forEach((el) => {
+          el.addEventListener("click", () => openFeature(el.dataset.jumpFeat, el.dataset.jumpScr));
+        });
+      }
+
+      function syncTopNav() {
+        $btnOverview.classList.toggle("active", state.view === "overview");
+        $btnGallery.classList.toggle("active", state.view === "gallery");
+      }
+
+      function updateHash() {
+        if (state.view === "overview") {
+          history.replaceState(null, "", "#overview");
+        } else if (state.view === "gallery") {
+          history.replaceState(null, "", "#gallery");
+        } else {
+          history.replaceState(null, "", `#feat=${encodeURIComponent(state.featureId)}&state=${encodeURIComponent(state.screenId)}`);
+        }
+      }
+
+      function render() {
+        syncTopNav();
+        renderSidebar();
+        if (state.view === "overview") renderOverview();
+        else if (state.view === "gallery") renderGallery();
+        else renderFeature();
+        updateHash();
+      }
+
+      function openFeature(featId, screenId = null) {
+        const feat = DATA.features.find((f) => f.id === featId) || DATA.features[0];
+        state.view = "feature";
+        state.featureId = feat.id;
+        state.screenId = screenId && feat.screens.some((s) => s.id === screenId) ? screenId : feat.screens[0].id;
+        render();
+        window.scrollTo({ top: 0, behavior: "instant" });
+      }
+
+      function parseHash() {
+        const h = location.hash.replace(/^#/, "");
+        if (!h || h === "overview") {
+          state.view = "overview";
+          return;
+        }
+        if (h === "gallery") {
+          state.view = "gallery";
+          return;
+        }
+        const params = new URLSearchParams(h);
+        const f = params.get("feat");
+        const s = params.get("state");
+        if (f && DATA.features.some((x) => x.id === f)) {
+          state.view = "feature";
+          state.featureId = f;
+          const featObj = DATA.features.find((x) => x.id === f);
+          state.screenId = s && featObj.screens.some((x) => x.id === s) ? s : featObj.screens[0].id;
+        }
+      }
+
+      // Events
+      $btnOverview.addEventListener("click", () => {
+        state.view = "overview";
+        render();
+        window.scrollTo({ top: 0, behavior: "instant" });
+      });
+      $btnGallery.addEventListener("click", () => {
+        state.view = "gallery";
+        render();
+        window.scrollTo({ top: 0, behavior: "instant" });
+      });
+      $menuToggle.addEventListener("click", () => {
+        $sidebar.classList.toggle("open");
+      });
+      $search.addEventListener("input", () => {
+        state.query = $search.value;
+        $searchClear.classList.toggle("show", state.query.length > 0);
+        renderSidebar();
+      });
+      $searchClear.addEventListener("click", () => {
+        $search.value = "";
+        state.query = "";
+        $searchClear.classList.remove("show");
+        renderSidebar();
+        $search.focus();
+      });
+      document.getElementById("roleFilters").querySelectorAll(".role-chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          state.roleFilter = chip.dataset.role;
+          document.getElementById("roleFilters").querySelectorAll(".role-chip").forEach((c) => {
+            c.classList.toggle("active", c === chip);
+          });
+          renderSidebar();
+        });
+      });
+
+      window.addEventListener("hashchange", () => {
+        parseHash();
+        render();
+        window.scrollTo({ top: 0, behavior: "instant" });
+      });
+
+      parseHash();
+      render();
+    })();
+  </script>
+</body>
+</html>

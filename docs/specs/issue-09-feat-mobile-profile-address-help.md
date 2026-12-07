@@ -101,6 +101,18 @@ flowchart LR
 4. **Visual Scope Lock:**
    - Dilarang menambah *badge* promosi palsu, emoji dekoratif, foto avatar upload (tidak ada endpoint upload avatar di `E1-S3a`), atau Dark Mode (`ThemeMode.light` terkunci).
 
+### C. Prototype Manifest Penpot (`v2 — Customer App` — Baris 5–6)
+- **Nama *Page* Penpot:** `v2 — Customer App` *(dilebur rapi ke alur utama Customer tanpa duplikasi layar hub)*
+- **Daftar *Board/Frame* (`402 × 874 px`, *Satu Frame = Satu State*):**
+  - `B1-01 — Edit Profil (Default)` *(terhubung dari `08d — Etalase: Akun (Customer)` ➔ `Row — Edit Profil (v2)`)*
+  - `B1-02a — Buku Alamat (Daftar Terisi)` & `B1-02b — Buku Alamat (Kosong)` *(terhubung dari `08d` ➔ `Row — Buku Alamat (v2)`)*
+  - `B1-03a — Tambah Alamat (Default)` & `B1-03b — Pemilih Wilayah (Bottom Sheet Kecamatan)`
+  - `B1-04 — Pusat Bantuan (WhatsApp & FAQ)` *(terhubung dari `08d` ➔ `Row — Pusat Bantuan (v2)`)*
+- **Daftar *Play Flow* & Cakupan Wiring:** Terhubung dalam `1. Customer App (Etalase, Auth, Akun)` (Start: `01 — Splash (Loading)`, **28 kabel baru** menyambungkan `08a`–`08d` dan `B1-01`–`B1-05b`, `0 missing`).
+- **Rekonsiliasi Konstanta Backend (`🟢 Verified`):** Kuota alamat `X / 10` (`MAX_ADDRESSES_PER_USER = 10`), batas teks `ContactValidators`, & 4 FAQ sesuai `HelpCenterPage`.
+- **Pengecualian Non-Kontrak (`[PROTOTYPE-ONLY]`):** Chip `[PROTOTYPE-ONLY] State Kosong` pada `B1-02a` khusus simulasi berpindah ke `B1-02b` di Penpot.
+- **Status Visual Contract Gate:** `✅ VISUAL CONTRACT: PASS` *(Seluruh frame diaudit via ekspor PNG Penpot, 0 tabrakan & 0 overflow).*
+
 ---
 
 ## 2. Peta Berkas Terdampak (*Blast Radius*)

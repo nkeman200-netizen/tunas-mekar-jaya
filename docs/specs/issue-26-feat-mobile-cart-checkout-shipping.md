@@ -36,3 +36,14 @@
    - Checkout submit -> `POST /api/v1/checkout`
 3. **5 State Wajib (`DESIGN.md`):** Default/Populated, Loading (progress + double-submit lock), Empty (keranjang kosong / alamat kosong), Error (retry / muat ulang ongkir / error banner), Focus/Disabled.
 4. **Visual Scope Lock:** Nol `Color(0xFF...)` hardcoded, `ThemeMode.light` terkunci, nol emoji/badge AI-Slop (`RULE-15`), `FontFeature.tabularFigures()` pada harga, touch target `>= 44 px`.
+
+## 🖼️ Prototype Manifest (Penpot — Batch 3)
+- **Page Penpot:** `v2 — Customer App` (`402 × 874 px`, Light Mode `#FFFFFF`, token `DESIGN.md`)
+- **Status Visual Contract Gate:** `✅ VISUAL CONTRACT: PASS` (Audit PNG via `penpot/export_shape` + inspeksi fisik `read_file`)
+- **Daftar Board & Wiring (`0 missing`):**
+  - `B3-01a — Keranjang Belanja (Checkbox Parsial)` (`24e0a147-b533-80e0-8009-0f6e255e2013`): masuk dari `08a` (`Ikon Keranjang`) & `B2-02` (`Btn + Keranjang`), terhubung ke `B3-01b` (`[PROTOTYPE-ONLY] Keranjang Kosong`) & `B3-02a` (`Checkout (2)`).
+  - `B3-01b — Keranjang Belanja (Kosong)` (`24e0a147-b533-80e0-8009-0f6e458c0923`): tombol `Lihat Katalog Tanaman` -> `B2-01a`, simulasi `Isi Keranjang` -> `B3-01a`.
+  - `B3-02a — Checkout 1 Layar (Ekspedisi & Voucher)` (`24e0a147-b533-80e0-8009-0f6e4f109cd8`): masuk dari `B3-01a` & `B2-02` (`Btn Beli Sekarang`), toggle `Ambil di Toko` -> `B3-02b`, `Ubah` alamat -> `B1-02a`, `Buat Pesanan` -> `B3-03`.
+  - `B3-02b — Checkout 1 Layar (Ambil di Toko Rp0)` (`24e0a147-b533-80e0-8009-0f6ea45cc619`): bebas ongkir & kemasan protektif `Rp0`, toggle `Pengiriman Ekspedisi` -> `B3-02a`, `Buat Pesanan` -> `B3-03`.
+  - `B3-03 — Pesanan Dibuat (Menunggu Pembayaran)` (`24e0a147-b533-80e0-8009-0f6ea9ca64f2`): stok terkunci + countdown 1 jam -> `B3-04` (`Bayar via Midtrans Snap`), `B3-05a` (`Periksa Status Pembayaran`), `08c` (`Lihat Pesanan Saya`), `08a` (`Kembali ke Beranda`).
+

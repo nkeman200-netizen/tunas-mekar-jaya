@@ -41,3 +41,10 @@
 ## 3. Rencana Strict TDD & 4-Tier Gate
 - **Red -> Green:** `admin_reports_fixtures.dart`, `admin_reports_models_and_repo_test.dart`, `owner_sales_report_cubit_test.dart`, `admin_owner_reports_page_test.dart`, & `admin_owner_reports_golden_test.dart` (`402×874 px` Light Mode + inspeksi fisik PNG).
 - **Gate:** `flutter analyze` (`0`), `flutter test` penuh, `flutter build apk --debug --android-skip-build-dependency-validation`, Golden PNG, & Adversarial Code Review `CLEAN`.
+
+## 🖼️ Prototype Manifest (Penpot — Batch 6: Laporan Penjualan Owner)
+- **Page Penpot:** `v2 — Mode Admin` (`402 × 874 px`, Light Mode `#FFFFFF`, token `DESIGN.md`)
+- **Status Visual Contract Gate:** `✅ VISUAL CONTRACT: PASS`
+- **Daftar Board & Wiring (`0 missing`):**
+  - `A6-06 — Laporan Penjualan & Ekspor (Owner)` (`24e0a147-b533-80e0-8009-0f7574a140db`): eksklusif `10` (Owner); 5 filter periode (`Hari Ini`, `7 Hari`, `30 Hari`, `Bulan Ini`, `Tanggal`), 4 kartu KPI omzet & pesanan bersih, ringkasan pembatalan/refund WIB, Top Produk Terlaris, & Tren Penjualan Harian.
+
