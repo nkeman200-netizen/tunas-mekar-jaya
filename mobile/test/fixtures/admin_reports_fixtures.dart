@@ -1,0 +1,92 @@
+class AdminReportsFixtures {
+  const AdminReportsFixtures._();
+
+  static const salesReportLoadedEnvelope = <String, dynamic>{
+    'status': 'success',
+    'message': 'Laporan ringkas penjualan berhasil dimuat.',
+    'data': {
+      'period': '30d',
+      'start_date': '2026-11-08',
+      'end_date': '2026-12-07',
+      'timezone': 'Asia/Jakarta',
+      'currency': 'IDR',
+      'summary': {
+        'total_gross_revenue': 1250000,
+        'total_net_revenue': 1050000,
+        'refunded_or_cancelled_amount': 150000,
+        'pending_refund_amount': 50000,
+        'completed_refund_amount': 100000,
+        'cancel_requested_amount': 50000,
+        'paid_orders_count': 10,
+        'net_orders_count': 7,
+        'completed_orders_count': 5,
+        'in_progress_orders_count': 2,
+        'cancel_requested_orders_count': 1,
+        'cancelled_or_refunded_orders_count': 2,
+        'average_order_value': 150000,
+        'total_product_subtotal': 920000,
+        'total_shipping_cost': 110000,
+        'total_protective_packaging_fee': 40000,
+        'total_voucher_discount': 20000,
+        'expedition_orders_count': 5,
+        'pickup_orders_count': 2,
+      },
+      'top_products': [
+        {
+          'product_id': 10,
+          'product_name': 'Monstera Deliciosa Variegata',
+          'product_slug': 'monstera-deliciosa-variegata',
+          'total_quantity': 6,
+          'total_revenue': 740000,
+          'orders_count': 4,
+        },
+        {
+          'product_id': 12,
+          'product_name': 'Pupuk Organik Cair 500ml',
+          'product_slug': 'pupuk-organik-cair',
+          'total_quantity': 5,
+          'total_revenue': 180000,
+          'orders_count': 3,
+        },
+      ],
+      'daily_breakdown': [
+        {'date': '2026-12-05', 'orders_count': 0, 'net_revenue': 0},
+        {'date': '2026-12-06', 'orders_count': 3, 'net_revenue': 450000},
+        {'date': '2026-12-07', 'orders_count': 4, 'net_revenue': 600000},
+      ],
+    },
+  };
+
+  static const salesReportEmptyData = <String, dynamic>{
+    'period': 'today',
+    'start_date': '2026-12-07',
+    'end_date': '2026-12-07',
+    'timezone': 'Asia/Jakarta',
+    'currency': 'IDR',
+    'summary': {
+      'total_gross_revenue': 0,
+      'total_net_revenue': 0,
+      'refunded_or_cancelled_amount': 0,
+      'pending_refund_amount': 0,
+      'completed_refund_amount': 0,
+      'cancel_requested_amount': 0,
+      'paid_orders_count': 0,
+      'net_orders_count': 0,
+      'completed_orders_count': 0,
+      'in_progress_orders_count': 0,
+      'cancel_requested_orders_count': 0,
+      'cancelled_or_refunded_orders_count': 0,
+      'average_order_value': 0,
+      'total_product_subtotal': 0,
+      'total_shipping_cost': 0,
+      'total_protective_packaging_fee': 0,
+      'total_voucher_discount': 0,
+      'expedition_orders_count': 0,
+      'pickup_orders_count': 0,
+    },
+    'top_products': <Map<String, dynamic>>[],
+    'daily_breakdown': [
+      {'date': '2026-12-07', 'orders_count': 0, 'net_revenue': 0},
+    ],
+  };
+}
