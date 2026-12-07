@@ -116,6 +116,10 @@
     {
       "name": "Reviews",
       "description": "Ulasan pembeli terverifikasi, foto testimoni, agregasi rating, & moderasi Owner (FR-27, RULE-13)"
+    },
+    {
+      "name": "Vouchers",
+      "description": "Manajemen voucher diskon non-stackable eksklusif Owner & validasi penerapan voucher pada Checkout (FR-28, RULE-14)"
     }
   ],
   "paths": {
@@ -7366,6 +7370,13 @@
                     "type": "string",
                     "nullable": true,
                     "maxLength": 255
+                  },
+                  "voucher_code": {
+                    "type": "string",
+                    "nullable": true,
+                    "minLength": 3,
+                    "maxLength": 40,
+                    "description": "Opsional maksimal 1 kode voucher (non-stackable) per transaksi Checkout"
                   }
                 }
               },
@@ -10045,6 +10056,511 @@
                         "self": {
                           "type": "string",
                           "example": "/api/v1/admin/owner/reviews/21/visibility"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequestError"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedError"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenError"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundError"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimitError"
+          }
+        }
+      }
+    },
+    "/api/v1/checkout/validate-voucher": {
+      "post": {
+        "tags": [
+          "Vouchers"
+        ],
+        "summary": "Validasi pratinjau kode voucher non-stackable pada Checkout 1 layar (Customer)",
+        "operationId": "validateCheckoutVoucher",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "code",
+                  "subtotal"
+                ],
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 40,
+                    "example": "PANEN10"
+                  },
+                  "subtotal": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000000,
+                    "example": 185000
+                  },
+                  "shipping_cost": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1000000000,
+                    "example": 0
+                  },
+                  "protective_packaging_fee": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1000000000,
+                    "example": 0
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Voucher valid dan estimasi potongan dihitung",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "data",
+                    "links"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Kode voucher valid dan siap diterapkan."
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/VoucherValidationResult"
+                    },
+                    "links": {
+                      "type": "object",
+                      "properties": {
+                        "self": {
+                          "type": "string",
+                          "example": "/api/v1/checkout/validate-voucher"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequestError"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedError"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenError"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundError"
+          },
+          "409": {
+            "$ref": "#/components/responses/ConflictError"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimitError"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/owner/vouchers": {
+      "get": {
+        "tags": [
+          "Vouchers"
+        ],
+        "summary": "Daftar kode voucher diskon (Eksklusif Owner)",
+        "operationId": "listOwnerVouchers",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "all",
+                "active",
+                "inactive",
+                "expired"
+              ],
+              "default": "all"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Daftar voucher terpaginasi berhasil diambil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "data",
+                    "meta",
+                    "links"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Daftar voucher diskon berhasil diambil."
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/VoucherOwnerDto"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/PaginationMeta"
+                    },
+                    "links": {
+                      "type": "object",
+                      "properties": {
+                        "self": {
+                          "type": "string",
+                          "example": "/api/v1/admin/owner/vouchers"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedError"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenError"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimitError"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Vouchers"
+        ],
+        "summary": "Buat kode voucher diskon baru (Eksklusif Owner)",
+        "operationId": "createOwnerVoucher",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VoucherUpsertInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Voucher baru berhasil dibuat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "data",
+                    "links"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Voucher diskon berhasil dibuat."
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/VoucherOwnerDto"
+                    },
+                    "links": {
+                      "type": "object",
+                      "properties": {
+                        "self": {
+                          "type": "string",
+                          "example": "/api/v1/admin/owner/vouchers/1"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequestError"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedError"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenError"
+          },
+          "409": {
+            "$ref": "#/components/responses/ConflictError"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimitError"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/owner/vouchers/{id}": {
+      "put": {
+        "tags": [
+          "Vouchers"
+        ],
+        "summary": "Perbarui voucher diskon (Eksklusif Owner)",
+        "operationId": "updateOwnerVoucher",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VoucherUpsertInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Voucher diskon berhasil diperbarui",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "data",
+                    "links"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Voucher diskon berhasil diperbarui."
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/VoucherOwnerDto"
+                    },
+                    "links": {
+                      "type": "object",
+                      "properties": {
+                        "self": {
+                          "type": "string",
+                          "example": "/api/v1/admin/owner/vouchers/1"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequestError"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedError"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenError"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundError"
+          },
+          "409": {
+            "$ref": "#/components/responses/ConflictError"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimitError"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/owner/vouchers/{id}/toggle": {
+      "patch": {
+        "tags": [
+          "Vouchers"
+        ],
+        "summary": "Aktifkan atau nonaktifkan kode voucher (Eksklusif Owner)",
+        "operationId": "toggleOwnerVoucher",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "is_active": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Status aktif voucher berhasil diubah",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "data",
+                    "links"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Voucher diskon berhasil dinonaktifkan."
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/VoucherOwnerDto"
+                    },
+                    "links": {
+                      "type": "object",
+                      "properties": {
+                        "self": {
+                          "type": "string",
+                          "example": "/api/v1/admin/owner/vouchers/1/toggle"
                         }
                       }
                     }
@@ -13212,6 +13728,263 @@
             "type": "string",
             "format": "date-time",
             "nullable": true
+          }
+        }
+      },
+      "VoucherUpsertInput": {
+        "type": "object",
+        "required": [
+          "code",
+          "name",
+          "discount_type",
+          "discount_value",
+          "quota",
+          "starts_at",
+          "expires_at"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 40,
+            "example": "PANEN10"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 120,
+            "example": "Diskon Panen 10%"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 255
+          },
+          "discount_type": {
+            "type": "string",
+            "enum": [
+              "fixed",
+              "percentage"
+            ]
+          },
+          "discount_value": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000000
+          },
+          "max_discount_amount": {
+            "type": "integer",
+            "nullable": true,
+            "minimum": 1000,
+            "maximum": 1000000000
+          },
+          "min_purchase": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000000,
+            "default": 0
+          },
+          "quota": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "starts_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "is_active": {
+            "type": "boolean",
+            "default": true
+          }
+        }
+      },
+      "VoucherOwnerDto": {
+        "type": "object",
+        "required": [
+          "id",
+          "code",
+          "name",
+          "discount_type",
+          "discount_value",
+          "min_purchase",
+          "quota",
+          "used_count",
+          "remaining_quota",
+          "starts_at",
+          "expires_at",
+          "is_active",
+          "is_expired"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "code": {
+            "type": "string",
+            "example": "PANEN10"
+          },
+          "name": {
+            "type": "string",
+            "example": "Diskon Panen 10%"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "discount_type": {
+            "type": "string",
+            "enum": [
+              "fixed",
+              "percentage"
+            ]
+          },
+          "discount_value": {
+            "type": "integer",
+            "example": 10
+          },
+          "max_discount_amount": {
+            "type": "integer",
+            "nullable": true,
+            "example": 25000
+          },
+          "min_purchase": {
+            "type": "integer",
+            "example": 50000
+          },
+          "quota": {
+            "type": "integer",
+            "example": 50
+          },
+          "used_count": {
+            "type": "integer",
+            "example": 3
+          },
+          "remaining_quota": {
+            "type": "integer",
+            "example": 47
+          },
+          "starts_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "is_active": {
+            "type": "boolean",
+            "example": true
+          },
+          "is_expired": {
+            "type": "boolean",
+            "example": false
+          },
+          "created_by": {
+            "type": "integer",
+            "nullable": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        }
+      },
+      "VoucherCustomerValidationDto": {
+        "type": "object",
+        "required": [
+          "code",
+          "name",
+          "discount_type",
+          "discount_value",
+          "min_purchase",
+          "expires_at"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "example": "PANEN10"
+          },
+          "name": {
+            "type": "string",
+            "example": "Diskon Panen 10%"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "discount_type": {
+            "type": "string",
+            "enum": [
+              "fixed",
+              "percentage"
+            ]
+          },
+          "discount_value": {
+            "type": "integer",
+            "example": 10
+          },
+          "max_discount_amount": {
+            "type": "integer",
+            "nullable": true
+          },
+          "min_purchase": {
+            "type": "integer",
+            "example": 50000
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        }
+      },
+      "VoucherValidationResult": {
+        "type": "object",
+        "required": [
+          "valid",
+          "voucher",
+          "subtotal",
+          "discount_amount",
+          "estimated_total_before_discount",
+          "estimated_total_after_discount"
+        ],
+        "properties": {
+          "valid": {
+            "type": "boolean",
+            "example": true
+          },
+          "voucher": {
+            "$ref": "#/components/schemas/VoucherCustomerValidationDto"
+          },
+          "subtotal": {
+            "type": "integer",
+            "example": 185000
+          },
+          "discount_amount": {
+            "type": "integer",
+            "example": 18500
+          },
+          "estimated_total_before_discount": {
+            "type": "integer",
+            "example": 185000
+          },
+          "estimated_total_after_discount": {
+            "type": "integer",
+            "example": 166500
           }
         }
       }

@@ -8,6 +8,7 @@ use App\DTO\OrderDto;
 use App\Exceptions\ApiDomainException;
 use App\Services\Shipping\ShippingRateGatewayException;
 use App\Services\Shipping\ShippingRateGatewayInterface;
+use App\Services\Voucher\VoucherService;
 use CodeIgniter\Database\BaseConnection;
 use Config\Services;
 use DateTimeImmutable;
@@ -20,6 +21,8 @@ final class CheckoutService
 
     private ShippingRateGatewayInterface $shippingGateway;
 
+    private VoucherService $voucherService;
+
     /** @var BaseConnection<object, object> */
     private BaseConnection $db;
 
@@ -29,11 +32,13 @@ final class CheckoutService
     public function __construct(
         ?ShippingRateGatewayInterface $shippingGateway = null,
         ?BaseConnection $db = null,
+        ?VoucherService $voucherService = null,
     ) {
         /** @var BaseConnection<object, object> $conn */
         $conn                  = $db ?? db_connect();
         $this->shippingGateway = $shippingGateway ?? Services::shippingRateGateway();
         $this->db              = $conn;
+        $this->voucherService  = $voucherService ?? new VoucherService($conn);
     }
 
     /**
@@ -254,11 +259,28 @@ final class CheckoutService
                 );
             }
 
-            // Kurangi stok secara atomik
-            $nowUtc     = new DateTimeImmutable('now', new DateTimeZone('UTC'));
-            $nowSql     = $nowUtc->format('Y-m-d H:i:s');
-            $expiresSql = $nowUtc->modify('+' . self::PAYMENT_EXPIRY_SECONDS . ' seconds')->format('Y-m-d H:i:s');
+            // Validasi & kunci kuota voucher sebelum mengubah stok products (urutan lock: cart_items -> products -> vouchers)
+            $nowUtc         = new DateTimeImmutable('now', new DateTimeZone('UTC'));
+            $nowSql         = $nowUtc->format('Y-m-d H:i:s');
+            $expiresSql     = $nowUtc->modify('+' . self::PAYMENT_EXPIRY_SECONDS . ' seconds')->format('Y-m-d H:i:s');
+            $voucherId      = null;
+            $voucherCode    = null;
+            $discountAmount = 0;
 
+            $rawVoucherCode = $payload['voucher_code'] ?? null;
+            if (is_string($rawVoucherCode) && trim($rawVoucherCode) !== '') {
+                $reserved       = $this->voucherService->reserveVoucherForLockedOrder(
+                    $rawVoucherCode,
+                    $subtotal,
+                    $shippingCost + $totalProtectiveFee,
+                    $nowUtc,
+                );
+                $voucherId      = $reserved['voucher_id'];
+                $voucherCode    = $reserved['code'];
+                $discountAmount = $reserved['discount_amount'];
+            }
+
+            // Kurangi stok secara atomik
             foreach ($requestedQuantities as $pid => $qty) {
                 $this->db->query(
                     'UPDATE products SET stock = stock - ?, updated_at = ? WHERE id = ? AND stock >= ?',
@@ -269,7 +291,7 @@ final class CheckoutService
                 }
             }
 
-            $totalAmount = $subtotal + $shippingCost + $totalProtectiveFee;
+            $totalAmount = ($subtotal + $shippingCost + $totalProtectiveFee) - $discountAmount;
 
             $orderRow = [
                 'order_code'                => $this->generateOrderCode($nowUtc),
@@ -281,8 +303,9 @@ final class CheckoutService
                 'subtotal'                  => $subtotal,
                 'shipping_cost'             => $shippingCost,
                 'protective_packaging_fee'  => $totalProtectiveFee,
-                'discount_amount'           => 0,
-                'voucher_code'              => null,
+                'discount_amount'           => $discountAmount,
+                'voucher_code'              => $voucherCode,
+                'voucher_id'                => $voucherId,
                 'total_amount'              => $totalAmount,
                 'total_weight_grams'        => $totalWeightGrams,
                 'courier_code'              => $fulfillmentMethod === 'expedition' ? $courierCode : null,

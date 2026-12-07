@@ -7,6 +7,7 @@ namespace App\Controllers\Api\V1;
 use App\Controllers\BaseController;
 use App\Exceptions\ApiDomainException;
 use App\Services\CartService;
+use App\Services\Voucher\VoucherService;
 use App\Traits\ApiControllerSecurityTrait;
 use App\Traits\ApiResponseTrait;
 use App\Traits\JsonRequestValidationTrait;
@@ -68,10 +69,36 @@ final class CheckoutController extends BaseController
             }
         }
 
+        if (array_key_exists('voucher_codes', $raw)) {
+            throw new ApiDomainException(
+                'VALIDATION_ERROR',
+                'Hanya maksimal 1 kode voucher yang dapat digunakan dalam 1 transaksi (non-stackable).',
+                422,
+                ['voucher_code' => 'Voucher tidak dapat digabungkan (non-stackable).'],
+            );
+        }
+
+        $voucherCode = null;
+        if (array_key_exists('voucher_code', $raw) && $raw['voucher_code'] !== null) {
+            if (! is_string($raw['voucher_code'])) {
+                throw new ApiDomainException(
+                    'VALIDATION_ERROR',
+                    'Hanya maksimal 1 kode voucher berbentuk teks yang dapat digunakan.',
+                    422,
+                    ['voucher_code' => 'voucher_code harus berupa string tunggal atau null.'],
+                );
+            }
+            $trimmedVoucher = trim($raw['voucher_code']);
+            if ($trimmedVoucher !== '') {
+                $voucherCode = Services::voucherService()->normalizeAndValidateCode($trimmedVoucher);
+            }
+        }
+
         $payload = [
             'mode'               => $mode,
             'fulfillment_method' => $fulfillment,
             'handling_notes'     => $handlingNotes,
+            'voucher_code'       => $voucherCode,
         ];
 
         if ($mode === 'cart') {

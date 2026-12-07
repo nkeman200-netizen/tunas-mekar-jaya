@@ -26,6 +26,7 @@ final class OrderModel extends Model
         'protective_packaging_fee',
         'discount_amount',
         'voucher_code',
+        'voucher_id',
         'total_amount',
         'total_weight_grams',
         'courier_code',
