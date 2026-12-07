@@ -76,5 +76,28 @@ void main() {
         equals('/splash'),
       );
     });
+
+    test('meloloskan rute dinamis productReviews dan customerWriteReview yang sah dan menolak ID tidak valid', () {
+      expect(
+        sanitizeCustomerRedirect(AppRoutes.productReviewsPath('monstera-deliciosa')),
+        equals('/products/monstera-deliciosa/reviews'),
+      );
+      expect(
+        sanitizeCustomerRedirect(AppRoutes.customerWriteReviewPath(50, 501)),
+        equals('/orders/50/items/501/review'),
+      );
+      expect(
+        sanitizeCustomerRedirect('/orders/0/items/501/review'),
+        equals(AppRoutes.home),
+      );
+      expect(
+        sanitizeCustomerRedirect('/orders/50/items/abc/review'),
+        equals(AppRoutes.home),
+      );
+      expect(
+        sanitizeCustomerRedirect('/products/monstera/reviews/extra'),
+        equals(AppRoutes.home),
+      );
+    });
   });
 }

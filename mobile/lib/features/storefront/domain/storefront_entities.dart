@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:tunas_mekar_jaya/features/reviews/domain/reviews_entities.dart';
 
 class StorefrontCategory extends Equatable {
   const StorefrontCategory({
@@ -57,6 +58,8 @@ class StorefrontProduct extends Equatable {
     required this.primaryImageUrl,
     required this.images,
     required this.isFavorited,
+    this.ratingAvg = 0.0,
+    this.reviewCount = 0,
   });
 
   final int id;
@@ -76,10 +79,17 @@ class StorefrontProduct extends Equatable {
   final String? primaryImageUrl;
   final List<StorefrontProductImage> images;
   final bool isFavorited;
+  final double ratingAvg;
+  final int reviewCount;
 
   bool get isOutOfStock => stock <= 0;
 
-  StorefrontProduct copyWith({bool? isFavorited}) => StorefrontProduct(
+  StorefrontProduct copyWith({
+    bool? isFavorited,
+    double? ratingAvg,
+    int? reviewCount,
+  }) =>
+      StorefrontProduct(
         id: id,
         categoryId: categoryId,
         categoryName: categoryName,
@@ -97,6 +107,8 @@ class StorefrontProduct extends Equatable {
         primaryImageUrl: primaryImageUrl,
         images: images,
         isFavorited: isFavorited ?? this.isFavorited,
+        ratingAvg: ratingAvg ?? this.ratingAvg,
+        reviewCount: reviewCount ?? this.reviewCount,
       );
 
   @override
@@ -118,6 +130,8 @@ class StorefrontProduct extends Equatable {
         primaryImageUrl,
         images,
         isFavorited,
+        ratingAvg,
+        reviewCount,
       ];
 }
 
@@ -126,24 +140,38 @@ class StorefrontProductDetail extends Equatable {
     required this.product,
     required this.favoriteCount,
     required this.relatedProducts,
+    this.ratingBreakdown = const {5: 0, 4: 0, 3: 0, 2: 0, 1: 0},
+    this.recentReviews = const [],
   });
 
   final StorefrontProduct product;
   final int favoriteCount;
   final List<StorefrontProduct> relatedProducts;
+  final Map<int, int> ratingBreakdown;
+  final List<PublicReviewItem> recentReviews;
 
   StorefrontProductDetail copyWith({
     StorefrontProduct? product,
     int? favoriteCount,
+    Map<int, int>? ratingBreakdown,
+    List<PublicReviewItem>? recentReviews,
   }) =>
       StorefrontProductDetail(
         product: product ?? this.product,
         favoriteCount: favoriteCount ?? this.favoriteCount,
         relatedProducts: relatedProducts,
+        ratingBreakdown: ratingBreakdown ?? this.ratingBreakdown,
+        recentReviews: recentReviews ?? this.recentReviews,
       );
 
   @override
-  List<Object?> get props => [product, favoriteCount, relatedProducts];
+  List<Object?> get props => [
+        product,
+        favoriteCount,
+        relatedProducts,
+        ratingBreakdown,
+        recentReviews,
+      ];
 }
 
 class StorefrontHighlights extends Equatable {

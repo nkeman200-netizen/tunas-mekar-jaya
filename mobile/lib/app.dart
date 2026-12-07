@@ -55,6 +55,11 @@ import 'package:tunas_mekar_jaya/features/payment/presentation/pages/payment_sna
 import 'package:tunas_mekar_jaya/features/profile/data/profile_remote_datasource.dart';
 import 'package:tunas_mekar_jaya/features/profile/data/profile_repository_impl.dart';
 import 'package:tunas_mekar_jaya/features/profile/domain/profile_repository.dart';
+import 'package:tunas_mekar_jaya/features/reviews/data/device_review_photo_picker_service.dart';
+import 'package:tunas_mekar_jaya/features/reviews/data/reviews_remote_datasource.dart';
+import 'package:tunas_mekar_jaya/features/reviews/data/reviews_repository_impl.dart';
+import 'package:tunas_mekar_jaya/features/reviews/domain/review_photo_picker_service.dart';
+import 'package:tunas_mekar_jaya/features/reviews/domain/reviews_repository.dart';
 import 'package:tunas_mekar_jaya/features/storefront/data/storefront_remote_datasource.dart';
 import 'package:tunas_mekar_jaya/features/storefront/data/storefront_repository_impl.dart';
 import 'package:tunas_mekar_jaya/features/storefront/domain/storefront_repository.dart';
@@ -78,6 +83,7 @@ class AppAuthDependencies {
     required this.paymentRepository,
     required this.ordersRepository,
     required this.notificationsRepository,
+    required this.reviewsRepository,
     required this.pushTokenProvider,
     required this.deviceTokenSyncCoordinator,
     required this.authSessionCubit,
@@ -99,6 +105,7 @@ class AppAuthDependencies {
   final PaymentRepository paymentRepository;
   final OrdersRepository ordersRepository;
   final NotificationsRepository notificationsRepository;
+  final ReviewsRepository reviewsRepository;
   final PushTokenProvider pushTokenProvider;
   final DeviceTokenSyncCoordinator deviceTokenSyncCoordinator;
   final AuthSessionCubit authSessionCubit;
@@ -204,6 +211,9 @@ class AppAuthDependencies {
         OrdersRemoteDatasource(dioClient.dio),
       ),
       notificationsRepository: notificationsRepo,
+      reviewsRepository: ReviewsRepositoryImpl(
+        ReviewsRemoteDatasource(dioClient.dio),
+      ),
       pushTokenProvider: pushTokenProvider,
       deviceTokenSyncCoordinator: deviceTokenSyncCoordinator,
       authSessionCubit: resolvedCubit,
@@ -237,6 +247,8 @@ class TunasMekarJayaApp extends StatefulWidget {
     this.paymentRepository,
     this.ordersRepository,
     this.notificationsRepository,
+    this.reviewsRepository,
+    this.reviewPhotoPickerService,
     this.pushTokenProvider,
     this.deviceTokenSyncCoordinator,
     this.snapWebViewBuilder,
@@ -262,6 +274,8 @@ class TunasMekarJayaApp extends StatefulWidget {
   final PaymentRepository? paymentRepository;
   final OrdersRepository? ordersRepository;
   final NotificationsRepository? notificationsRepository;
+  final ReviewsRepository? reviewsRepository;
+  final ReviewPhotoPickerService? reviewPhotoPickerService;
   final PushTokenProvider? pushTokenProvider;
   final DeviceTokenSyncCoordinator? deviceTokenSyncCoordinator;
   final SnapWebViewWidgetBuilder? snapWebViewBuilder;
@@ -299,6 +313,8 @@ class _TunasMekarJayaAppState extends State<TunasMekarJayaApp>
   late final PaymentRepository? _paymentRepository;
   late final OrdersRepository? _ordersRepository;
   late final NotificationsRepository? _notificationsRepository;
+  late final ReviewsRepository? _reviewsRepository;
+  late final ReviewPhotoPickerService _reviewPhotoPickerService;
   DeviceTokenSyncCoordinator? _deviceTokenSyncCoordinator;
   UnreadNotificationsCubit? _unreadNotificationsCubit;
   int? _lastSyncedSessionUserId;
@@ -323,6 +339,8 @@ class _TunasMekarJayaAppState extends State<TunasMekarJayaApp>
         widget.urlLauncherService ?? const PlatformUrlLauncherService();
     _imagePickerService =
         widget.productImagePickerService ?? DeviceProductImagePickerService();
+    _reviewPhotoPickerService =
+        widget.reviewPhotoPickerService ?? DeviceReviewPhotoPickerService();
 
     if (widget.authRepository == null) {
       final deps = AppAuthDependencies.create(
@@ -343,6 +361,7 @@ class _TunasMekarJayaAppState extends State<TunasMekarJayaApp>
       _ordersRepository = widget.ordersRepository ?? deps.ordersRepository;
       _notificationsRepository =
           widget.notificationsRepository ?? deps.notificationsRepository;
+      _reviewsRepository = widget.reviewsRepository ?? deps.reviewsRepository;
       _deviceTokenSyncCoordinator =
           widget.deviceTokenSyncCoordinator ?? deps.deviceTokenSyncCoordinator;
       _sessionCubit = deps.authSessionCubit;
@@ -362,6 +381,7 @@ class _TunasMekarJayaAppState extends State<TunasMekarJayaApp>
       _paymentRepository = widget.paymentRepository;
       _ordersRepository = widget.ordersRepository;
       _notificationsRepository = widget.notificationsRepository;
+      _reviewsRepository = widget.reviewsRepository;
       if (widget.deviceTokenSyncCoordinator != null) {
         _deviceTokenSyncCoordinator = widget.deviceTokenSyncCoordinator;
       } else if (_notificationsRepository != null) {
@@ -433,6 +453,8 @@ class _TunasMekarJayaAppState extends State<TunasMekarJayaApp>
       paymentRepository: _paymentRepository,
       ordersRepository: _ordersRepository,
       notificationsRepository: _notificationsRepository,
+      reviewsRepository: _reviewsRepository,
+      reviewPhotoPickerService: _reviewPhotoPickerService,
       unreadNotificationsCubit: _unreadNotificationsCubit,
       customerOrdersRefreshSignal: _customerOrdersRefreshSignal,
       adminOrdersRefreshSignal: _adminOrdersRefreshSignal,

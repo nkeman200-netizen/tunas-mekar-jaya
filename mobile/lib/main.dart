@@ -16,6 +16,7 @@ void main() {
       paymentRepository: deps.paymentRepository,
       ordersRepository: deps.ordersRepository,
       notificationsRepository: deps.notificationsRepository,
+      reviewsRepository: deps.reviewsRepository,
       pushTokenProvider: deps.pushTokenProvider,
       deviceTokenSyncCoordinator: deps.deviceTokenSyncCoordinator,
       tokenStorage: deps.tokenStorage,

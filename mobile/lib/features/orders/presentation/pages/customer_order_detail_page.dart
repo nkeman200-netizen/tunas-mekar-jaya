@@ -16,6 +16,7 @@ class CustomerOrderDetailPage extends StatelessWidget {
     required this.onPayOrder,
     this.onBuyAgainSuccess,
     this.onOrderUpdated,
+    this.onWriteReview,
     super.key,
   });
 
@@ -23,6 +24,8 @@ class CustomerOrderDetailPage extends StatelessWidget {
   final ValueChanged<OrderSummary> onPayOrder;
   final ValueChanged<BuyAgainResult>? onBuyAgainSuccess;
   final VoidCallback? onOrderUpdated;
+  final Future<bool?> Function(OrderSummary order, OrderItemSummary item)?
+      onWriteReview;
 
   Future<void> _confirmReceived(
     BuildContext context,
@@ -129,7 +132,21 @@ class CustomerOrderDetailPage extends StatelessWidget {
                           const SizedBox(height: AppSpacing.smMd),
                           OrderDetailShippingSection(order: order),
                           const SizedBox(height: AppSpacing.smMd),
-                          OrderDetailItemsAndCostSection(order: order),
+                          OrderDetailItemsAndCostSection(
+                            order: order,
+                            onWriteReview: onWriteReview == null
+                                ? null
+                                : (item) async {
+                                    final saved =
+                                        await onWriteReview!(order, item);
+                                    if (saved == true && context.mounted) {
+                                      await context
+                                          .read<CustomerOrderDetailCubit>()
+                                          .loadDetail(showLoading: false);
+                                      onOrderUpdated?.call();
+                                    }
+                                  },
+                          ),
                         ],
                       ),
                     ),
