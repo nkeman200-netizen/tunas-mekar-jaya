@@ -1,7 +1,7 @@
-# [TECH SPEC] [FEAT] Issue #43: Backend API Device Token FCM, Push Notification Real-Time, & Kotak Masuk Notifikasi (`E3-S1a`)
-- **Target GitHub Issue:** `#43`
-- **Branch Terkait:** `feature/issue-43-backend-fcm-notifications-inbox`
-- **Traceability (`PRD.md`):** `[Covers: FR-26, RULE-11]`
-- **Arsip Permanen:** `docs/specs/issue-43-feat-backend-fcm-notifications-inbox.md`
+# [TECH SPEC] [FEAT] Issue #45: Mobile Flutter Sinkronisasi Device Token FCM, Badge App Bar, Notification Inbox, & Deep-Link Navigasi (`E3-S1b`)
+- **Target GitHub Issue:** `#45`
+- **Branch Terkait:** `feature/issue-45-mobile-fcm-notifications-inbox`
+- **Traceability (`PRD.md`):** `[Covers: FR-26, RULE-10, RULE-11, RULE-15]`
+- **Arsip Permanen:** `docs/specs/issue-45-feat-mobile-fcm-notifications-inbox.md`
 
-Revisi pasca Adversarial Plan Review (`C1`–`C3`, `W1`–`W4`, `N1`) telah diterapkan di arsip permanen (`docs/specs/issue-43-feat-backend-fcm-notifications-inbox.md`): hook post-commit eksplisit di jalur 409/commit, batas 10 token aktif + timeout HTTP, `INSERT IGNORE` + `affectedRows === 1` sebelum push, pencabutan token pasca-revokasi sesi, envelope `respondPaginated()`, serta backward-compatible service constructors.
+Revisi pasca Adversarial Plan Review (`F1`–`F7`) diterapkan: holder `beforeLogoutCallback` + timeout 3 detik pada `AuthSessionCubit.logout()`, `_seq` guard & 15s cooldown `UnreadNotificationsCubit`, token sync deduplication, whitelist kanonik `resolveNotificationTargetRoute()`, kebijakan tab *Belum Dibaca*, skeleton `surfaceWarmPaper`, serta langkah implementasi *Bottom-Up*.

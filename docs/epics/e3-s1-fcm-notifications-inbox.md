@@ -1,7 +1,7 @@
 ---
 epic_name: "E3-S1: Push Notification Real-Time (FCM) & Kotak Masuk Notifikasi"
 created_at: "2026-12-07"
-status: "IN_PROGRESS"
+status: "COMPLETED"
 milestone: "Epik 3: Pengayaan Etalase, Eksplorasi Fitur & Rilis"
 ---
 
@@ -18,8 +18,9 @@ milestone: "Epik 3: Pengayaan Etalase, Eksplorasi Fitur & Rilis"
 
 ## 3. Master Checklist Pelaksanaan
 - [x] **Fase 1 (`E3-S1a`):** Backend API Device Token FCM, Notification Inbox, & Hook Post-Commit (`backend/`) — **Status: Selesai (Issue #43)**
-- [ ] **Fase 2 (`E3-S1b`):** Mobile Flutter Device Token Sync, AppBar Badge, Notification Inbox, & Deep-Link Navigasi (`mobile/`) — **Status: Backlog**
+- [x] **Fase 2 (`E3-S1b`):** Mobile Flutter Device Token Sync, AppBar Badge, Notification Inbox, & Deep-Link Navigasi (`mobile/`) — **Status: Selesai (Issue #45)**
 
 ## 4. Log Perjalanan, Utang Teknis, & Keputusan Penting
 - **[2026-12-07] Inisiasi Epik (`E3-S1`):** Issue #43 diterbitkan untuk Fase 1 Backend (`E3-S1a`). Ditemukan di repositori bahwa `backend/writable/secrets/firebase-service-account.json` tersedia, sedangkan `mobile/android/app/google-services.json` belum ada; arsitektur Mobile akan memakai abstraksi `PushMessagingService` dengan *graceful fallback*.
 - **[2026-12-07] Selesai Fase 1 (`E3-S1a` / Issue #43):** Migrasi `fcm_tokens` & `notifications`, `FcmGatewayInterface` (`FirebaseFcmHttpV1Gateway` + `NullFcmGateway` fail-closed + `FakeFcmGateway`), 6 endpoint REST API (`/device-tokens` & `/notifications*`), deduplikasi `INSERT IGNORE`, batas 10 token aktif, revokasi token saat mutasi keamanan sesi, hook post-commit non-blocking di 4 service order, & kontrak `docs/api/openapi.json` (`0 Errors`, `0 Breaking Changes`). Lulus `145/145` PHPUnit (`1712` assertions) dan Adversarial Code Review `CLEAN`. Siap masuk Fase 2 (`E3-S1b`).
+- **[2026-12-07] Selesai Fase 2 (`E3-S1b` / Issue #45):** Abstraksi `PushTokenProvider` (`NoopPushTokenProvider` + `DeviceTokenSyncCoordinator` non-blocking `[ADR-2026-12-07-G]`), `UnreadNotificationsCubit` (badge `99+`, sequence guard, cooldown resume 15 detik), `NotificationsInboxCubit` & `NotificationsInboxPage` (5 UI states, filter chip `Semua`/`Belum Dibaca`, `Tandai Semua`, paginasi + deduplikasi), `resolveNotificationTargetRoute()` role-scoped deep-link whitelist (`Customer`/`Staff`/`Owner`), AppBar badge pada `CustomerShellPage` & `AdminShellPage`, serta routing `/notifications`. Lulus `flutter analyze` (`0 issues`), `flutter test` (`289/289` tests termasuk Golden PNG `402×874`), Tier 3 APK build, dan Adversarial Code Review `CLEAN`. **Epik E3-S1 tuntas.**

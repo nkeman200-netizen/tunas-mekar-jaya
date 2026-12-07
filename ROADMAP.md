@@ -65,9 +65,9 @@
 
 ## 🚀 Epik 3: Pengayaan Etalase, Eksplorasi Fitur & Rilis (`/ship`)
 
-- [ ] **E3-S1** `[P]` *(Depends: E2-S7 — Dipecah 2 sub-tiket; lihat [Prasasti Epik E3-S1](./docs/epics/e3-s1-fcm-notifications-inbox.md))* **[Covers: FR-26]** — **Push Notification Real-Time (FCM) & Kotak Masuk Notifikasi:** Registrasi *device token* perangkat, pengiriman notifikasi FCM otomatis setiap status bayar/kirim/siap ambil/batal/refund berubah, serta layar *Notification Inbox*.
+- [x] **E3-S1** `[P]` *(Depends: E2-S7 — Dipecah 2 sub-tiket; lihat [Prasasti Epik E3-S1](./docs/epics/e3-s1-fcm-notifications-inbox.md))* **[Covers: FR-26]** — **Push Notification Real-Time (FCM) & Kotak Masuk Notifikasi:** Registrasi *device token* perangkat, pengiriman notifikasi FCM otomatis setiap status bayar/kirim/siap ambil/batal/refund berubah, serta layar *Notification Inbox*.
   - [x] **E3-S1a** *(Backend + `FcmGatewayInterface` + OpenAPI)* — REST API Device Token FCM, Kotak Masuk Notifikasi, & Hook *Post-Commit* Transisi Pesanan. (Issue #43)
-  - [ ] **E3-S1b** *(Mobile Flutter — Depends: E3-S1a)* — Sinkronisasi Device Token, Badge Lonceng App Bar, Layar *Notification Inbox*, & Navigasi Detail Pesanan. *(Backlog)*
+  - [x] **E3-S1b** *(Mobile Flutter — Depends: E3-S1a)* — Sinkronisasi Device Token, Badge Lonceng App Bar, Layar *Notification Inbox*, & Navigasi Detail Pesanan. (Issue #45)
 - [ ] **E3-S2** `[P]` *(Depends: E2-S7)* **[Covers: FR-27, RULE-11, RULE-13]** — **Sistem Ulasan, Rating Bintang, Foto Testimoni & Moderasi (`Owner`):** Form *Tulis Ulasan* khusus pesanan `Selesai` (maks. 3 foto @2 MB + kompresi Flutter), agregasi rata-rata rating & daftar ulasan pada Katalog/Detail Produk, serta tombol *Sembunyikan (Moderasi)* eksklusif `Owner`.
 - [ ] **E3-S3** `[P]` *(Depends: E2-S5)* **[Covers: FR-28, RULE-11, RULE-14]** — **Voucher Diskon *Non-Stackable* & Rekomendasi Produk Pelengkap:** CRUD Voucher Diskon eksklusif `Owner`, validasi & penerapan maksimal 1 kode voucher pada Checkout 1 layar (sinkron `gross_amount` Midtrans), serta blok *Rekomendasi Produk Pelengkap* (pupuk/pot/sekategori) di Beranda & Detail Produk.
 - [ ] **E3-S4** `[P]` *(Depends: E2-S7)* **[Covers: FR-25, RULE-11]** — **Laporan Ringkas Penjualan (`Owner`):** Dashboard ringkasan omzet, total pesanan sukses, & filter periode khusus `Owner`.

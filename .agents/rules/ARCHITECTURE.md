@@ -56,6 +56,17 @@ Setiap keputusan arsitektur baru dicatat secara berurutan kronologis menggunakan
 
 <!-- ADR_LOG_START -->
 <!-- Catatan: Entri ADR baru ditambahkan tepat di bawah baris ini oleh tim saat evolusi sistem berlangsung. -->
+### [ADR-2026-12-07-G]: `PushTokenProvider` Graceful Fallback, Badge Global `UnreadNotificationsCubit`, & Role-Scoped `/notifications` Guard (`E3-S1b`)
+- **Status:** Disahkan
+- **Konteks & Masalah:** Di repositori mobile `mobile/android/app/google-services.json` belum tersedia; memaksakan inisialisasi `Firebase.initializeApp()` tanpa config native akan membuat aplikasi crash saat startup di emulator maupun menghambat debug build. Selain itu, backend `E3-S1a` mengirim notifikasi `cancellation_requested` kepada `Owner`, padahal `AppRouter::_guardRedirect` sebelumnya mengalihkan seluruh non-`/admin` dari user `Admin` balik ke `/admin`.
+- **Pilihan yang Dipertimbangkan:**
+  1. Memasang dependency `firebase_messaging` + `firebase_core` tanpa `google-services.json` vs membuat abstraksi `PushTokenProvider` (`NoopPushTokenProvider` fallback aman + sinkronisasi `DeviceTokenSyncCoordinator` saat login/refresh/before-logout) serta refresh *unread count* saat auth change & app resume.
+  2. Membuka rute `/notifications` untuk `Customer`, `Staff`, & `Owner` dengan `resolveNotificationTargetRoute()` whitelist berbasis role vs memisahkan halaman Inbox khusus Admin.
+- **Keputusan:** Memilih opsi (1b) dan (2a): `PushTokenProvider` + `DeviceTokenSyncCoordinator` (non-blocking sebelum logout via callback `onBeforeLogout` di `AuthSessionCubit`), `UnreadNotificationsCubit` opsional di `CustomerShellPage` & `AdminShellPage`, serta whitelist rute `/notifications` untuk semua user terautentikasi disertai sanitasi navigasi deep-link berbasis role (`Staff` diblokir dari `/admin/owner/cancellations`).
+- **Konsekuensi & Dampak:**
+  - *Positif:* Aplikasi & APK debug berjalan 100% stabil tanpa `google-services.json`, Inbox & badge lonceng bekerja *end-to-end* untuk `Customer` maupun `Owner`, dan `flutter test` bebas dari ketergantungan native Firebase channel.
+  - *Utang Teknis Sadar (Handoff `E3-S5` `/ship`):* Pemasangan plugin `firebase_messaging` + `google-services.json` asli dilakukan sekali saat packaging rilis bila Firebase Android project sudah dipasangkan ke `mobile/android/app/`.
+
 ### [ADR-2026-12-07-F]: `FcmGatewayInterface` (HTTP v1 + `NullFcmGateway` Fail-Closed), Deduplikasi Inbox `INSERT IGNORE`, & Batas 10 Token Aktif (`E3-S1a`)
 - **Status:** Disahkan
 - **Konteks & Masalah:** Fitur Push Notification FCM & Kotak Masuk Notifikasi (`E3-S1a`, Issue #43) harus mengirim notifikasi *real-time* pasca transisi status order tanpa memblokir atau menggagalkan transaksi database/webhook Midtrans, mencegah *fan-out DoS* dari registrasi ribuan token palsu, mencegah duplikasi notifikasi saat webhook & sync tiba bersamaan, serta mencegah kebocoran notifikasi pasca pencabutan sesi atau perpindahan akun di perangkat yang sama.

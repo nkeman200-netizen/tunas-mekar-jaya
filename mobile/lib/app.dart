@@ -39,6 +39,12 @@ import 'package:tunas_mekar_jaya/features/help/data/help_repository_impl.dart';
 import 'package:tunas_mekar_jaya/features/help/data/platform_url_launcher_service.dart';
 import 'package:tunas_mekar_jaya/features/help/domain/help_repository.dart';
 import 'package:tunas_mekar_jaya/features/help/domain/url_launcher_service.dart';
+import 'package:tunas_mekar_jaya/features/notifications/data/device_token_sync_coordinator.dart';
+import 'package:tunas_mekar_jaya/features/notifications/data/notifications_remote_datasource.dart';
+import 'package:tunas_mekar_jaya/features/notifications/data/notifications_repository_impl.dart';
+import 'package:tunas_mekar_jaya/features/notifications/domain/notifications_repository.dart';
+import 'package:tunas_mekar_jaya/features/notifications/domain/push_token_provider.dart';
+import 'package:tunas_mekar_jaya/features/notifications/presentation/cubit/unread_notifications_cubit.dart';
 import 'package:tunas_mekar_jaya/features/orders/data/orders_remote_datasource.dart';
 import 'package:tunas_mekar_jaya/features/orders/data/orders_repository_impl.dart';
 import 'package:tunas_mekar_jaya/features/orders/domain/orders_repository.dart';
@@ -71,6 +77,9 @@ class AppAuthDependencies {
     required this.cartCheckoutRepository,
     required this.paymentRepository,
     required this.ordersRepository,
+    required this.notificationsRepository,
+    required this.pushTokenProvider,
+    required this.deviceTokenSyncCoordinator,
     required this.authSessionCubit,
   });
 
@@ -89,6 +98,9 @@ class AppAuthDependencies {
   final CartCheckoutRepository cartCheckoutRepository;
   final PaymentRepository paymentRepository;
   final OrdersRepository ordersRepository;
+  final NotificationsRepository notificationsRepository;
+  final PushTokenProvider pushTokenProvider;
+  final DeviceTokenSyncCoordinator deviceTokenSyncCoordinator;
   final AuthSessionCubit authSessionCubit;
 
   static ({DioClient dioClient, Dio refreshDio}) createAuthenticatedDio({
@@ -136,14 +148,26 @@ class AppAuthDependencies {
       ),
       tokenStorage: resolvedStorage,
     );
+    Future<void> Function()? beforeLogoutCallback;
     final resolvedCubit = authSessionCubit ??
         AuthSessionCubit(
           repository: authRepo,
           tokenStorage: resolvedStorage,
           sessionExpiryNotifier: resolvedNotifier,
+          onBeforeLogout: () async => await beforeLogoutCallback?.call(),
           minSplashDuration: minSplashDuration,
         );
     cubitHolder = resolvedCubit;
+
+    final notificationsRepo = NotificationsRepositoryImpl(
+      NotificationsRemoteDatasource(dioClient.dio),
+    );
+    const pushTokenProvider = NoopPushTokenProvider();
+    final deviceTokenSyncCoordinator = DeviceTokenSyncCoordinator(
+      repository: notificationsRepo,
+      tokenProvider: pushTokenProvider,
+    );
+    beforeLogoutCallback = deviceTokenSyncCoordinator.deactivateBeforeLogout;
 
     return AppAuthDependencies._(
       dioClient: dioClient,
@@ -179,6 +203,9 @@ class AppAuthDependencies {
       ordersRepository: OrdersRepositoryImpl(
         OrdersRemoteDatasource(dioClient.dio),
       ),
+      notificationsRepository: notificationsRepo,
+      pushTokenProvider: pushTokenProvider,
+      deviceTokenSyncCoordinator: deviceTokenSyncCoordinator,
       authSessionCubit: resolvedCubit,
     );
   }
@@ -187,6 +214,7 @@ class AppAuthDependencies {
     required bool closeSessionCubit,
     required bool disposeNotifier,
   }) async {
+    await deviceTokenSyncCoordinator.dispose();
     dioClient.dio.close();
     refreshDio.close();
     if (closeSessionCubit) {
@@ -208,6 +236,9 @@ class TunasMekarJayaApp extends StatefulWidget {
     this.cartCheckoutRepository,
     this.paymentRepository,
     this.ordersRepository,
+    this.notificationsRepository,
+    this.pushTokenProvider,
+    this.deviceTokenSyncCoordinator,
     this.snapWebViewBuilder,
     this.tokenStorage,
     this.sessionExpiryNotifier,
@@ -230,6 +261,9 @@ class TunasMekarJayaApp extends StatefulWidget {
   final CartCheckoutRepository? cartCheckoutRepository;
   final PaymentRepository? paymentRepository;
   final OrdersRepository? ordersRepository;
+  final NotificationsRepository? notificationsRepository;
+  final PushTokenProvider? pushTokenProvider;
+  final DeviceTokenSyncCoordinator? deviceTokenSyncCoordinator;
   final SnapWebViewWidgetBuilder? snapWebViewBuilder;
   final TokenStorage? tokenStorage;
   final SessionExpiryNotifier? sessionExpiryNotifier;
@@ -247,7 +281,8 @@ class TunasMekarJayaApp extends StatefulWidget {
   State<TunasMekarJayaApp> createState() => _TunasMekarJayaAppState();
 }
 
-class _TunasMekarJayaAppState extends State<TunasMekarJayaApp> {
+class _TunasMekarJayaAppState extends State<TunasMekarJayaApp>
+    with WidgetsBindingObserver {
   final GlobalKey<ScaffoldMessengerState> _scaffoldMessengerKey =
       GlobalKey<ScaffoldMessengerState>();
 
@@ -256,12 +291,17 @@ class _TunasMekarJayaAppState extends State<TunasMekarJayaApp> {
   Dio? _ownedFallbackRefreshDio;
   SessionExpiryNotifier? _ownedExpiryNotifier;
   AuthSessionCubit? _ownedSessionCubit;
+  DeviceTokenSyncCoordinator? _ownedDeviceTokenCoordinator;
   late final AuthRepository _authRepository;
   late final AdminOpsRepository? _adminOpsRepository;
   late final StorefrontRepository? _storefrontRepository;
   late final CartCheckoutRepository? _cartCheckoutRepository;
   late final PaymentRepository? _paymentRepository;
   late final OrdersRepository? _ordersRepository;
+  late final NotificationsRepository? _notificationsRepository;
+  DeviceTokenSyncCoordinator? _deviceTokenSyncCoordinator;
+  UnreadNotificationsCubit? _unreadNotificationsCubit;
+  int? _lastSyncedSessionUserId;
   final ValueNotifier<int> _customerOrdersRefreshSignal = ValueNotifier<int>(0);
   final ValueNotifier<int> _adminOrdersRefreshSignal = ValueNotifier<int>(0);
   CartCubit? _cartCubit;
@@ -278,6 +318,7 @@ class _TunasMekarJayaAppState extends State<TunasMekarJayaApp> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _urlLauncherService =
         widget.urlLauncherService ?? const PlatformUrlLauncherService();
     _imagePickerService =
@@ -300,6 +341,10 @@ class _TunasMekarJayaAppState extends State<TunasMekarJayaApp> {
           widget.cartCheckoutRepository ?? deps.cartCheckoutRepository;
       _paymentRepository = widget.paymentRepository ?? deps.paymentRepository;
       _ordersRepository = widget.ordersRepository ?? deps.ordersRepository;
+      _notificationsRepository =
+          widget.notificationsRepository ?? deps.notificationsRepository;
+      _deviceTokenSyncCoordinator =
+          widget.deviceTokenSyncCoordinator ?? deps.deviceTokenSyncCoordinator;
       _sessionCubit = deps.authSessionCubit;
       _profileRepository = widget.profileRepository ?? deps.profileRepository;
       _addressRepository = widget.addressRepository ?? deps.addressRepository;
@@ -316,11 +361,23 @@ class _TunasMekarJayaAppState extends State<TunasMekarJayaApp> {
       _cartCheckoutRepository = widget.cartCheckoutRepository;
       _paymentRepository = widget.paymentRepository;
       _ordersRepository = widget.ordersRepository;
+      _notificationsRepository = widget.notificationsRepository;
+      if (widget.deviceTokenSyncCoordinator != null) {
+        _deviceTokenSyncCoordinator = widget.deviceTokenSyncCoordinator;
+      } else if (_notificationsRepository != null) {
+        _ownedDeviceTokenCoordinator = DeviceTokenSyncCoordinator(
+          repository: _notificationsRepository,
+          tokenProvider:
+              widget.pushTokenProvider ?? const NoopPushTokenProvider(),
+        );
+        _deviceTokenSyncCoordinator = _ownedDeviceTokenCoordinator;
+      }
       _sessionCubit = widget.authSessionCubit ??
           (_ownedSessionCubit = AuthSessionCubit(
             repository: _authRepository,
             tokenStorage: tokenStorage,
             sessionExpiryNotifier: expiryNotifier,
+            onBeforeLogout: _deviceTokenSyncCoordinator?.deactivateBeforeLogout,
             minSplashDuration: widget.minSplashDuration,
           ));
       final needsFallbackDio = widget.profileRepository == null ||
@@ -353,6 +410,10 @@ class _TunasMekarJayaAppState extends State<TunasMekarJayaApp> {
     if (_cartCheckoutRepository != null) {
       _cartCubit = CartCubit(_cartCheckoutRepository);
     }
+    if (_notificationsRepository != null) {
+      _unreadNotificationsCubit =
+          UnreadNotificationsCubit(_notificationsRepository);
+    }
 
     _refreshStream = GoRouterRefreshStream(_sessionCubit.stream);
     _router = AppRouter.create(
@@ -371,6 +432,8 @@ class _TunasMekarJayaAppState extends State<TunasMekarJayaApp> {
       cartCubit: _cartCubit,
       paymentRepository: _paymentRepository,
       ordersRepository: _ordersRepository,
+      notificationsRepository: _notificationsRepository,
+      unreadNotificationsCubit: _unreadNotificationsCubit,
       customerOrdersRefreshSignal: _customerOrdersRefreshSignal,
       adminOrdersRefreshSignal: _adminOrdersRefreshSignal,
       snapWebViewBuilder: widget.snapWebViewBuilder,
@@ -383,6 +446,18 @@ class _TunasMekarJayaAppState extends State<TunasMekarJayaApp> {
       unawaited(_sessionCubit.bootstrap());
     } else {
       _syncCartWithSession(_sessionCubit.state);
+      _syncNotificationsWithSession(_sessionCubit.state);
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      final session = _sessionCubit.state;
+      final unreadCubit = _unreadNotificationsCubit;
+      if (session is AuthSessionAuthenticated && unreadCubit != null) {
+        unawaited(unreadCubit.refreshIfDue(userId: session.user.id));
+      }
     }
   }
 
@@ -399,14 +474,42 @@ class _TunasMekarJayaAppState extends State<TunasMekarJayaApp> {
     }
   }
 
+  void _syncNotificationsWithSession(AuthSessionState state) {
+    final unreadCubit = _unreadNotificationsCubit;
+    final tokenCoordinator = _deviceTokenSyncCoordinator;
+    if (state is AuthSessionAuthenticated) {
+      final userId = state.user.id;
+      if (_lastSyncedSessionUserId != userId) {
+        _lastSyncedSessionUserId = userId;
+        if (unreadCubit != null) {
+          unawaited(unreadCubit.loadUnreadCount(userId: userId));
+        }
+        if (tokenCoordinator != null) {
+          unawaited(tokenCoordinator.syncForUser(userId: userId));
+        }
+      }
+    } else if (state is AuthSessionGuest) {
+      _lastSyncedSessionUserId = null;
+      unreadCubit?.reset();
+      tokenCoordinator?.clearSessionTracking();
+    }
+  }
+
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _router.dispose();
     _refreshStream.dispose();
     _customerOrdersRefreshSignal.dispose();
     _adminOrdersRefreshSignal.dispose();
     if (_cartCubit != null) {
       unawaited(_cartCubit!.close());
+    }
+    if (_unreadNotificationsCubit != null) {
+      unawaited(_unreadNotificationsCubit!.close());
+    }
+    if (_ownedDeviceTokenCoordinator != null) {
+      unawaited(_ownedDeviceTokenCoordinator!.dispose());
     }
     if (_ownedDependencies != null) {
       unawaited(
@@ -433,6 +536,7 @@ class _TunasMekarJayaAppState extends State<TunasMekarJayaApp> {
     final appShell = BlocListener<AuthSessionCubit, AuthSessionState>(
       listener: (_, state) {
         _syncCartWithSession(state);
+        _syncNotificationsWithSession(state);
         if (state is AuthSessionGuest &&
             state.notice != null &&
             state.notice!.trim().isNotEmpty) {
@@ -457,6 +561,10 @@ class _TunasMekarJayaAppState extends State<TunasMekarJayaApp> {
         BlocProvider<AuthSessionCubit>.value(value: _sessionCubit),
         if (_cartCubit != null)
           BlocProvider<CartCubit>.value(value: _cartCubit!),
+        if (_unreadNotificationsCubit != null)
+          BlocProvider<UnreadNotificationsCubit>.value(
+            value: _unreadNotificationsCubit!,
+          ),
       ],
       child: appShell,
     );
