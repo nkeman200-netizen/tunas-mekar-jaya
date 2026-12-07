@@ -22,6 +22,10 @@ use App\Services\JwtService;
 use App\Services\Mail\LogOtpMailer;
 use App\Services\Mail\OtpMailerInterface;
 use App\Services\Mail\SmtpOtpMailer;
+use App\Services\Notification\FcmGatewayInterface;
+use App\Services\Notification\FirebaseFcmHttpV1Gateway;
+use App\Services\Notification\NotificationService;
+use App\Services\Notification\NullFcmGateway;
 use App\Services\OrderAutoCancelService;
 use App\Services\OrderCancellationService;
 use App\Services\OrderPaymentService;
@@ -291,7 +295,7 @@ class Services extends BaseService
             return static::getSharedInstance('orderPaymentService');
         }
 
-        return new OrderPaymentService(static::midtransGateway());
+        return new OrderPaymentService(static::midtransGateway(), null, static::notificationService());
     }
 
     public static function midtransWebhookService(bool $getShared = true): MidtransWebhookService
@@ -318,7 +322,12 @@ class Services extends BaseService
             return static::getSharedInstance('orderTrackingService');
         }
 
-        return new OrderTrackingService(static::orderPaymentService(), static::cartService());
+        return new OrderTrackingService(
+            static::orderPaymentService(),
+            static::cartService(),
+            null,
+            static::notificationService(),
+        );
     }
 
     public static function adminOrderService(bool $getShared = true): AdminOrderService
@@ -327,7 +336,12 @@ class Services extends BaseService
             return static::getSharedInstance('adminOrderService');
         }
 
-        return new AdminOrderService(static::orderPaymentService(), static::orderAutoCancelService());
+        return new AdminOrderService(
+            static::orderPaymentService(),
+            static::orderAutoCancelService(),
+            null,
+            static::notificationService(),
+        );
     }
 
     public static function orderCancellationService(bool $getShared = true): OrderCancellationService
@@ -336,6 +350,48 @@ class Services extends BaseService
             return static::getSharedInstance('orderCancellationService');
         }
 
-        return new OrderCancellationService(static::orderPaymentService());
+        return new OrderCancellationService(
+            static::orderPaymentService(),
+            null,
+            static::notificationService(),
+        );
+    }
+
+    public static function fcmGateway(bool $getShared = true): FcmGatewayInterface
+    {
+        if ($getShared) {
+            return static::getSharedInstance('fcmGateway');
+        }
+
+        $defaultDriver = ENVIRONMENT === 'testing' ? 'null' : 'firebase';
+        $rawDriver     = trim((string) env('FCM_DRIVER', ''));
+        $driver        = strtolower($rawDriver !== '' ? $rawDriver : $defaultDriver);
+
+        if ($driver === 'null') {
+            if (ENVIRONMENT === 'production') {
+                throw new RuntimeException(
+                    'FCM_DRIVER=null tidak diizinkan pada environment production (fail-closed).'
+                );
+            }
+
+            return new NullFcmGateway(ENVIRONMENT);
+        }
+
+        if ($driver !== 'firebase') {
+            throw new RuntimeException(
+                "FCM_DRIVER '{$driver}' tidak didukung. Gunakan 'firebase' atau 'null' (khusus non-production)."
+            );
+        }
+
+        return new FirebaseFcmHttpV1Gateway();
+    }
+
+    public static function notificationService(bool $getShared = true): NotificationService
+    {
+        if ($getShared) {
+            return static::getSharedInstance('notificationService');
+        }
+
+        return new NotificationService(static::fcmGateway());
     }
 }

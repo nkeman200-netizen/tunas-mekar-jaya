@@ -35,6 +35,7 @@ trait AuthTestFixtureTrait
         'AUTH_LOGIN_MAX_ATTEMPTS',
         'AUTH_LOGIN_DECAY_SECONDS',
         'SEED_DEFAULT_PASSWORD',
+        'FCM_DRIVER',
     ];
 
     /** @var array<string, string|null> */
@@ -59,12 +60,15 @@ trait AuthTestFixtureTrait
         $this->setTestEnv('OTP_COOLDOWN_SECONDS', '60');
         $this->setTestEnv('AUTH_LOGIN_MAX_ATTEMPTS', '5');
         $this->setTestEnv('AUTH_LOGIN_DECAY_SECONDS', '900');
+        $this->setTestEnv('FCM_DRIVER', 'null');
         $this->setTestEnv('SEED_DEFAULT_PASSWORD', 'TunasMekarTest#2026!');
 
         Services::resetSingle('response');
         Services::resetSingle('authContext');
         Services::resetSingle('jwtService');
         Services::resetSingle('otpMailer');
+        Services::resetSingle('fcmGateway');
+        Services::resetSingle('notificationService');
         Services::resetSingle('authService');
         Services::resetSingle('passwordResetService');
         Services::cache()->clean();
@@ -82,6 +86,8 @@ trait AuthTestFixtureTrait
         Services::resetSingle('authContext');
         Services::resetSingle('jwtService');
         Services::resetSingle('otpMailer');
+        Services::resetSingle('fcmGateway');
+        Services::resetSingle('notificationService');
         Services::resetSingle('authService');
         Services::resetSingle('passwordResetService');
         Services::resetSingle('response');

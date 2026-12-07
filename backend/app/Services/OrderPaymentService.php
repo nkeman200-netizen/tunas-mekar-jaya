@@ -6,6 +6,7 @@ namespace App\Services;
 
 use App\DTO\OrderDto;
 use App\Exceptions\ApiDomainException;
+use App\Services\Notification\NotificationService;
 use App\Services\Payment\MidtransGatewayException;
 use App\Services\Payment\MidtransGatewayInterface;
 use CodeIgniter\Database\BaseConnection;
@@ -23,6 +24,7 @@ class OrderPaymentService
 
     /** @var BaseConnection<object, object> */
     private BaseConnection $db;
+    private NotificationService $notificationService;
 
     /**
      * @param BaseConnection<object, object>|null $db
@@ -30,11 +32,13 @@ class OrderPaymentService
     public function __construct(
         ?MidtransGatewayInterface $midtransGateway = null,
         ?BaseConnection $db = null,
+        ?NotificationService $notificationService = null,
     ) {
         /** @var BaseConnection<object, object> $conn */
-        $conn                  = $db ?? db_connect();
-        $this->midtransGateway = $midtransGateway ?? Services::midtransGateway();
-        $this->db              = $conn;
+        $conn                      = $db ?? db_connect();
+        $this->midtransGateway     = $midtransGateway ?? Services::midtransGateway();
+        $this->db                  = $conn;
+        $this->notificationService = $notificationService ?? Services::notificationService();
     }
 
     /**
@@ -187,6 +191,8 @@ class OrderPaymentService
                     throw new ApiDomainException('PAYMENT_UPDATE_FAILED', 'Gagal memperbarui status kedaluwarsa pesanan.', 500);
                 }
                 $this->db->transCommit();
+                $expiredOrder = $this->findOrderByIdOrFail($orderId);
+                $this->notificationService->dispatchOrderEvent('order_expired', $expiredOrder);
 
                 throw new ApiDomainException(
                     'ORDER_PAYMENT_EXPIRED',
@@ -350,9 +356,13 @@ class OrderPaymentService
 
             // 1. Monotonic State Guard: Pesanan sudah dibayar/diproses
             if ($isFinalPaidState) {
+                $paidEvent = null;
                 if ($isSuccessPayload && $payloadOid !== '' && $payloadOid !== $activeMidtransOrderId) {
                     log_message('critical', "Double payment terdeteksi pada attempt {$payloadOid} sedangkan order #{$order['order_code']} sudah lunas pada {$activeMidtransOrderId}.");
                 } elseif ($isRefundPayload) {
+                    if (($order['refund_status'] ?? null) !== 'completed') {
+                        $paidEvent = 'refund_completed';
+                    }
                     $this->db->table('orders')->where('id', $orderId)->update([
                         'refund_status'           => 'completed',
                         'midtrans_transaction_id' => $txId ?: ($order['midtrans_transaction_id'] ?? null),
@@ -371,13 +381,21 @@ class OrderPaymentService
                 }
                 $this->db->transCommit();
 
+                if ($paidEvent !== null) {
+                    $this->notificationService->dispatchOrderEvent($paidEvent, $order);
+                }
+
                 return $this->hydrateOrderDto($order);
             }
 
             // 2. Monotonic State Guard: Pesanan sudah dibatalkan
             if ($currentStatus === 'cancelled') {
+                $cancelledEvent = null;
                 if ($isSuccessPayload) {
                     // Late payment sesudah auto-cancel / pembatalan: tandai perlu refund tanpa overselling stok
+                    if ($currentPay !== 'paid') {
+                        $cancelledEvent = 'late_payment_refund_pending';
+                    }
                     $this->db->table('orders')->where('id', $orderId)->update([
                         'midtrans_order_id'       => $payloadOid !== '' ? $payloadOid : $activeMidtransOrderId,
                         'payment_status'          => 'paid',
@@ -390,6 +408,9 @@ class OrderPaymentService
                     log_message('critical', "Late payment terdeteksi pada cancelled order #{$order['order_code']}; ditandai refund_status=pending.");
                     $order = $this->findOrderByIdOrFail($orderId);
                 } elseif ($isRefundPayload) {
+                    if (($order['refund_status'] ?? null) !== 'completed') {
+                        $cancelledEvent = 'refund_completed';
+                    }
                     $this->db->table('orders')->where('id', $orderId)->update([
                         'refund_status' => 'completed',
                         'updated_at'    => $nowSql,
@@ -404,12 +425,18 @@ class OrderPaymentService
                 }
                 $this->db->transCommit();
 
+                if ($cancelledEvent !== null) {
+                    $this->notificationService->dispatchOrderEvent($cancelledEvent, $order);
+                }
+
                 return $this->hydrateOrderDto($order);
             }
 
             // 3. Order masih pending_payment
+            $pendingEvent = null;
             if ($currentStatus === 'pending_payment') {
                 if ($isSuccessPayload) {
+                    $pendingEvent = 'payment_paid';
                     $this->db->table('orders')->where('id', $orderId)->update([
                         'midtrans_order_id'       => $payloadOid !== '' ? $payloadOid : $activeMidtransOrderId,
                         'status'                  => 'processing',
@@ -428,8 +455,12 @@ class OrderPaymentService
                     ]);
                 } elseif ($txStatus === 'deny' || ($fraud === 'deny' && in_array($txStatus, ['capture', 'settlement'], true))) {
                     if ($this->isExpired($order)) {
+                        $pendingEvent = 'order_expired';
                         $this->expireLockedOrderRow($order, $nowSql);
                     } else {
+                        if ($currentPay !== 'failed') {
+                            $pendingEvent = 'payment_failed';
+                        }
                         $this->db->table('orders')->where('id', $orderId)->update([
                             'status'                  => 'pending_payment',
                             'payment_status'          => 'failed',
@@ -439,6 +470,7 @@ class OrderPaymentService
                         ]);
                     }
                 } elseif ($txStatus === 'expire') {
+                    $pendingEvent = 'order_expired';
                     $this->cancelLockedOrderAndRestoreStock(
                         $order,
                         'expired',
@@ -448,6 +480,7 @@ class OrderPaymentService
                         $payType,
                     );
                 } elseif ($txStatus === 'cancel') {
+                    $pendingEvent = 'order_cancelled';
                     $this->cancelLockedOrderAndRestoreStock(
                         $order,
                         'cancelled',
@@ -469,6 +502,10 @@ class OrderPaymentService
 
             $updated = $this->findOrderByIdOrFail($orderId);
             $this->db->transCommit();
+
+            if ($pendingEvent !== null) {
+                $this->notificationService->dispatchOrderEvent($pendingEvent, $updated);
+            }
 
             return $this->hydrateOrderDto($updated);
         } catch (Throwable $e) {
@@ -520,6 +557,10 @@ class OrderPaymentService
 
             $updated = $this->findOrderByIdOrFail($orderId);
             $this->db->transCommit();
+
+            if ($expiredNow) {
+                $this->notificationService->dispatchOrderEvent('order_expired', $updated);
+            }
 
             return [
                 'order'       => $this->hydrateOrderDto($updated),

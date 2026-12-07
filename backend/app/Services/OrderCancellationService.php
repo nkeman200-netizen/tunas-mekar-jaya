@@ -6,6 +6,7 @@ namespace App\Services;
 
 use App\DTO\OrderDto;
 use App\Exceptions\ApiDomainException;
+use App\Services\Notification\NotificationService;
 use App\Services\Support\OrderQuerySupport;
 use CodeIgniter\Database\BaseConnection;
 use Config\Services;
@@ -30,6 +31,7 @@ final class OrderCancellationService
 
     /** @var BaseConnection<object, object> */
     private BaseConnection $db;
+    private NotificationService $notificationService;
 
     /**
      * @param BaseConnection<object, object>|null $db
@@ -37,11 +39,13 @@ final class OrderCancellationService
     public function __construct(
         ?OrderPaymentService $orderPaymentService = null,
         ?BaseConnection $db = null,
+        ?NotificationService $notificationService = null,
     ) {
         /** @var BaseConnection<object, object> $conn */
         $conn                      = $db ?? db_connect();
         $this->orderPaymentService = $orderPaymentService ?? Services::orderPaymentService();
         $this->db                  = $conn;
+        $this->notificationService = $notificationService ?? Services::notificationService();
     }
 
     /**
@@ -57,6 +61,7 @@ final class OrderCancellationService
     public function cancelCustomerOrder(int $userId, int $orderId, array $payload): array
     {
         $cleanReason = $this->sanitizeOptionalReason($payload);
+        $notifEvent  = null;
 
         $this->db->resetTransStatus();
         $this->db->transBegin();
@@ -85,7 +90,11 @@ final class OrderCancellationService
                         'updated_at'          => $nowSql,
                     ]);
                     $this->commitOrThrow();
-                    $txActive = false;
+                    $txActive   = false;
+                    $expiredRow = $this->db->table('orders')->where('id', $orderId)->get()->getRowArray();
+                    if (is_array($expiredRow)) {
+                        $this->notificationService->dispatchOrderEvent('order_expired', $expiredRow);
+                    }
 
                     throw new ApiDomainException(
                         'ORDER_PAYMENT_EXPIRED',
@@ -106,6 +115,7 @@ final class OrderCancellationService
                     'stock_restored_at'   => $restoredAt,
                     'updated_at'          => $nowSql,
                 ]);
+                $notifEvent = 'order_cancelled';
             } elseif ($status === 'processing' && ($locked['payment_status'] ?? '') === 'paid') {
                 // Validasi wajib isi dilakukan setelah FOR UPDATE untuk mencegah TOCTOU bila baru dibayar
                 if ($cleanReason === '') {
@@ -125,6 +135,7 @@ final class OrderCancellationService
                     'cancellation_reviewed_at'  => null,
                     'updated_at'                => $nowSql,
                 ]);
+                $notifEvent = 'cancellation_requested';
             } else {
                 throw new ApiDomainException(
                     'ORDER_NOT_CANCELABLE',
@@ -157,6 +168,10 @@ final class OrderCancellationService
         $fresh = $this->db->table('orders')->where('id', $orderId)->get()->getRowArray();
         if (! is_array($fresh)) {
             throw new ApiDomainException('ORDER_NOT_FOUND', 'Pesanan tidak ditemukan.', 404);
+        }
+
+        if ($notifEvent !== null) {
+            $this->notificationService->dispatchOrderEvent($notifEvent, $fresh);
         }
 
         $itemsMap = OrderQuerySupport::loadOrderItemsMap($this->db, [$fresh]);
@@ -230,7 +245,7 @@ final class OrderCancellationService
      */
     public function approveCancellation(int $ownerId, int $orderId): array
     {
-        return $this->runOwnerOrderTransition($orderId, function (array $locked, string $nowSql) use ($ownerId, $orderId): void {
+        $dto = $this->runOwnerOrderTransition($orderId, function (array $locked, string $nowSql) use ($ownerId, $orderId): void {
             if (($locked['status'] ?? '') !== 'cancel_requested' || ($locked['payment_status'] ?? '') !== 'paid') {
                 throw new ApiDomainException(
                     'INVALID_ORDER_STATUS_TRANSITION',
@@ -252,6 +267,13 @@ final class OrderCancellationService
                 'updated_at'               => $nowSql,
             ]);
         }, 'approveCancellation', 'OWNER_DECISION_FAILED');
+
+        $rawOrder = $this->db->table('orders')->where('id', $orderId)->get()->getRowArray();
+        if (is_array($rawOrder)) {
+            $this->notificationService->dispatchOrderEvent('cancellation_approved', $rawOrder);
+        }
+
+        return $dto;
     }
 
     /**
@@ -261,7 +283,7 @@ final class OrderCancellationService
      */
     public function rejectCancellation(int $ownerId, int $orderId): array
     {
-        return $this->runOwnerOrderTransition($orderId, function (array $locked, string $nowSql) use ($ownerId, $orderId): void {
+        $dto = $this->runOwnerOrderTransition($orderId, function (array $locked, string $nowSql) use ($ownerId, $orderId): void {
             if (($locked['status'] ?? '') !== 'cancel_requested' || ($locked['payment_status'] ?? '') !== 'paid') {
                 throw new ApiDomainException(
                     'INVALID_ORDER_STATUS_TRANSITION',
@@ -277,6 +299,13 @@ final class OrderCancellationService
                 'updated_at'               => $nowSql,
             ]);
         }, 'rejectCancellation', 'OWNER_DECISION_FAILED');
+
+        $rawOrder = $this->db->table('orders')->where('id', $orderId)->get()->getRowArray();
+        if (is_array($rawOrder)) {
+            $this->notificationService->dispatchOrderEvent('cancellation_rejected', $rawOrder);
+        }
+
+        return $dto;
     }
 
     /**
@@ -298,7 +327,7 @@ final class OrderCancellationService
             );
         }
 
-        return $this->runOwnerOrderTransition($orderId, function (array $locked, string $nowSql) use ($ownerId, $orderId): void {
+        $dto = $this->runOwnerOrderTransition($orderId, function (array $locked, string $nowSql) use ($ownerId, $orderId): void {
             if (($locked['status'] ?? '') !== 'cancelled' || ($locked['payment_status'] ?? '') !== 'paid') {
                 throw new ApiDomainException(
                     'INVALID_ORDER_STATUS_TRANSITION',
@@ -331,6 +360,13 @@ final class OrderCancellationService
                 'updated_at'               => $nowSql,
             ]);
         }, 'updateRefundStatus', 'REFUND_UPDATE_FAILED');
+
+        $rawOrder = $this->db->table('orders')->where('id', $orderId)->get()->getRowArray();
+        if (is_array($rawOrder)) {
+            $this->notificationService->dispatchOrderEvent('refund_completed', $rawOrder);
+        }
+
+        return $dto;
     }
 
     /**

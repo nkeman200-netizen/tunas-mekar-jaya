@@ -15,8 +15,10 @@ use App\Controllers\Api\V1\AuthController;
 use App\Controllers\Api\V1\CartController;
 use App\Controllers\Api\V1\CheckoutController;
 use App\Controllers\Api\V1\CustomerFavoriteController;
+use App\Controllers\Api\V1\DeviceTokenController;
 use App\Controllers\Api\V1\HealthController;
 use App\Controllers\Api\V1\MidtransWebhookController;
+use App\Controllers\Api\V1\NotificationController;
 use App\Controllers\Api\V1\OrderPaymentController;
 use App\Controllers\Api\V1\OrderTrackingController;
 use App\Controllers\Api\V1\ProfileController;
@@ -62,6 +64,14 @@ $routes->group('api/v1', static function (RouteCollection $routes): void {
     $routes->post('orders/(:num)/confirm-received', [OrderTrackingController::class, 'confirmReceived/$1'], ['filter' => ['auth', 'role:customer', 'ratelimit:30,60,order_confirm']]);
     $routes->post('orders/(:num)/buy-again', [OrderTrackingController::class, 'buyAgain/$1'], ['filter' => ['auth', 'role:customer', 'ratelimit:30,60,order_buy_again']]);
     $routes->post('orders/(:num)/cancel', [OrderTrackingController::class, 'cancel/$1'], ['filter' => ['auth', 'role:customer', 'ratelimit:20,60,order_cancel']]);
+
+    // Device Tokens FCM & Kotak Masuk Notifikasi (Seluruh User Terautentikasi — E3-S1a / FR-26)
+    $routes->post('device-tokens', [DeviceTokenController::class, 'store'], ['filter' => ['auth', 'ratelimit:30,60,device_token_write']]);
+    $routes->delete('device-tokens', [DeviceTokenController::class, 'destroy'], ['filter' => ['auth', 'ratelimit:30,60,device_token_write']]);
+    $routes->get('notifications', [NotificationController::class, 'index'], ['filter' => ['auth', 'ratelimit:60,60,notifications_list']]);
+    $routes->get('notifications/unread-count', [NotificationController::class, 'unreadCount'], ['filter' => ['auth', 'ratelimit:60,60,notifications_list']]);
+    $routes->patch('notifications/read-all', [NotificationController::class, 'markAllRead'], ['filter' => ['auth', 'ratelimit:30,60,notifications_write']]);
+    $routes->patch('notifications/(:num)/read', [NotificationController::class, 'markRead/$1'], ['filter' => ['auth', 'ratelimit:60,60,notifications_write']]);
 
     // Webhook Midtrans Server-to-Server (Publik non-JWT + SHA-512 Signature + Bucket Terisolasi — E2-S6)
     $routes->post('webhooks/midtrans', [MidtransWebhookController::class, 'handle'], ['filter' => 'ratelimit:120,60,midtrans_webhook']);

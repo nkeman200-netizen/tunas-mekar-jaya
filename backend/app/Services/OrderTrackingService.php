@@ -6,6 +6,7 @@ namespace App\Services;
 
 use App\DTO\OrderDto;
 use App\Exceptions\ApiDomainException;
+use App\Services\Notification\NotificationService;
 use App\Services\Support\OrderQuerySupport;
 use CodeIgniter\Database\BaseConnection;
 use Config\Services;
@@ -30,6 +31,7 @@ final class OrderTrackingService
 
     /** @var BaseConnection<object, object> */
     private BaseConnection $db;
+    private NotificationService $notificationService;
 
     /**
      * @param BaseConnection<object, object>|null $db
@@ -38,12 +40,14 @@ final class OrderTrackingService
         ?OrderPaymentService $orderPaymentService = null,
         ?CartService $cartService = null,
         ?BaseConnection $db = null,
+        ?NotificationService $notificationService = null,
     ) {
         /** @var BaseConnection<object, object> $conn */
         $conn                      = $db ?? db_connect();
         $this->orderPaymentService = $orderPaymentService ?? Services::orderPaymentService();
         $this->cartService         = $cartService ?? Services::cartService();
         $this->db                  = $conn;
+        $this->notificationService = $notificationService ?? Services::notificationService();
     }
 
     /**
@@ -168,6 +172,8 @@ final class OrderTrackingService
         if (! is_array($updated)) {
             throw new ApiDomainException('ORDER_UPDATE_FAILED', 'Gagal memuat ulang data pesanan setelah pembaruan.', 500);
         }
+
+        $this->notificationService->dispatchOrderEvent('order_completed', $updated);
 
         $items = $this->db->table('order_items')->where('order_id', $orderId)->orderBy('id', 'ASC')->get()->getResultArray();
 

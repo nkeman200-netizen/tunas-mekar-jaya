@@ -308,6 +308,7 @@ final class AuthService
                     'UPDATE users SET token_version = token_version + 1, updated_at = ? WHERE id = ?',
                     [$nowSql, $userId],
                 );
+                Services::notificationService()->revokeAllUserTokens($userId);
 
                 throw new ApiDomainException(
                     'REFRESH_TOKEN_REUSED',
@@ -497,6 +498,7 @@ final class AuthService
         }
 
         $this->clearLoginThrottle($user->email);
+        Services::notificationService()->revokeAllUserTokens($user->id);
 
         return [
             'access_token'  => $access['token'],

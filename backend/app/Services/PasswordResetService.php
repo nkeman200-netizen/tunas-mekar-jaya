@@ -293,6 +293,7 @@ final class PasswordResetService
 
         // Hapus throttle login_fail_* agar user langsung dapat login dengan sandi baru
         $this->authService->clearLoginThrottle($normalizedEmail);
+        Services::notificationService()->revokeAllUserTokens($userId);
     }
 
     private function rollbackIfActive(): void

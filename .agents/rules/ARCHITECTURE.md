@@ -56,6 +56,17 @@ Setiap keputusan arsitektur baru dicatat secara berurutan kronologis menggunakan
 
 <!-- ADR_LOG_START -->
 <!-- Catatan: Entri ADR baru ditambahkan tepat di bawah baris ini oleh tim saat evolusi sistem berlangsung. -->
+### [ADR-2026-12-07-F]: `FcmGatewayInterface` (HTTP v1 + `NullFcmGateway` Fail-Closed), Deduplikasi Inbox `INSERT IGNORE`, & Batas 10 Token Aktif (`E3-S1a`)
+- **Status:** Disahkan
+- **Konteks & Masalah:** Fitur Push Notification FCM & Kotak Masuk Notifikasi (`E3-S1a`, Issue #43) harus mengirim notifikasi *real-time* pasca transisi status order tanpa memblokir atau menggagalkan transaksi database/webhook Midtrans, mencegah *fan-out DoS* dari registrasi ribuan token palsu, mencegah duplikasi notifikasi saat webhook & sync tiba bersamaan, serta mencegah kebocoran notifikasi pasca pencabutan sesi atau perpindahan akun di perangkat yang sama.
+- **Pilihan yang Dipertimbangkan:**
+  1. Memanggil HTTP FCM di dalam transaksi DB `FOR UPDATE` vs dispatch *post-commit* (`transCommit()`) yang dibungkus `try/catch` dengan `INSERT IGNORE` + `affectedRows === 1` pada tabel `notifications (UNIQUE user_id, event_key)`.
+  2. Mengizinkan jumlah token aktif tak terbatas per user vs membatasi maks. **10 token aktif** per `user_id`, *ownership re-assignment* per `token_hash` (`sha256` `UNIQUE`), dan penonaktifan otomatis saat pencabutan sesi (`AuthService`, `AdminStaffService`, `PasswordResetService`) maupun error `UNREGISTERED`/`INVALID_ARGUMENT`.
+- **Keputusan:** Memilih opsi (1b) dan (2b): `FcmGatewayInterface` (`FirebaseFcmHttpV1Gateway` dengan OAuth2 JWT `RS256` hardcoded `https://oauth2.googleapis.com/token`, timeout ketat, & cast string pada payload `data`, plus `NullFcmGateway` khusus non-production fail-closed di `production`), dispatch post-commit non-blocking, `INSERT IGNORE` deduplikasi sebelum push, kuota 10 token aktif per user, serta *session revocation cascade* ke `fcm_tokens`.
+- **Konsekuensi & Dampak:**
+  - *Positif:* Zero lock contention pada `orders`/`products`, 0% duplikasi notifikasi webhook+sync, aman dari SSRF/DoS fan-out/kebocoran akun, serta 100% deterministik pada PHPUnit tanpa panggilan HTTP keluar.
+  - *Harga Teknis:* Menambah tabel `fcm_tokens` & `notifications` serta parameter konstruktor opsional `?NotificationService $notificationService = null` di akhir konstruktor 4 service order agar tetap backward compatible.
+
 ### [ADR-2026-12-07-E]: Normalisasi Alasan UTF-8 Runes, Race Guard Mutasi Tab `OwnerCancellationsCubit`, & Layout CTA Anti-Overflow (`E2-S8b`)
 - **Status:** Disahkan
 - **Konteks & Masalah:** Implementasi mobile `E2-S8b` (Issue #41) harus menyelaraskan validasi alasan pembatalan (`5..255` karakter UTF-8 setelah strip karakter kontrol) dengan backend `E2-S8a`, mencegah tab-switch race saat mutasi `approve`/`reject`/`refund` atau `cancelOrder` sedang berjalan, dan menjaga layout `402 × 874 px` bebas `BoxConstraints` error maupun overflow di bawah `AppTheme.light`.
