@@ -6,9 +6,14 @@ import 'package:tunas_mekar_jaya/core/utils/currency_formatter.dart';
 import 'package:tunas_mekar_jaya/features/cart_checkout/domain/cart_checkout_entities.dart';
 
 class OrderDetailItemsAndCostSection extends StatelessWidget {
-  const OrderDetailItemsAndCostSection({required this.order, super.key});
+  const OrderDetailItemsAndCostSection({
+    required this.order,
+    this.onWriteReview,
+    super.key,
+  });
 
   final OrderSummary order;
+  final Future<void> Function(OrderItemSummary item)? onWriteReview;
 
   @override
   Widget build(BuildContext context) {
@@ -54,6 +59,39 @@ class OrderDetailItemsAndCostSection extends StatelessWidget {
                 ),
               ],
             ),
+            if (order.status == 'completed') ...[
+              const SizedBox(height: AppSpacing.xs),
+              if (item.review != null)
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.star_rounded,
+                      size: 16,
+                      color: AppColors.stateWarning,
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      'Sudah Diulas • ${item.review!.rating}',
+                      style: AppTypography.caption.copyWith(
+                        color: AppColors.stateSuccess,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                )
+              else if (onWriteReview != null)
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: OutlinedButton(
+                    key: Key('order_item_write_review_${item.id}'),
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(44, 44),
+                    ),
+                    onPressed: () => onWriteReview!(item),
+                    child: const Text('Tulis Ulasan'),
+                  ),
+                ),
+            ],
             const SizedBox(height: AppSpacing.sm),
           ],
           const Divider(height: AppSpacing.md, color: AppColors.borderSubtle),

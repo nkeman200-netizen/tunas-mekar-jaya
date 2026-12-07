@@ -78,6 +78,15 @@ import 'package:tunas_mekar_jaya/features/payment/presentation/pages/payment_sta
 import 'package:tunas_mekar_jaya/features/profile/domain/profile_repository.dart';
 import 'package:tunas_mekar_jaya/features/profile/presentation/cubit/edit_profile_cubit.dart';
 import 'package:tunas_mekar_jaya/features/profile/presentation/pages/edit_profile_page.dart';
+import 'package:tunas_mekar_jaya/features/reviews/data/device_review_photo_picker_service.dart';
+import 'package:tunas_mekar_jaya/features/reviews/domain/review_photo_picker_service.dart';
+import 'package:tunas_mekar_jaya/features/reviews/domain/reviews_repository.dart';
+import 'package:tunas_mekar_jaya/features/reviews/presentation/cubit/admin_reviews_cubit.dart';
+import 'package:tunas_mekar_jaya/features/reviews/presentation/cubit/product_reviews_cubit.dart';
+import 'package:tunas_mekar_jaya/features/reviews/presentation/cubit/write_review_cubit.dart';
+import 'package:tunas_mekar_jaya/features/reviews/presentation/pages/admin_reviews_page.dart';
+import 'package:tunas_mekar_jaya/features/reviews/presentation/pages/product_reviews_page.dart';
+import 'package:tunas_mekar_jaya/features/reviews/presentation/pages/write_review_page.dart';
 import 'package:tunas_mekar_jaya/features/shell/presentation/pages/admin_shell_page.dart';
 import 'package:tunas_mekar_jaya/features/shell/presentation/pages/customer_shell_page.dart';
 import 'package:tunas_mekar_jaya/features/shell/presentation/widgets/account_tab_view.dart';
@@ -133,6 +142,8 @@ class AppRouter {
     OrdersRepository? ordersRepository,
     NotificationsRepository? notificationsRepository,
     UnreadNotificationsCubit? unreadNotificationsCubit,
+    ReviewsRepository? reviewsRepository,
+    ReviewPhotoPickerService? reviewPhotoPickerService,
     ValueNotifier<int>? customerOrdersRefreshSignal,
     ValueNotifier<int>? adminOrdersRefreshSignal,
     GlobalKey<ScaffoldMessengerState>? scaffoldMessengerKey,
@@ -184,6 +195,28 @@ class AppRouter {
           urlLauncherService: urlLauncherService,
           scaffoldMessengerKey: scaffoldMessengerKey,
         ),
+        if (reviewsRepository != null)
+          GoRoute(
+            path: AppRoutes.productReviews,
+            builder: (context, state) {
+              final idOrSlug = state.pathParameters['idOrSlug'] ?? '';
+              final productTitle = state.extra is String
+                  ? state.extra as String
+                  : null;
+              return BlocProvider<ProductReviewsCubit>(
+                create: (_) => ProductReviewsCubit(
+                  repository: reviewsRepository,
+                  idOrSlug: idOrSlug,
+                )..loadReviews(),
+                child: ProductReviewsPage(
+                  productTitle: productTitle,
+                  onBack: () => context.canPop()
+                      ? context.pop()
+                      : context.go(AppRoutes.productDetailPath(idOrSlug)),
+                ),
+              );
+            },
+          ),
         if (storefrontRepository != null) ...[
           GoRoute(
             path: AppRoutes.explore,
@@ -225,6 +258,9 @@ class AppRouter {
                   onBack: () => context.canPop()
                       ? context.pop()
                       : context.go(AppRoutes.home),
+                  onViewAllReviews: reviewsRepository == null
+                      ? null
+                      : () => context.push(AppRoutes.productReviewsPath(idOrSlug)),
                   onRequireLogin: () => context.go(
                     AppRoutes.loginWithRedirect(
                       AppRoutes.productDetailPath(idOrSlug),
@@ -441,6 +477,53 @@ class AppRouter {
             );
           },
         ),
+        if (reviewsRepository != null)
+          GoRoute(
+            path: AppRoutes.customerWriteReview,
+            builder: (context, state) {
+              final orderId = int.tryParse(state.pathParameters['orderId'] ?? '');
+              final itemId = int.tryParse(state.pathParameters['itemId'] ?? '');
+              if (orderId == null || orderId <= 0 || itemId == null || itemId <= 0) {
+                return _NotFoundPage(
+                  onBackHome: () => context.go(AppRoutes.orders),
+                );
+              }
+              final itemSummary = state.extra is OrderItemSummary
+                  ? state.extra as OrderItemSummary
+                  : null;
+              final picker =
+                  reviewPhotoPickerService ?? DeviceReviewPhotoPickerService();
+              return BlocProvider<WriteReviewCubit>(
+                create: (_) => WriteReviewCubit(
+                  repository: reviewsRepository,
+                  photoPicker: picker,
+                  orderId: orderId,
+                  orderItemId: itemId,
+                ),
+                child: WriteReviewPage(
+                  orderId: orderId,
+                  orderItemId: itemId,
+                  itemSummary: itemSummary,
+                  ordersRepository: ordersRepository,
+                  onBack: () => context.canPop()
+                      ? context.pop(false)
+                      : context.go(AppRoutes.customerOrderDetailPath(orderId)),
+                  onSubmitted: (_) {
+                    scaffoldMessengerKey?.currentState?.showSnackBar(
+                      const SnackBar(
+                        content: Text('Ulasan kamu berhasil dikirim. Terima kasih!'),
+                      ),
+                    );
+                    if (context.canPop()) {
+                      context.pop(true);
+                    } else {
+                      context.go(AppRoutes.customerOrderDetailPath(orderId));
+                    }
+                  },
+                ),
+              );
+            },
+          ),
         GoRoute(
           path: AppRoutes.customerOrderDetail,
           builder: (context, state) {
@@ -491,7 +574,13 @@ class AppRouter {
                       selectProductIds: res.addedItems.map((e) => e.productId),
                     );
                   },
-                  onOrderUpdated: null,
+                  onWriteReview: reviewsRepository == null
+                      ? null
+                      : (order, item) => innerContext.push<bool>(
+                            AppRoutes.customerWriteReviewPath(order.id, item.id),
+                            extra: item,
+                          ),
+                  onOrderUpdated: () => customerOrdersRefreshSignal?.value++,
                 ),
               ),
             );
@@ -547,6 +636,7 @@ class AppRouter {
           adminOpsRepository: adminOpsRepository,
           ordersRepository: ordersRepository,
           notificationsRepository: notificationsRepository,
+          reviewsRepository: reviewsRepository,
           adminOrdersRefreshSignal: adminOrdersRefreshSignal,
           scaffoldMessengerKey: scaffoldMessengerKey,
         ),
@@ -1050,13 +1140,14 @@ class AppRouter {
     AdminOpsRepository? adminOpsRepository,
     OrdersRepository? ordersRepository,
     NotificationsRepository? notificationsRepository,
+    ReviewsRepository? reviewsRepository,
     ValueNotifier<int>? adminOrdersRefreshSignal,
     GlobalKey<ScaffoldMessengerState>? scaffoldMessengerKey,
   }) {
     final shellPaths = [
       AppRoutes.admin,
       if (ordersRepository == null) AppRoutes.adminOrders,
-      AppRoutes.adminReviews,
+      if (reviewsRepository == null) AppRoutes.adminReviews,
       if (ordersRepository == null) AppRoutes.adminOwnerCancellations,
       AppRoutes.adminOwnerVouchers,
       if (adminOpsRepository == null) AppRoutes.adminOwnerStaff,
@@ -1122,6 +1213,25 @@ class AppRouter {
           ),
         ),
       ],
+      if (reviewsRepository != null)
+        GoRoute(
+          path: AppRoutes.adminReviews,
+          builder: (context, _) {
+            final session = context.read<AuthSessionCubit>().state;
+            final isOwner = session is AuthSessionAuthenticated &&
+                session.user.role == AuthUserRole.owner;
+            return BlocProvider<AdminReviewsCubit>(
+              create: (_) =>
+                  AdminReviewsCubit(repository: reviewsRepository)..loadReviews(),
+              child: AdminReviewsPage(
+                isOwner: isOwner,
+                onBack: () => context.canPop()
+                    ? context.pop()
+                    : context.go(AppRoutes.admin),
+              ),
+            );
+          },
+        ),
       if (ordersRepository != null) ...[
         GoRoute(
           path: AppRoutes.adminOwnerCancellations,

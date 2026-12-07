@@ -1,9 +1,18 @@
+import 'package:tunas_mekar_jaya/features/reviews/data/reviews_models.dart';
+import 'package:tunas_mekar_jaya/features/reviews/domain/reviews_entities.dart';
 import 'package:tunas_mekar_jaya/features/storefront/domain/storefront_entities.dart';
 
 int _i(dynamic v, [int fallback = 0]) {
   if (v is int) return v;
   if (v is num) return v.toInt();
   if (v is String) return int.tryParse(v) ?? fallback;
+  return fallback;
+}
+
+double _d(dynamic v, [double fallback = 0.0]) {
+  if (v is double) return v;
+  if (v is num) return v.toDouble();
+  if (v is String) return double.tryParse(v) ?? fallback;
   return fallback;
 }
 
@@ -59,6 +68,8 @@ StorefrontProduct storefrontProductFromJson(Map<String, dynamic> j) {
     primaryImageUrl: j['primary_image_url']?.toString(),
     images: images,
     isFavorited: _b(j['is_favorited']),
+    ratingAvg: _d(j['rating_avg']),
+    reviewCount: _i(j['review_count']),
   );
 }
 
@@ -73,10 +84,31 @@ StorefrontProductDetail storefrontProductDetailFromJson(
           .toList(growable: false)
       : const <StorefrontProduct>[];
 
+  final breakdown = <int, int>{5: 0, 4: 0, 3: 0, 2: 0, 1: 0};
+  final rawBreakdown = j['rating_breakdown'];
+  if (rawBreakdown is Map) {
+    rawBreakdown.forEach((k, v) {
+      final star = int.tryParse(k.toString());
+      if (star != null && star >= 1 && star <= 5) {
+        breakdown[star] = _i(v);
+      }
+    });
+  }
+
+  final rawRecent = j['recent_reviews'];
+  final recent = rawRecent is List
+      ? rawRecent
+          .whereType<Map<String, dynamic>>()
+          .map(PublicReviewModel.fromJson)
+          .toList(growable: false)
+      : const <PublicReviewItem>[];
+
   return StorefrontProductDetail(
     product: storefrontProductFromJson(j),
     favoriteCount: _i(j['favorite_count']),
     relatedProducts: related,
+    ratingBreakdown: Map<int, int>.unmodifiable(breakdown),
+    recentReviews: recent,
   );
 }
 

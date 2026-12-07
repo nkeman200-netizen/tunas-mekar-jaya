@@ -102,7 +102,25 @@ class StorefrontProductCard extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
-                        if (product.butuhKemasanProtektif)
+                        if (product.reviewCount > 0) ...[
+                          const SizedBox(width: 4),
+                          const Icon(
+                            Icons.star_rounded,
+                            size: 14,
+                            color: AppColors.stateWarning,
+                          ),
+                          const SizedBox(width: 2),
+                          Text(
+                            '${product.ratingAvg.toStringAsFixed(1)} (${product.reviewCount})',
+                            style: AppTypography.caption.copyWith(
+                              color: AppColors.inkPrimary,
+                              fontWeight: FontWeight.w600,
+                              fontFeatures: const [FontFeature.tabularFigures()],
+                            ),
+                          ),
+                        ],
+                        if (product.butuhKemasanProtektif) ...[
+                          const SizedBox(width: 4),
                           const Tooltip(
                             message: 'Butuh Kemasan Protektif',
                             child: Icon(
@@ -111,6 +129,7 @@ class StorefrontProductCard extends StatelessWidget {
                               color: AppColors.stateSuccess,
                             ),
                           ),
+                        ],
                       ],
                     ),
                   ],

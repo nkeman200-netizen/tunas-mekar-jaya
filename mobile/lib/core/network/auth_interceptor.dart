@@ -86,6 +86,11 @@ class AuthInterceptor extends Interceptor {
       options.extra['sentAccessToken'] = accessToken;
     }
 
+    if (options.data is FormData) {
+      // Snapshot FormData sebelum Dio mem-finalisasi stream multipart saat request pertama dikirim.
+      options.extra['_retryFormDataClone'] = (options.data as FormData).clone();
+    }
+
     handler.next(options);
   }
 
@@ -257,13 +262,21 @@ class AuthInterceptor extends Interceptor {
       final retryHeaders = Map<String, dynamic>.from(options.headers)
         ..['Authorization'] = 'Bearer $accessToken';
       final retryExtra = Map<String, dynamic>.from(options.extra)
+        ..remove('_retryFormDataClone')
         ..['retried'] = true
         ..['requestEpoch'] = requestEpoch
         ..['sentAccessToken'] = accessToken;
 
+      final retryClone = options.extra['_retryFormDataClone'];
+      final retryData = retryClone is FormData
+          ? retryClone
+          : (options.data is FormData
+              ? (options.data as FormData).clone()
+              : options.data);
+
       final response = await _dio.request<dynamic>(
         options.path,
-        data: options.data,
+        data: retryData,
         queryParameters: options.queryParameters,
         cancelToken: options.cancelToken,
         onSendProgress: options.onSendProgress,

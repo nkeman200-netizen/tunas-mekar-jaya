@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:tunas_mekar_jaya/features/reviews/domain/reviews_entities.dart';
 import 'package:tunas_mekar_jaya/features/storefront/domain/storefront_entities.dart';
 
 enum CheckoutMode {
@@ -269,6 +270,7 @@ class OrderItemSummary extends Equatable {
     required this.lineSubtotal,
     required this.linePackagingFee,
     this.productImageUrl,
+    this.review,
   });
 
   final int id;
@@ -283,6 +285,7 @@ class OrderItemSummary extends Equatable {
   final int quantity;
   final int lineSubtotal;
   final int linePackagingFee;
+  final OrderItemReview? review;
 
   @override
   List<Object?> get props => [
@@ -298,6 +301,7 @@ class OrderItemSummary extends Equatable {
         quantity,
         lineSubtotal,
         linePackagingFee,
+        review,
       ];
 }
 

@@ -1,4 +1,5 @@
 import 'package:tunas_mekar_jaya/features/cart_checkout/domain/cart_checkout_entities.dart';
+import 'package:tunas_mekar_jaya/features/reviews/data/reviews_models.dart';
 
 int _requireInt(Map<String, dynamic> json, String key) {
   final value = json[key];
@@ -130,6 +131,9 @@ class OrderItemModel {
       quantity: _requireInt(json, 'quantity'),
       lineSubtotal: _requireInt(json, 'line_subtotal'),
       linePackagingFee: _optionalInt(json, 'line_packaging_fee'),
+      review: json['review'] is Map<String, dynamic>
+          ? OrderItemReviewModel.fromJson(json['review'] as Map<String, dynamic>)
+          : null,
     );
   }
 }

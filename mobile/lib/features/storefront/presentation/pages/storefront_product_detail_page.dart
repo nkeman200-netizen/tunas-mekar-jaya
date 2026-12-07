@@ -15,6 +15,7 @@ class StorefrontProductDetailPage extends StatefulWidget {
     required this.isAuthenticatedCustomer,
     required this.onRequireLogin,
     required this.onOpenProduct,
+    this.onViewAllReviews,
     this.onAddToCart,
     this.onBuyNow,
     this.onBack,
@@ -25,6 +26,7 @@ class StorefrontProductDetailPage extends StatefulWidget {
   final bool isAuthenticatedCustomer;
   final VoidCallback onRequireLogin;
   final ValueChanged<StorefrontProduct> onOpenProduct;
+  final VoidCallback? onViewAllReviews;
   final FutureOr<void> Function(StorefrontProduct)? onAddToCart;
   final ValueChanged<StorefrontProduct>? onBuyNow;
   final VoidCallback? onBack;
@@ -183,6 +185,7 @@ class _StorefrontProductDetailPageState
     return StorefrontProductDetailContent(
       detail: state.detail!,
       onOpenProduct: widget.onOpenProduct,
+      onViewAllReviews: widget.onViewAllReviews,
     );
   }
 }

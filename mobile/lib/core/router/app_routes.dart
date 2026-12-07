@@ -15,14 +15,21 @@ class AppRoutes {
   static const String home = '/home';
   static const String explore = '/explore';
   static const String productDetail = '/products/:idOrSlug';
+  static const String productReviews = '/products/:idOrSlug/reviews';
   static const String favorites = '/favorites';
 
   static String productDetailPath(String idOrSlug) => '/products/$idOrSlug';
+  static String productReviewsPath(String idOrSlug) =>
+      '/products/$idOrSlug/reviews';
   static String exploreCategoryPath(int categoryId) =>
       '$explore?category_id=$categoryId';
   static const String orders = '/orders';
   static const String customerOrderDetail = '/orders/:id';
+  static const String customerWriteReview =
+      '/orders/:orderId/items/:itemId/review';
   static String customerOrderDetailPath(int id) => '/orders/$id';
+  static String customerWriteReviewPath(int orderId, int itemId) =>
+      '/orders/$orderId/items/$itemId/review';
   static const String account = '/account';
   static const String accountEditProfile = '/account/edit-profile';
   static const String accountAddresses = '/account/addresses';

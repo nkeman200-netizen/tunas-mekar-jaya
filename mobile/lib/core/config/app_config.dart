@@ -46,4 +46,41 @@ class AppConfig {
 
     return normalized;
   }
+
+  /// Menyambungkan path relatif media (`/uploads/...`) ke origin host [baseUrl]
+  /// tanpa menyisipkan segmen `/api/v1`, serta menolak skema selain `http`/`https` atau `//`.
+  static String? resolveMediaUrl(String? rawUrl, {String? baseUrl}) {
+    if (rawUrl == null) {
+      return null;
+    }
+    final trimmed = rawUrl.trim();
+    if (trimmed.isEmpty || trimmed.startsWith('//') || trimmed.contains(r'\')) {
+      return null;
+    }
+
+    if (trimmed.startsWith('/')) {
+      final baseUri = Uri.tryParse(baseUrl ?? apiBaseUrl);
+      if (baseUri == null || !baseUri.hasAuthority || baseUri.host.isEmpty) {
+        return null;
+      }
+      final scheme = baseUri.scheme.toLowerCase();
+      if (scheme != 'http' && scheme != 'https') {
+        return null;
+      }
+      return baseUri.resolve(trimmed).toString();
+    }
+
+    final parsed = Uri.tryParse(trimmed);
+    if (parsed == null ||
+        !parsed.hasScheme ||
+        !parsed.hasAuthority ||
+        parsed.host.isEmpty) {
+      return null;
+    }
+    final scheme = parsed.scheme.toLowerCase();
+    if (scheme != 'http' && scheme != 'https') {
+      return null;
+    }
+    return parsed.toString();
+  }
 }
