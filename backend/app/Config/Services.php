@@ -38,6 +38,7 @@ use App\Services\ProfileService;
 use App\Services\Region\RajaOngkirRegionGateway;
 use App\Services\Region\RegionGatewayInterface;
 use App\Services\Region\RegionService;
+use App\Services\Report\OwnerSalesReportService;
 use App\Services\Review\ReviewService;
 use App\Services\Shipping\RajaOngkirShippingRateGateway;
 use App\Services\Shipping\ShippingRateGatewayInterface;
@@ -425,5 +426,14 @@ class Services extends BaseService
         }
 
         return new ReviewService(static::reviewImageStorage());
+    }
+
+    public static function ownerSalesReportService(bool $getShared = true): OwnerSalesReportService
+    {
+        if ($getShared) {
+            return static::getSharedInstance('ownerSalesReportService');
+        }
+
+        return new OwnerSalesReportService();
     }
 }

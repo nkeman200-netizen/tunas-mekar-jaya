@@ -120,6 +120,10 @@
     {
       "name": "Vouchers",
       "description": "Manajemen voucher diskon non-stackable eksklusif Owner & validasi penerapan voucher pada Checkout (FR-28, RULE-14)"
+    },
+    {
+      "name": "Owner Reports",
+      "description": "Laporan ringkas penjualan, metrik omzet kotor/bersih, pengembalian dana, top produk terlaris, dan tren harian eksklusif Owner (FR-25, RULE-11)"
     }
   ],
   "paths": {
@@ -10589,6 +10593,131 @@
           }
         }
       }
+    },
+    "/api/v1/admin/owner/reports/sales": {
+      "get": {
+        "tags": [
+          "Owner Reports"
+        ],
+        "summary": "Ambil laporan ringkas penjualan eksklusif Owner",
+        "description": "Menghasilkan ringkasan omzet kotor, omzet bersih, dana refund/pembatalan, komponen pendapatan, top 5 produk terlaris, dan tren harian berdasarkan rentang tanggal WIB (Asia/Jakarta). Eksklusif untuk role owner.",
+        "operationId": "getOwnerSalesReport",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "period",
+            "in": "query",
+            "required": false,
+            "description": "Preset rentang periode laporan (default: 30d).",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "today",
+                "7d",
+                "30d",
+                "month",
+                "custom"
+              ],
+              "default": "30d",
+              "example": "30d"
+            }
+          },
+          {
+            "name": "start_date",
+            "in": "query",
+            "required": false,
+            "description": "Tanggal mulai inklusif format YYYY-MM-DD (WIB). Wajib dan hanya berlaku bila period bernilai custom.",
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "example": "2026-11-08"
+            }
+          },
+          {
+            "name": "end_date",
+            "in": "query",
+            "required": false,
+            "description": "Tanggal berakhir inklusif format YYYY-MM-DD (WIB). Wajib dan hanya berlaku bila period bernilai custom (maksimal 90 hari inklusif).",
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "example": "2026-12-07"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Laporan ringkas penjualan Owner berhasil dimuat",
+            "headers": {
+              "Cache-Control": {
+                "description": "Mencegah penyimpanan cache pada data keuangan Owner",
+                "schema": {
+                  "type": "string",
+                  "example": "no-store, no-cache, must-revalidate, max-age=0"
+                }
+              },
+              "Pragma": {
+                "description": "Header kompatibilitas no-cache HTTP/1.0",
+                "schema": {
+                  "type": "string",
+                  "example": "no-cache"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "data",
+                    "links"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Laporan ringkas penjualan berhasil dimuat."
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/OwnerSalesReportData"
+                    },
+                    "links": {
+                      "type": "object",
+                      "properties": {
+                        "self": {
+                          "type": "string",
+                          "example": "/api/v1/admin/owner/reports/sales"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedError"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenError"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimitError"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -13985,6 +14114,266 @@
           "estimated_total_after_discount": {
             "type": "integer",
             "example": 166500
+          }
+        }
+      },
+      "OwnerSalesReportSummary": {
+        "type": "object",
+        "description": "Ringkasan metrik omzet kotor, omzet bersih, pembatalan/refund, komponen pendapatan, dan metode pemenuhan.",
+        "required": [
+          "total_gross_revenue",
+          "total_net_revenue",
+          "refunded_or_cancelled_amount",
+          "pending_refund_amount",
+          "completed_refund_amount",
+          "cancel_requested_amount",
+          "paid_orders_count",
+          "net_orders_count",
+          "completed_orders_count",
+          "in_progress_orders_count",
+          "cancel_requested_orders_count",
+          "cancelled_or_refunded_orders_count",
+          "average_order_value",
+          "total_product_subtotal",
+          "total_shipping_cost",
+          "total_protective_packaging_fee",
+          "total_voucher_discount",
+          "expedition_orders_count",
+          "pickup_orders_count"
+        ],
+        "properties": {
+          "total_gross_revenue": {
+            "type": "integer",
+            "description": "Total nilai seluruh pesanan terbayar dalam periode sebelum dikurangi pembatalan atau pengajuan batal (IDR).",
+            "example": 1250000
+          },
+          "total_net_revenue": {
+            "type": "integer",
+            "description": "Total nilai pesanan terbayar aktif non-batal dan non-refund dalam periode (IDR).",
+            "example": 1050000
+          },
+          "refunded_or_cancelled_amount": {
+            "type": "integer",
+            "description": "Total nominal pesanan terbayar yang dibatalkan atau di-refund (IDR).",
+            "example": 150000
+          },
+          "pending_refund_amount": {
+            "type": "integer",
+            "description": "Nominal pesanan batal berbayar yang masih menunggu proses refund (IDR).",
+            "example": 50000
+          },
+          "completed_refund_amount": {
+            "type": "integer",
+            "description": "Nominal pesanan batal/refund yang sudah selesai dikembalikan ke pembeli (IDR).",
+            "example": 100000
+          },
+          "cancel_requested_amount": {
+            "type": "integer",
+            "description": "Nominal pesanan terbayar yang sedang dalam status pengajuan pembatalan (IDR).",
+            "example": 50000
+          },
+          "paid_orders_count": {
+            "type": "integer",
+            "description": "Jumlah seluruh pesanan berbayar pada periode terpilih.",
+            "example": 10
+          },
+          "net_orders_count": {
+            "type": "integer",
+            "description": "Jumlah pesanan terbayar aktif yang tidak dibatalkan maupun mengajukan pembatalan.",
+            "example": 7
+          },
+          "completed_orders_count": {
+            "type": "integer",
+            "description": "Jumlah pesanan bersih yang telah berstatus completed.",
+            "example": 5
+          },
+          "in_progress_orders_count": {
+            "type": "integer",
+            "description": "Jumlah pesanan bersih yang sedang diproses, dikirim, atau siap diambil.",
+            "example": 2
+          },
+          "cancel_requested_orders_count": {
+            "type": "integer",
+            "description": "Jumlah pesanan terbayar yang berstatus cancel_requested.",
+            "example": 1
+          },
+          "cancelled_or_refunded_orders_count": {
+            "type": "integer",
+            "description": "Jumlah pesanan terbayar yang berstatus cancelled atau memiliki refund_status pending/completed.",
+            "example": 2
+          },
+          "average_order_value": {
+            "type": "integer",
+            "description": "Rata-rata nilai pesanan bersih per transaksi (floor integer IDR; 0 bila net_orders_count = 0).",
+            "example": 150000
+          },
+          "total_product_subtotal": {
+            "type": "integer",
+            "description": "Akumulasi subtotal produk dari pesanan bersih (IDR).",
+            "example": 920000
+          },
+          "total_shipping_cost": {
+            "type": "integer",
+            "description": "Akumulasi ongkos kirim dari pesanan bersih (IDR).",
+            "example": 110000
+          },
+          "total_protective_packaging_fee": {
+            "type": "integer",
+            "description": "Akumulasi biaya kemasan protektif tanaman hidup dari pesanan bersih (IDR).",
+            "example": 40000
+          },
+          "total_voucher_discount": {
+            "type": "integer",
+            "description": "Akumulasi potongan diskon voucher dari pesanan bersih (IDR).",
+            "example": 20000
+          },
+          "expedition_orders_count": {
+            "type": "integer",
+            "description": "Jumlah pesanan bersih dengan metode Pengiriman Ekspedisi.",
+            "example": 5
+          },
+          "pickup_orders_count": {
+            "type": "integer",
+            "description": "Jumlah pesanan bersih dengan metode Ambil di Toko.",
+            "example": 2
+          }
+        }
+      },
+      "TopSellingProductItem": {
+        "type": "object",
+        "description": "Item agregasi produk terlaris dalam periode laporan (maksimal 5 produk).",
+        "required": [
+          "product_id",
+          "product_name",
+          "product_slug",
+          "total_quantity",
+          "total_revenue",
+          "orders_count"
+        ],
+        "properties": {
+          "product_id": {
+            "type": "integer",
+            "description": "ID unik produk pada katalog.",
+            "example": 10
+          },
+          "product_name": {
+            "type": "string",
+            "description": "Nama produk kanonik saat ini di katalog.",
+            "example": "Monstera Deliciosa Variegata"
+          },
+          "product_slug": {
+            "type": "string",
+            "description": "Slug produk kanonik untuk navigasi detail.",
+            "example": "monstera-deliciosa-variegata"
+          },
+          "total_quantity": {
+            "type": "integer",
+            "description": "Total unit produk terjual pada pesanan bersih.",
+            "example": 6
+          },
+          "total_revenue": {
+            "type": "integer",
+            "description": "Total nilai bruto item produk (SUM line_subtotal sebelum potongan voucher level-order, IDR).",
+            "example": 740000
+          },
+          "orders_count": {
+            "type": "integer",
+            "description": "Jumlah transaksi pesanan bersih berbeda yang memuat produk ini.",
+            "example": 4
+          }
+        }
+      },
+      "DailySalesTrendItem": {
+        "type": "object",
+        "description": "Agregasi penjualan harian berdasarkan tanggal kalender lokal WIB (Asia/Jakarta).",
+        "required": [
+          "date",
+          "orders_count",
+          "net_revenue"
+        ],
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "Tanggal kalender lokal WIB (YYYY-MM-DD).",
+            "example": "2026-12-07"
+          },
+          "orders_count": {
+            "type": "integer",
+            "description": "Jumlah pesanan bersih pada tanggal tersebut.",
+            "example": 2
+          },
+          "net_revenue": {
+            "type": "integer",
+            "description": "Total omzet bersih pada tanggal tersebut (IDR).",
+            "example": 320000
+          }
+        }
+      },
+      "OwnerSalesReportData": {
+        "type": "object",
+        "description": "Payload lengkap laporan ringkas penjualan Owner.",
+        "required": [
+          "period",
+          "start_date",
+          "end_date",
+          "timezone",
+          "currency",
+          "summary",
+          "top_products",
+          "daily_breakdown"
+        ],
+        "properties": {
+          "period": {
+            "type": "string",
+            "enum": [
+              "today",
+              "7d",
+              "30d",
+              "month",
+              "custom"
+            ],
+            "description": "Periode aktif yang diterapkan pada laporan.",
+            "example": "30d"
+          },
+          "start_date": {
+            "type": "string",
+            "format": "date",
+            "description": "Tanggal awal inklusif laporan (YYYY-MM-DD WIB).",
+            "example": "2026-11-08"
+          },
+          "end_date": {
+            "type": "string",
+            "format": "date",
+            "description": "Tanggal akhir inklusif laporan (YYYY-MM-DD WIB).",
+            "example": "2026-12-07"
+          },
+          "timezone": {
+            "type": "string",
+            "description": "Zona waktu acuan pengelompokan periode dan tren harian.",
+            "example": "Asia/Jakarta"
+          },
+          "currency": {
+            "type": "string",
+            "description": "Mata uang nominal laporan.",
+            "example": "IDR"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/OwnerSalesReportSummary"
+          },
+          "top_products": {
+            "type": "array",
+            "description": "Daftar maksimal 5 produk terlaris dalam periode laporan.",
+            "items": {
+              "$ref": "#/components/schemas/TopSellingProductItem"
+            }
+          },
+          "daily_breakdown": {
+            "type": "array",
+            "description": "Tren harian berurutan kronologis sepanjang rentang start_date..end_date.",
+            "items": {
+              "$ref": "#/components/schemas/DailySalesTrendItem"
+            }
           }
         }
       }

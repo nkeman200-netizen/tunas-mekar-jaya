@@ -7,6 +7,7 @@ use App\Controllers\Api\V1\AdminCategoryController;
 use App\Controllers\Api\V1\AdminDashboardController;
 use App\Controllers\Api\V1\AdminOrderController;
 use App\Controllers\Api\V1\AdminOwnerCancellationController;
+use App\Controllers\Api\V1\AdminOwnerReportController;
 use App\Controllers\Api\V1\AdminOwnerVoucherController;
 use App\Controllers\Api\V1\AdminProductController;
 use App\Controllers\Api\V1\AdminProductImageController;
@@ -173,6 +174,9 @@ $routes->group('api/v1', static function (RouteCollection $routes): void {
         // Pantau Ulasan (Staff & Owner) & Moderasi Sembunyikan (Eksklusif Owner — E3-S2a / RULE-11)
         $routes->get('reviews', [AdminReviewController::class, 'index'], ['filter' => ['auth', 'role:staff,owner', 'ratelimit:60,60,admin_reviews_list']]);
         $routes->patch('owner/reviews/(:num)/visibility', [AdminReviewController::class, 'updateVisibility/$1'], ['filter' => ['auth', 'role:owner', 'ratelimit:30,60,owner_review_moderation']]);
+
+        // Laporan Ringkas Penjualan (Eksklusif Owner — E3-S4a / FR-25 / RULE-11)
+        $routes->get('owner/reports/sales', [AdminOwnerReportController::class, 'sales'], ['filter' => ['auth', 'role:owner', 'ratelimit:60,60,owner_reports_read']]);
     });
     $routes->options('(:any)', static fn () => service('response')->setStatusCode(204));
 });
