@@ -2,6 +2,24 @@
 
 Seluruh perubahan penting pada monorepo **Tunas Mekar Jaya** (`backend/` CodeIgniter 4 + `mobile/` Flutter) dicatat pada berkas ini dengan standar [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] - 2026-12-07
+
+Rilis minor yang menutup utang teknis *Push Notification FCM Native* (`ADR-2026-12-07-G` ➔ `ADR-2026-12-07-I`) serta menambahkan dokumentasi visual prototipe & panduan sistem interaktif lengkap (`61` layar Penpot).
+
+### Added
+- **Push Notification FCM Native Android 13+ (`mobile/`):**
+  - Integrasi penuh `firebase_core` (`5.2.0`) dan `firebase_messaging` (`17.1.0`) bersama izin runtime Android 13+ (`POST_NOTIFICATIONS`) dan penerapan plugin Gradle `com.google.gms.google-services` (`4.4.2`) secara kondisional (aman di lingkungan CI tanpa `google-services.json`).
+  - Abstraksi `PushMessagingClient`, implementasi `FirebasePushTokenProvider`, background handler `@pragma('vm:entry-point')`, dan inisialisasi fail-safe `initializeFirebaseSafely()` dengan *graceful fallback* ke `NoopPushTokenProvider` pada desktop/test.
+  - Penanganan pesan *foreground* (otomatis me-refresh `UnreadNotificationsCubit` & sinyal antrean pesanan + menampilkan `SnackBar` aksi `Lihat`) serta *deep-link tap handler* (`onMessageOpenedApp` & `getInitialMessage`) berbasis whitelist RBAC (`resolvePushMessageTargetRoute`).
+  - Penambahan `8` tes unit *Strict TDD* (`mobile/test/unit/firebase_push_token_provider_test.dart`; total suite Flutter kini `338/338` lulus).
+- **Prototipe Visual Penpot & Panduan Sistem Interaktif (`docs/`):**
+  - Pencatatan *Prototype Manifest* terverifikasi PNG (`✅ VISUAL CONTRACT: PASS`) Batch 1–6 pada 13 dokumen `docs/specs/issue-*.md` (`v2 — Customer App` `45` layar & `v2 — Mode Admin` `16` layar, `0` broken/dead-end wiring).
+  - Halaman panduan teknikal interaktif mandiri `docs/guide/index.html` + `docs/guide/data.js` + `61` tangkapan layar asli Penpot (`docs/guide/screens/*.png`) berpola *Feature + State Switcher*, *4 Guided Tours Lintas-Peran*, *Galeri 61 Layar*, & *Lightbox Zoom* `<dialog>`.
+
+### Security & Hygiene
+- Menambahkan `mobile/android/app/google-services.json` ke `.gitignore` melengkapi perlindungan `backend/writable/secrets/` dan `backend/.env` (`0` berkas rahasia ter-track Git).
+- Mencatat keputusan arsitektur `ADR-2026-12-07-I` pada `.agents/rules/ARCHITECTURE.md`.
+
 ## [1.0.0] - 2026-12-07
 
 Rilis perdana aplikasi mobile commerce **Tunas Mekar Jaya** (*"Katalog & Pemesanan Tanaman Hias Praktis, Segar, dan Terpercaya"*) yang menuntaskan Epik 0 hingga Epik 3 (`PRD.md` `FR-1`–`FR-28`, `RULE-1`–`RULE-15`, dan `UJ-1`–`UJ-5`).
