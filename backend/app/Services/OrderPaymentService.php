@@ -654,6 +654,15 @@ class OrderPaymentService
             }
         }
 
+        // Pulihkan kuota voucher 1x bersama stock_restored_at IS NULL (urutan lock: orders -> products -> vouchers)
+        $voucherId = (int) ($lockedOrder['voucher_id'] ?? 0);
+        if ($voucherId > 0) {
+            $this->db->query(
+                'UPDATE vouchers SET used_count = GREATEST(0, used_count - 1), updated_at = ? WHERE id = ?',
+                [$nowSql, $voucherId],
+            );
+        }
+
         return $nowSql;
     }
 

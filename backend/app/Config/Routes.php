@@ -7,6 +7,7 @@ use App\Controllers\Api\V1\AdminCategoryController;
 use App\Controllers\Api\V1\AdminDashboardController;
 use App\Controllers\Api\V1\AdminOrderController;
 use App\Controllers\Api\V1\AdminOwnerCancellationController;
+use App\Controllers\Api\V1\AdminOwnerVoucherController;
 use App\Controllers\Api\V1\AdminProductController;
 use App\Controllers\Api\V1\AdminProductImageController;
 use App\Controllers\Api\V1\AdminReviewController;
@@ -15,6 +16,7 @@ use App\Controllers\Api\V1\AdminStoreSettingsController;
 use App\Controllers\Api\V1\AuthController;
 use App\Controllers\Api\V1\CartController;
 use App\Controllers\Api\V1\CheckoutController;
+use App\Controllers\Api\V1\CheckoutVoucherController;
 use App\Controllers\Api\V1\CustomerFavoriteController;
 use App\Controllers\Api\V1\DeviceTokenController;
 use App\Controllers\Api\V1\HealthController;
@@ -58,6 +60,7 @@ $routes->group('api/v1', static function (RouteCollection $routes): void {
     $routes->delete('cart/items/(:num)', [CartController::class, 'removeItem/$1'], $cartWriteFilter);
 
     $routes->post('shipping/rates', [ShippingController::class, 'rates'], ['filter' => ['auth', 'role:customer', 'ratelimit:30,60,shipping_rates']]);
+    $routes->post('checkout/validate-voucher', [CheckoutVoucherController::class, 'validateCode'], ['filter' => ['auth', 'role:customer', 'ratelimit:30,60,checkout_voucher_validate']]);
     $routes->post('checkout', [CheckoutController::class, 'create'], ['filter' => ['auth', 'role:customer', 'ratelimit:20,60,checkout_create']]);
 
     // Pelacakan Pesanan Customer & Pembayaran Midtrans Snap Sandbox (Eksklusif Customer — E2-S5a & E2-S7a)
@@ -160,6 +163,12 @@ $routes->group('api/v1', static function (RouteCollection $routes): void {
         $routes->post('owner/cancellations/(:num)/approve', [AdminOwnerCancellationController::class, 'approve/$1'], ['filter' => $ownerOnlyAction]);
         $routes->post('owner/cancellations/(:num)/reject', [AdminOwnerCancellationController::class, 'reject/$1'], ['filter' => $ownerOnlyAction]);
         $routes->patch('owner/cancellations/(:num)/refund', [AdminOwnerCancellationController::class, 'updateRefund/$1'], ['filter' => $ownerOnlyAction]);
+
+        // Voucher Diskon Non-Stackable (Eksklusif Owner — E3-S3a / FR-28 / RULE-11)
+        $routes->get('owner/vouchers', [AdminOwnerVoucherController::class, 'index'], ['filter' => ['auth', 'role:owner', 'ratelimit:60,60,owner_vouchers_list']]);
+        $routes->post('owner/vouchers', [AdminOwnerVoucherController::class, 'create'], ['filter' => ['auth', 'role:owner', 'ratelimit:30,60,owner_vouchers_write']]);
+        $routes->put('owner/vouchers/(:num)', [AdminOwnerVoucherController::class, 'update/$1'], ['filter' => ['auth', 'role:owner', 'ratelimit:30,60,owner_vouchers_write']]);
+        $routes->patch('owner/vouchers/(:num)/toggle', [AdminOwnerVoucherController::class, 'toggle/$1'], ['filter' => ['auth', 'role:owner', 'ratelimit:30,60,owner_vouchers_write']]);
 
         // Pantau Ulasan (Staff & Owner) & Moderasi Sembunyikan (Eksklusif Owner — E3-S2a / RULE-11)
         $routes->get('reviews', [AdminReviewController::class, 'index'], ['filter' => ['auth', 'role:staff,owner', 'ratelimit:60,60,admin_reviews_list']]);

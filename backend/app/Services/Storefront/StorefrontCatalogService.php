@@ -82,12 +82,17 @@ final class StorefrontCatalogService
              INNER JOIN categories c ON c.id = p.category_id AND c.is_active = 1
              WHERE p.deleted_at IS NULL AND p.is_active = 1
                AND p.butuh_kemasan_protektif = 0
-             ORDER BY p.id DESC
+             ORDER BY CASE WHEN p.stock > 0 THEN 0 ELSE 1 END ASC, p.id DESC
              LIMIT 6',
         )->getResultArray();
 
         if ($complementaryRows === []) {
-            $complementaryRows = array_slice($latestRows, 0, 4);
+            $complementaryRows = $latestRows;
+            usort(
+                $complementaryRows,
+                static fn (array $a, array $b): int => ((int) $b['stock'] > 0 ? 1 : 0) <=> ((int) $a['stock'] > 0 ? 1 : 0),
+            );
+            $complementaryRows = array_slice($complementaryRows, 0, 4);
         }
 
         $mediumRows = $this->db->query(
@@ -251,17 +256,24 @@ final class StorefrontCatalogService
             throw new ApiDomainException('NOT_FOUND', 'Produk tidak ditemukan.', 404);
         }
 
-        $productId  = (int) $row['id'];
-        $categoryId = (int) $row['category_id'];
+        $productId        = (int) $row['id'];
+        $categoryId       = (int) $row['category_id'];
+        $needsProtective  = ((int) ($row['butuh_kemasan_protektif'] ?? 0) === 1) ? 1 : 0;
 
         $relatedRows = $this->db->query(
             'SELECT p.*, c.name AS category_name
              FROM products p
              INNER JOIN categories c ON c.id = p.category_id AND c.is_active = 1
              WHERE p.deleted_at IS NULL AND p.is_active = 1 AND p.id <> ?
-             ORDER BY CASE WHEN p.category_id = ? THEN 0 WHEN p.butuh_kemasan_protektif = 0 THEN 1 ELSE 2 END ASC, p.id DESC
+             ORDER BY
+               CASE WHEN p.stock > 0 THEN 0 ELSE 1 END ASC,
+               CASE
+                 WHEN ? = 1 THEN CASE WHEN p.butuh_kemasan_protektif = 0 THEN 0 WHEN p.category_id = ? THEN 1 ELSE 2 END
+                 ELSE CASE WHEN p.category_id = ? THEN 0 WHEN p.butuh_kemasan_protektif = 0 THEN 1 ELSE 2 END
+               END ASC,
+               p.id DESC
              LIMIT 4',
-            [$productId, $categoryId],
+            [$productId, $needsProtective, $categoryId, $categoryId],
         )->getResultArray();
 
         $favCountRow = $this->db->query(

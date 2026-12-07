@@ -43,6 +43,7 @@ use App\Services\Shipping\RajaOngkirShippingRateGateway;
 use App\Services\Shipping\ShippingRateGatewayInterface;
 use App\Services\Shipping\ShippingRateService;
 use App\Services\Storefront\CustomerFavoriteService;
+use App\Services\Voucher\VoucherService;
 use App\Services\Storefront\StorefrontCatalogService;
 use App\Services\StoreHelpService;
 use CodeIgniter\Config\BaseService;
@@ -272,13 +273,22 @@ class Services extends BaseService
         return new ShippingRateService(static::shippingRateGateway());
     }
 
+    public static function voucherService(bool $getShared = true): VoucherService
+    {
+        if ($getShared) {
+            return static::getSharedInstance('voucherService');
+        }
+
+        return new VoucherService();
+    }
+
     public static function checkoutService(bool $getShared = true): CheckoutService
     {
         if ($getShared) {
             return static::getSharedInstance('checkoutService');
         }
 
-        return new CheckoutService(static::shippingRateGateway());
+        return new CheckoutService(static::shippingRateGateway(), null, static::voucherService());
     }
 
     public static function midtransGateway(bool $getShared = true): MidtransGatewayInterface
