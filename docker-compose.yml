@@ -48,6 +48,9 @@ services:
       - tmj_net
 
   tmj-scheduler:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
     image: tunas-mekar-jaya-api:latest
     container_name: tmj-scheduler
     restart: unless-stopped

@@ -1,4 +1,4 @@
-FROM php:8.2-apache
+FROM php:8.3-apache
 
 # Install system dependencies & PHP extensions required by CodeIgniter 4 + uploads + FCM/Midtrans
 RUN apt-get update && apt-get install -y --no-install-recommends \

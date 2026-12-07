@@ -12,7 +12,7 @@ concurrency:
 
 jobs:
   backend-phpunit:
-    name: Backend CI4 (PHP 8.2 + MySQL 8 + PHPUnit)
+    name: Backend CI4 (PHP 8.3 + MySQL 8 + PHPUnit)
     runs-on: ubuntu-latest
     services:
       mysql:
@@ -32,10 +32,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup PHP 8.2
+      - name: Setup PHP 8.3
         uses: shivammathur/setup-php@v2
         with:
-          php-version: "8.2"
+          php-version: "8.3"
           extensions: intl, mysqli, pdo_mysql, mbstring, gd, curl, openssl, zip
           coverage: none
 
