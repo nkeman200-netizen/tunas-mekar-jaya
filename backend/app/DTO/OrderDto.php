@@ -49,6 +49,7 @@ final class OrderDto
                 'quantity'                => (int) $item['quantity'],
                 'line_subtotal'           => (int) $item['line_subtotal'],
                 'line_packaging_fee'      => (int) ($item['line_packaging_fee'] ?? 0),
+                'review'                  => $item['review'] ?? null,
             ];
         }
 

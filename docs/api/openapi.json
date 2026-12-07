@@ -112,6 +112,10 @@
     {
       "name": "Notifications",
       "description": "Kotak Masuk Notifikasi (Notification Inbox) dan pelacakan status belum dibaca."
+    },
+    {
+      "name": "Reviews",
+      "description": "Ulasan pembeli terverifikasi, foto testimoni, agregasi rating, & moderasi Owner (FR-27, RULE-13)"
     }
   ],
   "paths": {
@@ -9572,6 +9576,503 @@
           }
         }
       }
+    },
+    "/api/v1/products/{idOrSlug}/reviews": {
+      "get": {
+        "tags": [
+          "Reviews",
+          "Storefront Catalog"
+        ],
+        "summary": "Daftar ulasan publik produk (Guest & Customer)",
+        "operationId": "listProductReviews",
+        "security": [],
+        "parameters": [
+          {
+            "name": "idOrSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "ID numerik atau slug produk aktif"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            }
+          },
+          {
+            "name": "rating",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5
+            }
+          },
+          {
+            "name": "with_photos",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Daftar ulasan publik berhasil diambil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "data",
+                    "meta",
+                    "links"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Daftar ulasan produk berhasil diambil."
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/PublicReviewDto"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/PaginationMeta"
+                    },
+                    "links": {
+                      "type": "object",
+                      "properties": {
+                        "self": {
+                          "type": "string",
+                          "example": "/api/v1/products/calathea-orbifolia/reviews"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundError"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        }
+      }
+    },
+    "/api/v1/orders/{orderId}/items/{orderItemId}/review": {
+      "post": {
+        "tags": [
+          "Reviews",
+          "Customer Orders"
+        ],
+        "summary": "Kirim ulasan & maks. 3 foto testimoni pada item pesanan Selesai (Customer)",
+        "operationId": "createOrderItemReview",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "orderId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "orderItemId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "rating"
+                ],
+                "properties": {
+                  "rating": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5
+                  },
+                  "comment": {
+                    "type": "string",
+                    "maxLength": 1000
+                  },
+                  "images": {
+                    "type": "array",
+                    "maxItems": 3,
+                    "items": {
+                      "type": "string",
+                      "format": "binary"
+                    }
+                  }
+                }
+              }
+            },
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "rating"
+                ],
+                "properties": {
+                  "rating": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5
+                  },
+                  "comment": {
+                    "type": "string",
+                    "nullable": true,
+                    "maxLength": 1000
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Ulasan produk berhasil dikirim",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "data",
+                    "links"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Ulasan produk berhasil dikirim."
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/CustomerOrderReviewDto"
+                    },
+                    "links": {
+                      "type": "object",
+                      "properties": {
+                        "self": {
+                          "type": "string",
+                          "example": "/api/v1/orders/42/items/85/review"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequestError"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedError"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenError"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundError"
+          },
+          "409": {
+            "$ref": "#/components/responses/ConflictError"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimitError"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/reviews": {
+      "get": {
+        "tags": [
+          "Reviews"
+        ],
+        "summary": "Daftar pantau ulasan pembeli untuk Mode Admin (Staff & Owner)",
+        "operationId": "listAdminReviews",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            }
+          },
+          {
+            "name": "visibility",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "all",
+                "visible",
+                "hidden"
+              ],
+              "default": "all"
+            }
+          },
+          {
+            "name": "rating",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5
+            }
+          },
+          {
+            "name": "product_id",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Daftar ulasan admin berhasil diambil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "data",
+                    "meta",
+                    "links"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Daftar ulasan pembeli berhasil diambil."
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/AdminReviewDto"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/PaginationMeta"
+                    },
+                    "links": {
+                      "type": "object",
+                      "properties": {
+                        "self": {
+                          "type": "string",
+                          "example": "/api/v1/admin/reviews"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedError"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenError"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimitError"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/owner/reviews/{id}/visibility": {
+      "patch": {
+        "tags": [
+          "Reviews"
+        ],
+        "summary": "Sembunyikan atau tampilkan ulang ulasan (Eksklusif Owner)",
+        "operationId": "updateOwnerReviewVisibility",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "is_hidden"
+                ],
+                "properties": {
+                  "is_hidden": {
+                    "type": "boolean"
+                  },
+                  "hidden_reason": {
+                    "type": "string",
+                    "nullable": true,
+                    "minLength": 5,
+                    "maxLength": 255
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Status visibilitas ulasan berhasil diperbarui",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "data",
+                    "links"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Ulasan berhasil disembunyikan dari etalase publik."
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/AdminReviewDto"
+                    },
+                    "links": {
+                      "type": "object",
+                      "properties": {
+                        "self": {
+                          "type": "string",
+                          "example": "/api/v1/admin/owner/reviews/21/visibility"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequestError"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedError"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenError"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundError"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimitError"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -11106,6 +11607,20 @@
             "type": "boolean",
             "description": "Apakah produk ada di favorit pengguna aktif",
             "example": false
+          },
+          "rating_avg": {
+            "type": "number",
+            "format": "float",
+            "minimum": 0,
+            "maximum": 5,
+            "description": "Rata-rata rating bintang dari ulasan yang tampil di etalase publik",
+            "example": 4.85
+          },
+          "review_count": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Jumlah ulasan aktif yang ditampilkan untuk produk ini",
+            "example": 12
           }
         }
       },
@@ -11132,6 +11647,44 @@
                 "description": "Daftar maksimal 4 produk terkait / pelengkap",
                 "items": {
                   "$ref": "#/components/schemas/StorefrontProduct"
+                }
+              },
+              "rating_breakdown": {
+                "type": "object",
+                "description": "Sebaran jumlah ulasan per bintang (5 sampai 1)",
+                "properties": {
+                  "5": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "example": 8
+                  },
+                  "4": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "example": 3
+                  },
+                  "3": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "example": 1
+                  },
+                  "2": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "example": 0
+                  },
+                  "1": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "example": 0
+                  }
+                }
+              },
+              "recent_reviews": {
+                "type": "array",
+                "description": "Maksimal 3 ulasan terbaru yang lolos moderasi",
+                "items": {
+                  "$ref": "#/components/schemas/PublicReviewDto"
                 }
               }
             }
@@ -11687,6 +12240,15 @@
           },
           "line_packaging_fee": {
             "type": "integer"
+          },
+          "review": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CustomerOrderReviewDto"
+              }
+            ],
+            "description": "Ulasan pelanggan untuk item pesanan ini jika sudah dikirim"
           }
         },
         "description": "Snapshot item produk pada pesanan."
@@ -12405,6 +12967,251 @@
             "type": "integer",
             "minimum": 0,
             "example": 0
+          }
+        }
+      },
+      "ReviewImageDto": {
+        "type": "object",
+        "required": [
+          "id",
+          "image_url",
+          "sort_order"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 11
+          },
+          "image_url": {
+            "type": "string",
+            "example": "/uploads/reviews/a1b2c3d4e5f60718293a4b5c6d7e8f90.png"
+          },
+          "sort_order": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2,
+            "example": 0
+          }
+        }
+      },
+      "PublicReviewDto": {
+        "type": "object",
+        "required": [
+          "id",
+          "product_id",
+          "reviewer_name",
+          "rating",
+          "images",
+          "created_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 21
+          },
+          "product_id": {
+            "type": "integer",
+            "example": 10
+          },
+          "reviewer_name": {
+            "type": "string",
+            "description": "Nama pembeli yang disamarkan (anti-PII)",
+            "example": "R**a K*****a"
+          },
+          "rating": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5,
+            "example": 5
+          },
+          "comment": {
+            "type": "string",
+            "nullable": true,
+            "example": "Daun sehat, akar kuat, kemasan aman."
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReviewImageDto"
+            }
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        }
+      },
+      "CustomerOrderReviewDto": {
+        "type": "object",
+        "required": [
+          "id",
+          "order_id",
+          "order_item_id",
+          "product_id",
+          "rating",
+          "is_hidden",
+          "images",
+          "created_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 21
+          },
+          "order_id": {
+            "type": "integer",
+            "example": 42
+          },
+          "order_item_id": {
+            "type": "integer",
+            "example": 85
+          },
+          "product_id": {
+            "type": "integer",
+            "example": 10
+          },
+          "rating": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5,
+            "example": 5
+          },
+          "comment": {
+            "type": "string",
+            "nullable": true,
+            "example": "Tanaman diterima dalam keadaan segar."
+          },
+          "is_hidden": {
+            "type": "boolean",
+            "example": false
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReviewImageDto"
+            }
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        }
+      },
+      "AdminReviewCustomerDto": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "email"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 3
+          },
+          "name": {
+            "type": "string",
+            "example": "Rina Kartika"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "example": "rina@example.com"
+          }
+        }
+      },
+      "AdminReviewDto": {
+        "type": "object",
+        "required": [
+          "id",
+          "order_id",
+          "order_code",
+          "order_item_id",
+          "product_id",
+          "product_name",
+          "product_slug",
+          "customer",
+          "rating",
+          "is_hidden",
+          "images",
+          "created_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 21
+          },
+          "order_id": {
+            "type": "integer",
+            "example": 42
+          },
+          "order_code": {
+            "type": "string",
+            "example": "TMJ-2026-0042"
+          },
+          "order_item_id": {
+            "type": "integer",
+            "example": 85
+          },
+          "product_id": {
+            "type": "integer",
+            "example": 10
+          },
+          "product_name": {
+            "type": "string",
+            "example": "Calathea Orbifolia"
+          },
+          "product_slug": {
+            "type": "string",
+            "example": "calathea-orbifolia"
+          },
+          "customer": {
+            "$ref": "#/components/schemas/AdminReviewCustomerDto"
+          },
+          "rating": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5,
+            "example": 5
+          },
+          "comment": {
+            "type": "string",
+            "nullable": true
+          },
+          "is_hidden": {
+            "type": "boolean",
+            "example": false
+          },
+          "hidden_reason": {
+            "type": "string",
+            "nullable": true
+          },
+          "hidden_by": {
+            "type": "integer",
+            "nullable": true
+          },
+          "hidden_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReviewImageDto"
+            }
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
           }
         }
       }
