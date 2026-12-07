@@ -28,20 +28,29 @@ class CheckoutPage extends StatefulWidget {
 
 class _CheckoutPageState extends State<CheckoutPage> {
   final TextEditingController _notesController = TextEditingController();
+  final TextEditingController _voucherController = TextEditingController();
+  String? _unappliedVoucherHint;
 
   @override
   void dispose() {
     _notesController.dispose();
+    _voucherController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<CheckoutCubit, CheckoutState>(
-      listenWhen: (prev, curr) => prev.handlingNotes != curr.handlingNotes,
+      listenWhen: (prev, curr) =>
+          prev.handlingNotes != curr.handlingNotes ||
+          prev.appliedVoucher != curr.appliedVoucher ||
+          prev.voucherFailure != curr.voucherFailure,
       listener: (_, state) {
         if (_notesController.text != state.handlingNotes) {
           _notesController.text = state.handlingNotes;
+        }
+        if (state.appliedVoucher != null && _unappliedVoucherHint != null) {
+          setState(() => _unappliedVoucherHint = null);
         }
       },
       builder: (context, state) {
@@ -182,6 +191,31 @@ class _CheckoutPageState extends State<CheckoutPage> {
                     context.read<CheckoutCubit>().updateHandlingNotes(v),
               ),
               const SizedBox(height: AppSpacing.smMd),
+              _VoucherSection(
+                controller: _voucherController,
+                state: state,
+                unappliedHint: _unappliedVoucherHint,
+                onChanged: () {
+                  if (_unappliedVoucherHint != null) {
+                    setState(() => _unappliedVoucherHint = null);
+                  }
+                  if (state.voucherFailure != null) {
+                    context.read<CheckoutCubit>().clearVoucherFailure();
+                  }
+                },
+                onApply: () {
+                  setState(() => _unappliedVoucherHint = null);
+                  context
+                      .read<CheckoutCubit>()
+                      .applyVoucher(_voucherController.text);
+                },
+                onRemove: () {
+                  _voucherController.clear();
+                  setState(() => _unappliedVoucherHint = null);
+                  context.read<CheckoutCubit>().removeVoucher();
+                },
+              ),
+              const SizedBox(height: AppSpacing.md),
               CheckoutSummaryCard(state: state),
               const SizedBox(height: AppSpacing.lg),
             ],
@@ -198,6 +232,14 @@ class _CheckoutPageState extends State<CheckoutPage> {
                 onPressed: !state.canSubmit
                     ? null
                     : () async {
+                        if (_voucherController.text.trim().isNotEmpty &&
+                            state.appliedVoucher == null) {
+                          setState(() {
+                            _unappliedVoucherHint =
+                                'Klik "Terapkan" untuk memakai kode voucher atau hapus teksnya terlebih dahulu.';
+                          });
+                          return;
+                        }
                         final order =
                             await context.read<CheckoutCubit>().submitOrder();
                         if (order != null && context.mounted) {
@@ -572,6 +614,160 @@ class _OrderItemsSection extends StatelessWidget {
                 padding: EdgeInsets.symmetric(vertical: AppSpacing.sm),
                 child: Divider(height: 1, color: AppColors.borderSubtle),
               ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _VoucherSection extends StatelessWidget {
+  const _VoucherSection({
+    required this.controller,
+    required this.state,
+    required this.unappliedHint,
+    required this.onChanged,
+    required this.onApply,
+    required this.onRemove,
+  });
+
+  final TextEditingController controller;
+  final CheckoutState state;
+  final String? unappliedHint;
+  final VoidCallback onChanged;
+  final VoidCallback onApply;
+  final VoidCallback onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    final applied = state.appliedVoucher;
+    final errorMsg = unappliedHint ?? state.voucherFailure?.message;
+    final locked = state.isSubmitting || state.isValidatingVoucher;
+
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceCard,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
+        border: Border.all(color: AppColors.borderSubtle),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Kode Voucher',
+                  style: AppTypography.cardTitle,
+                ),
+              ),
+              Text(
+                'Opsional • Maks. 1 Kode',
+                style: AppTypography.caption,
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          if (applied != null) ...[
+            Container(
+              padding: const EdgeInsets.all(AppSpacing.smMd),
+              decoration: BoxDecoration(
+                color: AppColors.surfaceBotanicalTint,
+                borderRadius: BorderRadius.circular(AppSpacing.radiusStatus),
+                border: Border.all(color: AppColors.stateSuccess),
+              ),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.confirmation_number_outlined,
+                    color: AppColors.stateSuccess,
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          applied.voucher.code,
+                          style: AppTypography.tabularMeta.copyWith(
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.stateSuccess,
+                          ),
+                        ),
+                        Text(
+                          '${applied.voucher.name} • Hemat ${formatRupiah(applied.discountAmount)}',
+                          style: AppTypography.caption.copyWith(
+                            color: AppColors.inkPrimary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  TextButton(
+                    key: const Key('checkout_remove_voucher_btn'),
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size(44, 44),
+                      foregroundColor: AppColors.stateDanger,
+                    ),
+                    onPressed: locked ? null : onRemove,
+                    child: const Text('Hapus'),
+                  ),
+                ],
+              ),
+            ),
+            if (state.isValidatingVoucher) ...[
+              const SizedBox(height: AppSpacing.xs),
+              const LinearProgressIndicator(),
+            ],
+          ] else ...[
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: TextField(
+                    key: const Key('checkout_voucher_field'),
+                    controller: controller,
+                    enabled: !locked,
+                    textCapitalization: TextCapitalization.characters,
+                    maxLength: 40,
+                    onChanged: (_) => onChanged(),
+                    decoration: const InputDecoration(
+                      counterText: '',
+                      hintText: 'Masukkan kode voucher',
+                    ),
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                ElevatedButton(
+                  key: const Key('checkout_apply_voucher_btn'),
+                  style: ElevatedButton.styleFrom(
+                    minimumSize: const Size(88, 48),
+                  ),
+                  onPressed: locked ? null : onApply,
+                  child: state.isValidatingVoucher
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: AppColors.canvasBg,
+                          ),
+                        )
+                      : const Text('Terapkan'),
+                ),
+              ],
+            ),
+            if (errorMsg != null) ...[
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                errorMsg,
+                style: AppTypography.caption.copyWith(
+                  color: AppColors.stateDanger,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
           ],
         ],
       ),

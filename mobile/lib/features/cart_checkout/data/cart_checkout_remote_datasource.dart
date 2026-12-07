@@ -2,6 +2,8 @@ import 'package:dio/dio.dart';
 import 'package:tunas_mekar_jaya/core/error/app_failure.dart';
 import 'package:tunas_mekar_jaya/features/cart_checkout/data/cart_checkout_models.dart';
 import 'package:tunas_mekar_jaya/features/cart_checkout/domain/cart_checkout_entities.dart';
+import 'package:tunas_mekar_jaya/features/vouchers/data/vouchers_models.dart';
+import 'package:tunas_mekar_jaya/features/vouchers/domain/voucher_entities.dart';
 
 class CartCheckoutRemoteDatasource {
   const CartCheckoutRemoteDatasource(this._dio);
@@ -61,6 +63,24 @@ class CartCheckoutRemoteDatasource {
     return ShippingRatesResponseModel.fromJson(_extractDataMap(res.data));
   }
 
+  Future<CheckoutVoucherValidation> validateVoucher({
+    required String code,
+    required int subtotal,
+    int shippingCost = 0,
+    int protectivePackagingFee = 0,
+  }) async {
+    final res = await _dio.post<dynamic>(
+      '/checkout/validate-voucher',
+      data: <String, dynamic>{
+        'code': code.trim().toUpperCase(),
+        'subtotal': subtotal,
+        'shipping_cost': shippingCost,
+        'protective_packaging_fee': protectivePackagingFee,
+      },
+    );
+    return CheckoutVoucherValidationModel.fromJson(_extractDataMap(res.data));
+  }
+
   Future<OrderSummary> checkout(CheckoutSubmitInput input) async {
     final body = <String, dynamic>{
       'mode': input.mode.apiValue,
@@ -78,6 +98,8 @@ class CartCheckoutRemoteDatasource {
       if (input.handlingNotes != null &&
           input.handlingNotes!.trim().isNotEmpty)
         'handling_notes': input.handlingNotes!.trim(),
+      if (input.voucherCode != null && input.voucherCode!.trim().isNotEmpty)
+        'voucher_code': input.voucherCode!.trim().toUpperCase(),
     };
 
     final res = await _dio.post<dynamic>(

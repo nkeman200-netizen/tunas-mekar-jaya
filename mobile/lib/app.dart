@@ -63,6 +63,9 @@ import 'package:tunas_mekar_jaya/features/reviews/domain/reviews_repository.dart
 import 'package:tunas_mekar_jaya/features/storefront/data/storefront_remote_datasource.dart';
 import 'package:tunas_mekar_jaya/features/storefront/data/storefront_repository_impl.dart';
 import 'package:tunas_mekar_jaya/features/storefront/domain/storefront_repository.dart';
+import 'package:tunas_mekar_jaya/features/vouchers/data/vouchers_remote_datasource.dart';
+import 'package:tunas_mekar_jaya/features/vouchers/data/vouchers_repository_impl.dart';
+import 'package:tunas_mekar_jaya/features/vouchers/domain/vouchers_repository.dart';
 
 /// Wadah DI terpusat untuk `main.dart` & fallback internal `TunasMekarJayaApp`.
 class AppAuthDependencies {
@@ -84,6 +87,7 @@ class AppAuthDependencies {
     required this.ordersRepository,
     required this.notificationsRepository,
     required this.reviewsRepository,
+    required this.vouchersRepository,
     required this.pushTokenProvider,
     required this.deviceTokenSyncCoordinator,
     required this.authSessionCubit,
@@ -106,6 +110,7 @@ class AppAuthDependencies {
   final OrdersRepository ordersRepository;
   final NotificationsRepository notificationsRepository;
   final ReviewsRepository reviewsRepository;
+  final VouchersRepository vouchersRepository;
   final PushTokenProvider pushTokenProvider;
   final DeviceTokenSyncCoordinator deviceTokenSyncCoordinator;
   final AuthSessionCubit authSessionCubit;
@@ -214,6 +219,9 @@ class AppAuthDependencies {
       reviewsRepository: ReviewsRepositoryImpl(
         ReviewsRemoteDatasource(dioClient.dio),
       ),
+      vouchersRepository: VouchersRepositoryImpl(
+        VouchersRemoteDatasource(dioClient.dio),
+      ),
       pushTokenProvider: pushTokenProvider,
       deviceTokenSyncCoordinator: deviceTokenSyncCoordinator,
       authSessionCubit: resolvedCubit,
@@ -249,6 +257,7 @@ class TunasMekarJayaApp extends StatefulWidget {
     this.notificationsRepository,
     this.reviewsRepository,
     this.reviewPhotoPickerService,
+    this.vouchersRepository,
     this.pushTokenProvider,
     this.deviceTokenSyncCoordinator,
     this.snapWebViewBuilder,
@@ -276,6 +285,7 @@ class TunasMekarJayaApp extends StatefulWidget {
   final NotificationsRepository? notificationsRepository;
   final ReviewsRepository? reviewsRepository;
   final ReviewPhotoPickerService? reviewPhotoPickerService;
+  final VouchersRepository? vouchersRepository;
   final PushTokenProvider? pushTokenProvider;
   final DeviceTokenSyncCoordinator? deviceTokenSyncCoordinator;
   final SnapWebViewWidgetBuilder? snapWebViewBuilder;
@@ -315,6 +325,7 @@ class _TunasMekarJayaAppState extends State<TunasMekarJayaApp>
   late final NotificationsRepository? _notificationsRepository;
   late final ReviewsRepository? _reviewsRepository;
   late final ReviewPhotoPickerService _reviewPhotoPickerService;
+  late final VouchersRepository? _vouchersRepository;
   DeviceTokenSyncCoordinator? _deviceTokenSyncCoordinator;
   UnreadNotificationsCubit? _unreadNotificationsCubit;
   int? _lastSyncedSessionUserId;
@@ -362,6 +373,7 @@ class _TunasMekarJayaAppState extends State<TunasMekarJayaApp>
       _notificationsRepository =
           widget.notificationsRepository ?? deps.notificationsRepository;
       _reviewsRepository = widget.reviewsRepository ?? deps.reviewsRepository;
+      _vouchersRepository = widget.vouchersRepository ?? deps.vouchersRepository;
       _deviceTokenSyncCoordinator =
           widget.deviceTokenSyncCoordinator ?? deps.deviceTokenSyncCoordinator;
       _sessionCubit = deps.authSessionCubit;
@@ -382,6 +394,7 @@ class _TunasMekarJayaAppState extends State<TunasMekarJayaApp>
       _ordersRepository = widget.ordersRepository;
       _notificationsRepository = widget.notificationsRepository;
       _reviewsRepository = widget.reviewsRepository;
+      _vouchersRepository = widget.vouchersRepository;
       if (widget.deviceTokenSyncCoordinator != null) {
         _deviceTokenSyncCoordinator = widget.deviceTokenSyncCoordinator;
       } else if (_notificationsRepository != null) {
@@ -455,6 +468,7 @@ class _TunasMekarJayaAppState extends State<TunasMekarJayaApp>
       notificationsRepository: _notificationsRepository,
       reviewsRepository: _reviewsRepository,
       reviewPhotoPickerService: _reviewPhotoPickerService,
+      vouchersRepository: _vouchersRepository,
       unreadNotificationsCubit: _unreadNotificationsCubit,
       customerOrdersRefreshSignal: _customerOrdersRefreshSignal,
       adminOrdersRefreshSignal: _adminOrdersRefreshSignal,

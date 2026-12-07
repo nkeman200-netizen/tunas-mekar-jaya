@@ -101,6 +101,9 @@ import 'package:tunas_mekar_jaya/features/storefront/presentation/pages/customer
 import 'package:tunas_mekar_jaya/features/storefront/presentation/pages/storefront_explore_page.dart';
 import 'package:tunas_mekar_jaya/features/storefront/presentation/pages/storefront_home_page.dart';
 import 'package:tunas_mekar_jaya/features/storefront/presentation/pages/storefront_product_detail_page.dart';
+import 'package:tunas_mekar_jaya/features/vouchers/domain/vouchers_repository.dart';
+import 'package:tunas_mekar_jaya/features/vouchers/presentation/cubit/owner_vouchers_cubit.dart';
+import 'package:tunas_mekar_jaya/features/vouchers/presentation/pages/admin_owner_vouchers_page.dart';
 
 /// Konfigurasi GoRouter terpusat dengan RBAC Guard, Etalase 4 Tab, & Mode Admin.
 class AppRouter {
@@ -144,6 +147,7 @@ class AppRouter {
     UnreadNotificationsCubit? unreadNotificationsCubit,
     ReviewsRepository? reviewsRepository,
     ReviewPhotoPickerService? reviewPhotoPickerService,
+    VouchersRepository? vouchersRepository,
     ValueNotifier<int>? customerOrdersRefreshSignal,
     ValueNotifier<int>? adminOrdersRefreshSignal,
     GlobalKey<ScaffoldMessengerState>? scaffoldMessengerKey,
@@ -637,6 +641,7 @@ class AppRouter {
           ordersRepository: ordersRepository,
           notificationsRepository: notificationsRepository,
           reviewsRepository: reviewsRepository,
+          vouchersRepository: vouchersRepository,
           adminOrdersRefreshSignal: adminOrdersRefreshSignal,
           scaffoldMessengerKey: scaffoldMessengerKey,
         ),
@@ -1141,6 +1146,7 @@ class AppRouter {
     OrdersRepository? ordersRepository,
     NotificationsRepository? notificationsRepository,
     ReviewsRepository? reviewsRepository,
+    VouchersRepository? vouchersRepository,
     ValueNotifier<int>? adminOrdersRefreshSignal,
     GlobalKey<ScaffoldMessengerState>? scaffoldMessengerKey,
   }) {
@@ -1149,7 +1155,7 @@ class AppRouter {
       if (ordersRepository == null) AppRoutes.adminOrders,
       if (reviewsRepository == null) AppRoutes.adminReviews,
       if (ordersRepository == null) AppRoutes.adminOwnerCancellations,
-      AppRoutes.adminOwnerVouchers,
+      if (vouchersRepository == null) AppRoutes.adminOwnerVouchers,
       if (adminOpsRepository == null) AppRoutes.adminOwnerStaff,
       if (adminOpsRepository == null) AppRoutes.adminOwnerSettings,
       AppRoutes.adminOwnerReports,
@@ -1213,6 +1219,20 @@ class AppRouter {
           ),
         ),
       ],
+      if (vouchersRepository != null)
+        GoRoute(
+          path: AppRoutes.adminOwnerVouchers,
+          builder: (context, _) => BlocProvider<OwnerVouchersCubit>(
+            create: (_) =>
+                OwnerVouchersCubit(repository: vouchersRepository)
+                  ..loadVouchers(),
+            child: AdminOwnerVouchersPage(
+              onBack: () => context.canPop()
+                  ? context.pop()
+                  : context.go(AppRoutes.admin),
+            ),
+          ),
+        ),
       if (reviewsRepository != null)
         GoRoute(
           path: AppRoutes.adminReviews,

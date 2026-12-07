@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:tunas_mekar_jaya/core/error/api_result.dart';
+import 'package:tunas_mekar_jaya/core/error/app_failure.dart';
 import 'package:tunas_mekar_jaya/features/addresses/domain/address_repository.dart';
 import 'package:tunas_mekar_jaya/features/addresses/domain/user_address.dart';
 import 'package:tunas_mekar_jaya/features/cart_checkout/domain/cart_checkout_entities.dart';
@@ -19,6 +20,8 @@ class CheckoutCubit extends Cubit<CheckoutState> {
   final AddressRepository _addressRepo;
   int _shippingRequestSeq = 0;
   int _addressRequestSeq = 0;
+  int _voucherRequestSeq = 0;
+  static final RegExp _voucherCodeRegex = RegExp(r'^[A-Z0-9_-]{3,40}$');
 
   Future<void> initialize() async {
     await reloadAddresses();
@@ -80,22 +83,31 @@ class CheckoutCubit extends Cubit<CheckoutState> {
       return;
     }
     _shippingRequestSeq++;
+    _voucherRequestSeq++;
 
     if (method == FulfillmentMethod.pickup) {
       emit(
         state.copyWith(
           fulfillmentMethod: FulfillmentMethod.pickup,
           isLoadingRates: false,
+          isValidatingVoucher: false,
           clearShippingFailure: true,
           clearSubmitFailure: true,
         ),
       );
+      if (state.appliedVoucher != null) {
+        await _runVoucherValidation(
+          code: state.appliedVoucher!.voucher.code,
+          isRevalidation: true,
+        );
+      }
       return;
     }
 
     emit(
       state.copyWith(
         fulfillmentMethod: FulfillmentMethod.expedition,
+        isValidatingVoucher: false,
         clearShippingRates: true,
         clearSelectedRate: true,
         clearShippingFailure: true,
@@ -115,10 +127,15 @@ class CheckoutCubit extends Cubit<CheckoutState> {
         ? (address.handlingNotes?.trim() ?? '')
         : state.handlingNotes;
 
+    if (state.fulfillmentMethod == FulfillmentMethod.expedition) {
+      _voucherRequestSeq++;
+    }
+
     emit(
       state.copyWith(
         selectedAddress: address,
         handlingNotes: nextNotes,
+        isValidatingVoucher: false,
         clearShippingRates: true,
         clearSelectedRate: true,
         clearShippingFailure: true,
@@ -179,6 +196,12 @@ class CheckoutCubit extends Cubit<CheckoutState> {
             clearShippingFailure: true,
           ),
         );
+        if (state.appliedVoucher != null) {
+          await _runVoucherValidation(
+            code: state.appliedVoucher!.voucher.code,
+            isRevalidation: true,
+          );
+        }
       case ApiError(:final failure):
         emit(
           state.copyWith(
@@ -188,11 +211,123 @@ class CheckoutCubit extends Cubit<CheckoutState> {
             shippingFailure: failure,
           ),
         );
+        if (state.appliedVoucher != null) {
+          await _runVoucherValidation(
+            code: state.appliedVoucher!.voucher.code,
+            isRevalidation: true,
+          );
+        }
     }
   }
 
-  void selectShippingRate(ShippingRateOption rate) {
+  Future<void> selectShippingRate(ShippingRateOption rate) async {
+    if (state.selectedRate == rate) {
+      return;
+    }
     emit(state.copyWith(selectedRate: rate, clearSubmitFailure: true));
+    if (state.appliedVoucher != null) {
+      await _runVoucherValidation(
+        code: state.appliedVoucher!.voucher.code,
+        isRevalidation: true,
+      );
+    }
+  }
+
+  Future<void> applyVoucher(String rawCode) async {
+    final code = rawCode.trim().toUpperCase();
+    if (code.isEmpty) {
+      emit(
+        state.copyWith(
+          voucherFailure: const ValidationFailure(
+            message: 'Masukkan kode voucher terlebih dahulu.',
+            fieldErrors: {},
+          ),
+        ),
+      );
+      return;
+    }
+    if (!_voucherCodeRegex.hasMatch(code)) {
+      emit(
+        state.copyWith(
+          voucherFailure: const ValidationFailure(
+            message: 'Kode voucher harus 3-40 karakter (A-Z, 0-9, _, -) tanpa spasi.',
+            fieldErrors: {},
+          ),
+        ),
+      );
+      return;
+    }
+    await _runVoucherValidation(code: code, isRevalidation: false);
+  }
+
+  Future<void> _runVoucherValidation({
+    required String code,
+    required bool isRevalidation,
+  }) async {
+    final seq = ++_voucherRequestSeq;
+    final snapSubtotal = state.subtotal;
+    final snapShipping = state.shippingCost;
+    final snapProtective = state.protectivePackagingFee;
+
+    emit(
+      state.copyWith(
+        isValidatingVoucher: true,
+        clearVoucherFailure: true,
+        clearSubmitFailure: true,
+      ),
+    );
+
+    final result = await _cartCheckoutRepo.validateVoucher(
+      code: code,
+      subtotal: snapSubtotal,
+      shippingCost: snapShipping,
+      protectivePackagingFee: snapProtective,
+    );
+
+    if (isClosed || seq != _voucherRequestSeq) {
+      return;
+    }
+
+    if (snapShipping != state.shippingCost ||
+        snapProtective != state.protectivePackagingFee) {
+      await _runVoucherValidation(code: code, isRevalidation: isRevalidation);
+      return;
+    }
+
+    switch (result) {
+      case ApiSuccess(:final data):
+        emit(
+          state.copyWith(
+            isValidatingVoucher: false,
+            appliedVoucher: data,
+            clearVoucherFailure: true,
+          ),
+        );
+      case ApiError(:final failure):
+        emit(
+          state.copyWith(
+            isValidatingVoucher: false,
+            clearAppliedVoucher: true,
+            voucherFailure: failure,
+          ),
+        );
+    }
+  }
+
+  void removeVoucher() {
+    _voucherRequestSeq++;
+    emit(
+      state.copyWith(
+        clearAppliedVoucher: true,
+        isValidatingVoucher: false,
+        clearVoucherFailure: true,
+        clearSubmitFailure: true,
+      ),
+    );
+  }
+
+  void clearVoucherFailure() {
+    emit(state.copyWith(clearVoucherFailure: true));
   }
 
   void updateHandlingNotes(String value) {
@@ -233,6 +368,7 @@ class CheckoutCubit extends Cubit<CheckoutState> {
       courierCode: isExpedition ? state.selectedRate?.courierCode : null,
       courierService: isExpedition ? state.selectedRate?.service : null,
       handlingNotes: trimmedNotes.isEmpty ? null : trimmedNotes,
+      voucherCode: state.appliedVoucher?.voucher.code,
     );
 
     final result = await _cartCheckoutRepo.checkout(input);

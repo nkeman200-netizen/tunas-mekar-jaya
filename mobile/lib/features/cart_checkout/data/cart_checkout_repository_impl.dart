@@ -2,6 +2,7 @@ import 'package:tunas_mekar_jaya/core/error/api_result.dart';
 import 'package:tunas_mekar_jaya/features/cart_checkout/data/cart_checkout_remote_datasource.dart';
 import 'package:tunas_mekar_jaya/features/cart_checkout/domain/cart_checkout_entities.dart';
 import 'package:tunas_mekar_jaya/features/cart_checkout/domain/cart_checkout_repository.dart';
+import 'package:tunas_mekar_jaya/features/vouchers/domain/voucher_entities.dart';
 
 class CartCheckoutRepositoryImpl implements CartCheckoutRepository {
   const CartCheckoutRepositoryImpl(this._datasource);
@@ -41,6 +42,22 @@ class CartCheckoutRepositoryImpl implements CartCheckoutRepository {
     ShippingRatesQuery query,
   ) =>
       guardApiCall(() => _datasource.calculateShippingRates(query));
+
+  @override
+  Future<ApiResult<CheckoutVoucherValidation>> validateVoucher({
+    required String code,
+    required int subtotal,
+    int shippingCost = 0,
+    int protectivePackagingFee = 0,
+  }) =>
+      guardApiCall(
+        () => _datasource.validateVoucher(
+          code: code,
+          subtotal: subtotal,
+          shippingCost: shippingCost,
+          protectivePackagingFee: protectivePackagingFee,
+        ),
+      );
 
   @override
   Future<ApiResult<OrderSummary>> checkout(CheckoutSubmitInput input) =>

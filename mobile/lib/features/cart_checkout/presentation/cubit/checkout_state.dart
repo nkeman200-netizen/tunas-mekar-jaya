@@ -1,7 +1,10 @@
+import 'dart:math' as math;
+
 import 'package:equatable/equatable.dart';
 import 'package:tunas_mekar_jaya/core/error/app_failure.dart';
 import 'package:tunas_mekar_jaya/features/addresses/domain/user_address.dart';
 import 'package:tunas_mekar_jaya/features/cart_checkout/domain/cart_checkout_entities.dart';
+import 'package:tunas_mekar_jaya/features/vouchers/domain/voucher_entities.dart';
 
 class CheckoutState extends Equatable {
   const CheckoutState({
@@ -17,6 +20,9 @@ class CheckoutState extends Equatable {
     this.shippingFailure,
     this.handlingNotes = '',
     this.isHandlingNotesEdited = false,
+    this.appliedVoucher,
+    this.isValidatingVoucher = false,
+    this.voucherFailure,
     this.isSubmitting = false,
     this.submitFailure,
   });
@@ -33,6 +39,9 @@ class CheckoutState extends Equatable {
   final AppFailure? shippingFailure;
   final String handlingNotes;
   final bool isHandlingNotesEdited;
+  final CheckoutVoucherValidation? appliedVoucher;
+  final bool isValidatingVoucher;
+  final AppFailure? voucherFailure;
   final bool isSubmitting;
   final AppFailure? submitFailure;
 
@@ -49,10 +58,18 @@ class CheckoutState extends Equatable {
           ? 0
           : (shippingRates?.protectivePackagingFee ?? 0);
 
-  int get totalAmount => subtotal + shippingCost + protectivePackagingFee;
+  int get discountAmount => appliedVoucher?.discountAmount ?? 0;
+
+  int get totalAmount {
+    final baseTotal = subtotal + shippingCost + protectivePackagingFee;
+    if (baseTotal <= 0) {
+      return 0;
+    }
+    return math.max(1, baseTotal - discountAmount);
+  }
 
   bool get canSubmit {
-    if (isSubmitting || args.items.isEmpty) {
+    if (isSubmitting || isValidatingVoucher || args.items.isEmpty) {
       return false;
     }
     if (fulfillmentMethod == FulfillmentMethod.pickup) {
@@ -81,6 +98,11 @@ class CheckoutState extends Equatable {
     bool clearShippingFailure = false,
     String? handlingNotes,
     bool? isHandlingNotesEdited,
+    CheckoutVoucherValidation? appliedVoucher,
+    bool clearAppliedVoucher = false,
+    bool? isValidatingVoucher,
+    AppFailure? voucherFailure,
+    bool clearVoucherFailure = false,
     bool? isSubmitting,
     AppFailure? submitFailure,
     bool clearSubmitFailure = false,
@@ -106,6 +128,12 @@ class CheckoutState extends Equatable {
       handlingNotes: handlingNotes ?? this.handlingNotes,
       isHandlingNotesEdited:
           isHandlingNotesEdited ?? this.isHandlingNotesEdited,
+      appliedVoucher: clearAppliedVoucher
+          ? null
+          : (appliedVoucher ?? this.appliedVoucher),
+      isValidatingVoucher: isValidatingVoucher ?? this.isValidatingVoucher,
+      voucherFailure:
+          clearVoucherFailure ? null : (voucherFailure ?? this.voucherFailure),
       isSubmitting: isSubmitting ?? this.isSubmitting,
       submitFailure:
           clearSubmitFailure ? null : (submitFailure ?? this.submitFailure),
@@ -126,6 +154,9 @@ class CheckoutState extends Equatable {
         shippingFailure,
         handlingNotes,
         isHandlingNotesEdited,
+        appliedVoucher,
+        isValidatingVoucher,
+        voucherFailure,
         isSubmitting,
         submitFailure,
       ];

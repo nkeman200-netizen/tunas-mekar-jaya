@@ -183,6 +183,7 @@ class CheckoutSubmitInput extends Equatable {
     this.courierCode,
     this.courierService,
     this.handlingNotes,
+    this.voucherCode,
   });
 
   final CheckoutMode mode;
@@ -194,6 +195,7 @@ class CheckoutSubmitInput extends Equatable {
   final String? courierCode;
   final String? courierService;
   final String? handlingNotes;
+  final String? voucherCode;
 
   @override
   List<Object?> get props => [
@@ -206,6 +208,7 @@ class CheckoutSubmitInput extends Equatable {
         courierCode,
         courierService,
         handlingNotes,
+        voucherCode,
       ];
 }
 
