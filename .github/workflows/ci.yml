@@ -72,7 +72,7 @@ jobs:
 
   mobile-flutter:
     name: Mobile Flutter (Analyze + 338 Tests)
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
