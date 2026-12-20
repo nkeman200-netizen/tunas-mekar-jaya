@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:tunas_mekar_jaya/core/theme/app_colors.dart';
 import 'package:tunas_mekar_jaya/core/theme/app_spacing.dart';
 import 'package:tunas_mekar_jaya/core/theme/app_typography.dart';
+import 'package:tunas_mekar_jaya/core/widgets/product_network_image.dart';
 import 'package:tunas_mekar_jaya/features/admin_catalog/domain/admin_product.dart';
 
 class AdminProductCard extends StatelessWidget {
@@ -64,9 +65,18 @@ class AdminProductCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(AppSpacing.radiusButton),
                   border: Border.all(color: AppColors.borderSubtle),
                 ),
-                child: Icon(
-                  product.isArchived ? Icons.archive_outlined : Icons.eco_outlined,
-                  color: product.isArchived ? AppColors.inkSecondary : AppColors.stateSuccess,
+                child: ClipRRect(
+                  borderRadius:
+                      BorderRadius.circular(AppSpacing.radiusButton - 1),
+                  child: ProductNetworkImage(
+                    imageUrl: product.primaryImageUrl,
+                    fallbackIcon: product.isArchived
+                        ? Icons.archive_outlined
+                        : Icons.eco_outlined,
+                    iconColor: product.isArchived
+                        ? AppColors.inkSecondary
+                        : AppColors.stateSuccess,
+                  ),
                 ),
               ),
               const SizedBox(width: AppSpacing.smMd),

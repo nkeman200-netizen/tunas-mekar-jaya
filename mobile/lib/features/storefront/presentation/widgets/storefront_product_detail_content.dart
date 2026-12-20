@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:tunas_mekar_jaya/core/theme/app_colors.dart';
 import 'package:tunas_mekar_jaya/core/theme/app_spacing.dart';
 import 'package:tunas_mekar_jaya/core/theme/app_typography.dart';
+import 'package:tunas_mekar_jaya/core/widgets/product_network_image.dart';
 import 'package:tunas_mekar_jaya/features/reviews/presentation/widgets/review_shared_widgets.dart';
 import 'package:tunas_mekar_jaya/features/storefront/domain/storefront_entities.dart';
 import 'package:tunas_mekar_jaya/features/storefront/presentation/widgets/storefront_product_card.dart';
@@ -21,6 +22,13 @@ class StorefrontProductDetailContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = detail.product;
+    String? heroImageUrl = p.primaryImageUrl;
+    if ((heroImageUrl == null || heroImageUrl.trim().isEmpty) &&
+        p.images.isNotEmpty) {
+      final primary = p.images.where((img) => img.isPrimary).toList();
+      heroImageUrl =
+          primary.isNotEmpty ? primary.first.imageUrl : p.images.first.imageUrl;
+    }
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.screenMargin),
       children: [
@@ -34,8 +42,13 @@ class StorefrontProductDetailContent extends StatelessWidget {
                 borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
                 border: Border.all(color: AppColors.borderSubtle),
               ),
-              child: const Center(
-                child: Icon(Icons.eco_outlined, size: 56, color: AppColors.stateSuccess),
+              child: ClipRRect(
+                borderRadius:
+                    BorderRadius.circular(AppSpacing.radiusCard - 1),
+                child: ProductNetworkImage(
+                  imageUrl: heroImageUrl,
+                  iconSize: 56,
+                ),
               ),
             ),
           ),

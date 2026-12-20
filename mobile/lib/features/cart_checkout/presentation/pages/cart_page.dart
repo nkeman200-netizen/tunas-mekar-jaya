@@ -4,6 +4,7 @@ import 'package:tunas_mekar_jaya/core/theme/app_colors.dart';
 import 'package:tunas_mekar_jaya/core/theme/app_spacing.dart';
 import 'package:tunas_mekar_jaya/core/theme/app_typography.dart';
 import 'package:tunas_mekar_jaya/core/utils/currency_formatter.dart';
+import 'package:tunas_mekar_jaya/core/widgets/product_network_image.dart';
 import 'package:tunas_mekar_jaya/features/cart_checkout/domain/cart_checkout_entities.dart';
 import 'package:tunas_mekar_jaya/features/cart_checkout/presentation/cubit/cart_cubit.dart';
 import 'package:tunas_mekar_jaya/features/cart_checkout/presentation/cubit/cart_state.dart';
@@ -233,9 +234,12 @@ class _CartItemCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(AppSpacing.radiusButton),
               border: Border.all(color: AppColors.borderSubtle),
             ),
-            child: const Icon(
-              Icons.eco_outlined,
-              color: AppColors.stateSuccess,
+            child: ClipRRect(
+              borderRadius:
+                  BorderRadius.circular(AppSpacing.radiusButton - 1),
+              child: ProductNetworkImage(
+                imageUrl: item.productImageUrl,
+              ),
             ),
           ),
           const SizedBox(width: AppSpacing.smMd),
