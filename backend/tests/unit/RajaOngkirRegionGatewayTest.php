@@ -116,4 +116,12 @@ final class RajaOngkirRegionGatewayTest extends CIUnitTestCase
             $this->assertStringNotContainsString('cURL error 28', $e->getMessage());
         }
     }
+
+    public function testDefaultCurlClientInstantiatesWithoutTypeError(): void
+    {
+        $gateway = new RajaOngkirRegionGateway('test-komerce-key', 'http://127.0.0.1:1');
+
+        $this->expectException(RegionGatewayException::class);
+        $gateway->fetchProvinces();
+    }
 }

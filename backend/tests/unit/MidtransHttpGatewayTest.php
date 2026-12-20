@@ -113,4 +113,17 @@ final class MidtransHttpGatewayTest extends CIUnitTestCase
             $this->assertSame(404, $e->getStatusCode());
         }
     }
+
+    public function testDefaultCurlClientInstantiatesWithoutTypeError(): void
+    {
+        $gateway = new MidtransHttpGateway('SB-Mid-server-REALTEST123', false, 'http://127.0.0.1:1');
+
+        $this->expectException(MidtransGatewayException::class);
+        $gateway->createSnapTransaction([
+            'transaction_details' => [
+                'order_id'     => 'TMJ-LOCAL-TEST',
+                'gross_amount' => 10000,
+            ],
+        ]);
+    }
 }
