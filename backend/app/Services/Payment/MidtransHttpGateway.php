@@ -140,7 +140,7 @@ final class MidtransHttpGateway implements MidtransGatewayInterface
             'http_errors'     => false,
             'timeout'         => 15,
             'connect_timeout' => 5,
-        ], false);
+        ], null, null, false);
     }
 
     private function extractGatewayErrorMessage(mixed $decoded, string $fallback): string

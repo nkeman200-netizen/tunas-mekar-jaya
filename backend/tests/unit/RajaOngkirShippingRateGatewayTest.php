@@ -75,4 +75,12 @@ final class RajaOngkirShippingRateGatewayTest extends CIUnitTestCase
         $this->assertSame(22000, $rates[0]['cost']);
         $this->assertSame('2-3 day', $rates[0]['etd']);
     }
+
+    public function testDefaultCurlClientInstantiatesWithoutTypeError(): void
+    {
+        $gateway = new RajaOngkirShippingRateGateway('test-key-123', 'http://127.0.0.1:1');
+
+        $this->expectException(ShippingRateGatewayException::class);
+        $gateway->calculateDomesticDistrictRates(101, 202, 1000);
+    }
 }

@@ -58,7 +58,7 @@ final class RajaOngkirRegionGateway implements RegionGatewayInterface
             'http_errors'     => false,
             'timeout'         => 10,
             'connect_timeout' => 5,
-        ], false);
+        ], null, null, false);
 
         try {
             $response = $client->get($this->baseUrl . $path, [

@@ -52,7 +52,7 @@ final class RajaOngkirShippingRateGateway implements ShippingRateGatewayInterfac
             'http_errors'     => false,
             'timeout'         => 12,
             'connect_timeout' => 5,
-        ], false);
+        ], null, null, false);
 
         try {
             $response = $client->post($this->baseUrl . '/calculate/district/domestic-cost', [
