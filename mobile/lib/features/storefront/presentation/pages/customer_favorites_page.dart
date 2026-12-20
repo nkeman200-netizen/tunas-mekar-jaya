@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:tunas_mekar_jaya/core/theme/app_colors.dart';
 import 'package:tunas_mekar_jaya/core/theme/app_spacing.dart';
 import 'package:tunas_mekar_jaya/core/theme/app_typography.dart';
+import 'package:tunas_mekar_jaya/core/widgets/product_network_image.dart';
 import 'package:tunas_mekar_jaya/features/storefront/domain/storefront_entities.dart';
 import 'package:tunas_mekar_jaya/features/storefront/presentation/cubit/customer_favorites_cubit.dart';
 import 'package:tunas_mekar_jaya/features/storefront/presentation/widgets/storefront_product_card.dart';
@@ -114,9 +115,9 @@ class CustomerFavoritesPage extends StatelessWidget {
                             color: AppColors.surfaceBotanicalTint,
                             borderRadius: BorderRadius.circular(8),
                           ),
-                          child: const Icon(
-                            Icons.eco_outlined,
-                            color: AppColors.stateSuccess,
+                          clipBehavior: Clip.antiAlias,
+                          child: ProductNetworkImage(
+                            imageUrl: product.primaryImageUrl,
                           ),
                         ),
                         const SizedBox(width: AppSpacing.smMd),

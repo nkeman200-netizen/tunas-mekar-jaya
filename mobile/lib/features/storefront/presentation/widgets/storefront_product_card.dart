@@ -3,6 +3,7 @@ import 'package:tunas_mekar_jaya/core/theme/app_colors.dart';
 import 'package:tunas_mekar_jaya/core/theme/app_spacing.dart';
 import 'package:tunas_mekar_jaya/core/theme/app_typography.dart';
 import 'package:tunas_mekar_jaya/core/utils/currency_formatter.dart';
+import 'package:tunas_mekar_jaya/core/widgets/product_network_image.dart';
 import 'package:tunas_mekar_jaya/features/storefront/domain/storefront_entities.dart';
 
 export 'package:tunas_mekar_jaya/core/utils/currency_formatter.dart';
@@ -36,13 +37,11 @@ class StorefrontProductCard extends StatelessWidget {
               child: Container(
                 color: AppColors.surfaceBotanicalTint,
                 child: Stack(
+                  fit: StackFit.expand,
                   children: [
-                    const Center(
-                      child: Icon(
-                        Icons.eco_outlined,
-                        size: 36,
-                        color: AppColors.stateSuccess,
-                      ),
+                    ProductNetworkImage(
+                      imageUrl: product.primaryImageUrl,
+                      iconSize: 36,
                     ),
                     if (product.isOutOfStock)
                       Positioned(
